@@ -15,7 +15,10 @@
 - **Numerical** (`verification/emulators/quantum_price.py`, `multipartite_price.py`, `budget.py`):
   - the pure-state price holds on random states in $d = 2, 3, 4$, and is met with equality by two-qubit Schmidt states;
   - mixed two-qubit states undercut it by up to 2%.
-- **Open:** the quantum minimum over mixed states in general dimension.
+- **Mixed states, closed forms, single universe:** see `NOTE_mixed_quantum_price.md` (Neon).
+  - A rigorous lower bound on $I(A:B)$ for mixed states in every dimension: linear, $0.43\,(S-2)$ bits, near $S = 2$ and 2 bits at $2\sqrt2$. It uses strong subadditivity and Golden–Thompson, which are on paper.
+  - Closed forms $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$ for the superdeterministic minima of every MABK and Svetlichny inequality.
+  - A counting version of the deficit bound for a single universe.
 
 ## What is new here
 
@@ -56,7 +59,8 @@ Write $h$ for the binary entropy in bits and $p_{\min}(S) = (1 - \sqrt{2 - S^2/4
 - **Quantum, pure pair:** $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ (Lean, any dimension).
   - *Proof.* The CHSH ceiling of `NOTE_ceiling_theorem.md` caps every Schmidt weight at $1 - p_{\min}(S)$. Every positive eigenvalue of $\rho_A$ is a product overlap, and a distribution whose weights are all at most $t \in [\frac12, 1]$ has entropy at least $h(t)$.
   - *Tightness.* For two qubits the bound is met with equality by $\sqrt{1-p}\,|00\rangle + \sqrt{p}\,|11\rangle$, and it agrees with Verstraete–Wolf and Wootters. Zhu, Zhang and Ma (arXiv:2303.08407) lift entanglement-of-formation bounds of this kind to every dimension with Jordan's lemma; the route here goes through the geometric-measure ceiling instead.
-- **Quantum, mixed pair:** (num.) Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$; the minimisers have top eigenvalue 0.97–0.99. At $S = 2\sqrt2$ exactly, a violation self-tests a singlet (Summers and Werner 1987; Popescu and Rohrlich 1992), so the price there is 2 bits for every state.
+- **Quantum, mixed pair:** (num.) Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$; the minimisers have top eigenvalue 0.97–0.99. In higher dimension a qutrit–qubit state undercuts two qubits further near $S = 2$. At $S = 2\sqrt2$ exactly, a violation self-tests a singlet (Summers and Werner 1987; Popescu and Rohrlich 1992), so the price there is 2 bits for every state.
+  - A rigorous price for every mixed state in every dimension is in `NOTE_mixed_quantum_price.md`, Theorem 3.5. With it, the quantum price exceeds the superdeterministic one by at least 19.5 times everywhere on $(2, 2\sqrt2]$.
 
 ## 3. The two price lists
 
@@ -108,16 +112,17 @@ All entries are in bits per trial. Near $S = 2$ the two lists grow at different 
 | Svetlichny, $n = 4$ | 8 | 8 | 4 | 0.415 | 9.6 |
 
 - **Checks.** Blahut–Arimoto reproduces $I_R$ for CHSH to $2\times10^{-12}$.
+- **Closed form.** All these numbers are $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$, with $p_{\text{loc}}$ the best local win fraction (`NOTE_mixed_quantum_price.md`, Theorem 4.1). At the quantum maximum this tends to 1 bit for odd MABK and to 0.399 bits for even MABK, so the ratio to the quantum price of $n$ bits grows linearly in $n$.
 - **Shared loss structure.** Three-party Mermin, on its four setting combinations, gives exactly $I_R$ with $S \to M_3$, so $\log_2(4/3)$ at $M_3 = 4$, again to $2\times10^{-12}$. Every deterministic strategy loses at least one of the four inputs, as in CHSH. For the same reason, Svetlichny at $n = 3$ reproduces the CHSH numbers and at $n = 4$ the three-party Mermin numbers.
 - **The ratios.** Superdeterminism stays cheaper for every inequality here, by factors of 7 to 65 at the quantum maximum. The ratio does not fall monotonically with $n$: it depends on how often each game's best strategies lose.
 - **Two caveats.** The setting convention, uniform over the combinations that appear, is a choice. Below the biseparable threshold the quantum side would need the fully separable ceiling of Theorem 3 and Conjecture 4.
 
 ## 6. Open questions
 
-1. **The quantum minimum for mixed states.** Is there a rigorous lower bound on $I(A:B)$ in terms of $S$ for mixed states in any dimension, and how far below $2h(p_{\min}(S))$ can it go?
+1. **The exact quantum minimum for mixed states.** `NOTE_mixed_quantum_price.md` gives a rigorous lower bound in every dimension, and the structure of the two-qubit minimiser (numerical). The exact minimum beyond two qubits, and a proof of the two-qubit structure, are open.
 2. **The quantum conservation law in Lean.** It needs von Neumann entropy and its subadditivity (Klein's inequality), which Mathlib does not have.
-3. **A single-universe version.** For one configuration rather than a measure over starts, the natural currency is algorithmic information.
-4. **Closed forms for multipartite prices.** Section 5 computes the superdeterministic minima numerically. Closed forms for MABK at $n \ge 4$, and quantum prices below the biseparable threshold, are open.
+3. **A single-universe version.** `NOTE_mixed_quantum_price.md`, Theorem 5.1, gives a counting bound and an algorithmic-information corollary for one fixed configuration. Connecting it to the dynamics beyond reversible maps is open.
+4. **Multipartite prices below the biseparable threshold.** The superdeterministic minima have closed forms (`NOTE_mixed_quantum_price.md`, Theorem 4.1). Quantum prices below the biseparable threshold would need the fully separable ceiling of Theorem 3 and Conjecture 4.
 
 ## Sources
 
