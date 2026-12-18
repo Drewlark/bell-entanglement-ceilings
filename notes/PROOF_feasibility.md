@@ -8,11 +8,11 @@ Proofs: Neon. Numerical checks: the tensor-geometry project. Companion to `NOTE_
 | Part | Status |
 |---|---|
 | F1 (hot start) | Proofs on paper. Every numerical prediction tested agrees with simulation to sampling error, with two exceptions noted under "Checks of F1". Conjecture F1.2a is open; integer programming confirms it for $g \le 16$. |
-| F2 (complicated settings) | Proofs on paper. The numerical predictions have not been tested. |
+| F2 (complicated settings) | F2.2(1) is checked in Lean (`ComplicatedSettings.lean`). The rest is proved on paper. The numerical predictions have not been tested. |
 | F3 (large coherent systems) | The $F_{\text{XEB}}$ formula F3.2(2) is proved, and confirmed numerically. F3.1, F3.2(1) and F3.2(3) are sketches; F3.2(3) has no proof below. Conjecture F3.2a is open. |
 | F4 (selecting the cosine) | Proofs on paper; the numerical values are confirmed. |
 
-No part of this note is formalized in Lean.
+Theorem F2.2(1) is formalized in Lean (`lean/BellCeilings/ComplicatedSettings.lean`: `circuit_reduction`, `circuit_agreement`). The rest of this note is not.
 
 **Standing setup and conditions.** Throughout, settings $X, Y$ are cell states (or deterministic functions of local regions), with no observers or choices assumed. Every construction and bound enforces:
 1. **Strict own-setting light-cone condition:** $X \in L^-(A)\setminus L^-(B)$ ($L_1(A, X) \le t < L_1(B, X)$, gap $g_B = L_1(B, X) - t \ge 1$, $e_X \in V_A$) and $Y \in L^-(B)\setminus L^-(A)$ ($L_1(B, Y) \le t < L_1(A, Y)$, gap $g_A = L_1(A, Y) - t \ge 1$, $e_Y \in V_B$), with $g := \min(g_A, g_B)$.
@@ -108,8 +108,9 @@ Let both settings be computed by a balanced Boolean function of $K$ cells outsid
    (the law must recover essentially all $K$ input cells).
 
 ### Theorem F2.2 — Exact Circuit-Evaluation Reduction (and the Initial-State Escape)
-1. **Reduction (on any linear start):** Suppose $B$'s output depends on $Y = h(\vec{y})$ and shared data $\lambda$ (not on $\vec{y}$ separately beyond $h(\vec{y})$), while $A$ reads $X$ and $\vec{y}$ (via $m \ge K$ linear channels). Any local law $f$ achieving CHSH value $S > 2$ satisfies
-   $$\exists\,(\lambda, x_* \in \{0, 1\}):\qquad \Pr_{\vec{y} \in \{0,1\}^K}\Big[f\big(u_A(x_*, \vec{y}, \lambda)\big) = (-1)^{h(\vec{y})}\Big] \;\ge\; \frac{1}{2} + \frac{S - 2}{4}.$$
+1. **Reduction (on any linear start):** Let $h$ be balanced and $\vec{y}$ uniform and independent of $\lambda$. Suppose $B$'s output depends on $Y = h(\vec{y})$ and shared data $\lambda$ (not on $\vec{y}$ separately beyond $h(\vec{y})$), while $A$ reads $X$ and $\vec{y}$ (via $m \ge K$ linear channels). Any local law $f$ achieving CHSH value $S > 2$ satisfies, for $f$ or its negation $-f$,
+   $$\exists\,(\lambda, x_* \in \{0, 1\}):\qquad \Pr_{\vec{y} \in \{0,1\}^K}\Big[\pm f\big(u_A(x_*, \vec{y}, \lambda)\big) = (-1)^{h(\vec{y})}\Big] \;\ge\; \frac{1}{2} + \frac{S - 2}{4}.$$
+   (Lean: `circuit_agreement`.)
    At $S = 2\sqrt{2}$, a single evaluation of $f$ must compute $h$ correctly on at least **$70.71\%$** of all $2^K$ inputs ($75\%$ at $S = 3$, $100\%$ at $S = 4$). Hence
    $$\operatorname{Size}(f) \;\ge\; \operatorname{Size}_{\text{avg}}\!\left(h,\; \tfrac{S-2}{4}\right), \qquad \operatorname{Depth}(f) \;\ge\; \operatorname{Depth}_{\text{avg}}\!\left(h,\; \tfrac{S-2}{4}\right).$$
 2. **Construction that avoids evaluating $h$ in the law (conservation of complexity):** Replacing the linear initial slice by a **nonlinear** initial slice that pre-computes $s_0^{\text{aux}} = h(\vec{y}) \oplus \sigma$ inside $A$'s past keeps $f$ at $O(1)$ (4 channels, $S = 3$), moving the entire description of $h$ into the initial condition — which then inherits the fragility of starts built backwards through chaotic dynamics: there, a single flipped bit destroys the correlation.

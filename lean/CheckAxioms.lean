@@ -145,3 +145,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.world_macrostate_le
 #print axioms CorrelationBudget.chsh_memory_count_le
 #print axioms CorrelationBudget.ghz_memory_count_le
+
+-- Settings computed by a function: the circuit-evaluation reduction (Neon's Theorem F2.2(1))
+#print axioms CorrelationBudget.fibreChsh_eq
+#print axioms CorrelationBudget.chshAt_excess
+#print axioms CorrelationBudget.circuit_reduction
+#print axioms CorrelationBudget.circuit_agreement
