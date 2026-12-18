@@ -9,6 +9,75 @@ Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Py
 5. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
 6. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
 
+## What this project is about
+
+### The question
+
+Bell tests show that measurements on two distant particles can be correlated
+more strongly than any "ordinary" local explanation allows. The standard
+measure is the CHSH value **S**: local models can reach at most S = 2, while
+quantum mechanics predicts up to S = 2√2 ≈ 2.83. Experiments, including
+loophole-free tests and "cosmic" tests whose measurement settings come from
+quasar light emitted billions of years ago, agree with quantum mechanics.
+
+Bell's theorem rests on several assumptions. One of them, *statistical
+independence*, says the measurement settings are uncorrelated with the
+hidden state of the particles. Strictly, no two physical systems are
+independent: everything shares a past. **Superdeterminism** is the view that
+this shared past is what produces the Bell correlations, so no nonlocal
+influence is needed. Most physicists reject it, often on the grounds that it
+would need an implausible "conspiracy". Few have tried to work out what it
+would actually cost.
+
+This project treats superdeterminism as a live hypothesis and asks concretely:
+**could our universe be superdeterministic, and if so, what would that cost**
+in the starting state, in the laws of motion, and in correlation? And does
+the specific quantum pattern (the cosine law, the 2√2 ceiling) come out
+naturally, or does it have to be put in? "Cheap", "expensive" and
+"impossible" are all acceptable answers.
+
+### How we approach it
+
+- **Prove bounds**, and check them in Lean 4 where possible, so the results
+  don't depend on trusting us.
+- **Simulate toy universes** (cellular automata, all-at-once lattice models)
+  to see what a superdeterministic rule or starting state actually has to
+  look like.
+- **Compare against real experiments**, to find which kinds of
+  superdeterministic law are already ruled out and which test would cut into
+  what's left.
+
+### Main findings so far
+
+| Finding | Status |
+|---|---|
+| **The correlation is cheap.** Reproducing a CHSH trial at S = 2√2 needs about 0.046 bits of setting–hidden-state correlation per trial (0.080 bits if the correlation must come from a common cause in the past). That is tiny compared with the universe's information budget. | Lean (0.046); on paper / numerical (0.080) |
+| **Entanglement ceilings.** Exact bounds on how much CHSH and multipartite (MABK/Svetlichny) violation a state can produce, given its entanglement. They hold in any dimension, and give device-independent entanglement certificates. | Lean |
+| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the maximum, as easily as 2√2. A realist law can reproduce quantum statistics, but nothing in the class selects 2√2. In these models the cosine and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical |
+| **Exactness is required.** Any leak along the path that carries the correlation destroys it in proportion to distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as permutation cellular automata, meet this for free. | Numerical + on paper |
+| **Generic shared past isn't enough.** In chaotic reversible toy universes, shared-past correlation survives in conserved quantities but disappears from microscopic variables within a few steps. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical |
+| **Complicated settings cost computation, but only for some kinds of law.** Forward-in-time laws must effectively compute how the settings were generated. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper |
+
+### What we have *not* shown
+
+- We haven't ruled out superdeterminism. Exact "all-at-once" models remain
+  very hard to distinguish from quantum mechanics experimentally.
+- We haven't found a simple law or simple starting state from which the
+  quantum pattern emerges. That is the main open problem.
+- We have made no new prediction about nature yet. The next goal is an
+  exclusion plot, in the style of collapse-model tests: which classes of
+  superdeterministic law existing experiments already rule out, and which
+  new Bell test (for example, one whose settings combine many independent
+  sources) would test the rest.
+
+### Why it matters
+
+The debate over superdeterminism has mostly been philosophical. This project
+turns it into numbers: how much correlation, how much exactness, how much
+computation, and where those costs become testable. Whatever the outcome
+(a cheap and viable picture, an expensive but consistent one, or a ruled-out
+one), it replaces an intuition with a measurement.
+
 **How the results fit together.**
 Every result here prices the same thing: what a world must spend to show quantum correlations. The unit is the **entropy deficit** of the start, $\log|\Omega| - H$. Reversible dynamics conserve it and noise only spends it (`CorrelationBudget.lean`). Each kind of world has its own price list:
 - **Quantum worlds pay in entanglement.** The CHSH and GME ceilings say how much. A pure pair at CHSH value $S$ carries at least $2h(p_{\min}(S))$ bits of mutual information (Lean, any dimension). An $n$-party state at the MABK or Svetlichny maximum carries $n$ bits.
