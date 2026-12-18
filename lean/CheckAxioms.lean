@@ -130,3 +130,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.deficit_uniformOn
 #print axioms CorrelationBudget.chsh_trials_le_macrostate
 #print axioms CorrelationBudget.ghz_trials_le_macrostate
+
+-- Local purity ceiling and the mixed-state marginal entropy price (Neon's Theorem 3.1)
+#print axioms BellCeilings.Price.quad_ptraceB
+#print axioms BellCeilings.Price.exists_prod_overlap
+#print axioms BellCeilings.Price.mixed_local_ceiling
+#print axioms BellCeilings.Price.mixed_marginal_entropy_price
