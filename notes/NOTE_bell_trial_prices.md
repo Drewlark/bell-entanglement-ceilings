@@ -7,7 +7,8 @@
 - **Checked in Lean:**
   - the conservation law in a classical world (`CorrelationBudget.lean`). The correlations all Bell trials use are bounded by the entropy deficit; reversible dynamics conserve the deficit, and doubly stochastic noise lowers it;
   - the superdeterministic price of a CHSH trial, $I_R(S)$, by a Fano argument (`SuperdeterministicPrice.lean`). This gives the unconditional count: $M$ trials at CHSH value $S$ need $M\,I_R(S) \le$ deficit (`chsh_trials_le_deficit`);
-  - the quantum price of a pure pair, in any dimension (`EntanglementPrice.lean`, `entanglement_entropy_price`). A CHSH value above $\operatorname{chshCeil}(q)$ forces entanglement entropy at least $h(q)$.
+  - the quantum price of a pure pair, in any dimension (`EntanglementPrice.lean`, `entanglement_entropy_price`). A CHSH value above $\operatorname{chshCeil}(q)$ forces entanglement entropy at least $h(q)$;
+  - the counting bound for one world (`AdaptiveCount.lean`). Even when strategies read all earlier settings, at most a fraction $2^{-M\,I_R(S)}$ of configurations show $M$ CHSH trials won at the rate of value $S$ (`chsh_memory_count_le`).
 - **Published, cited:**
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
   - for two qubits, the pure-state price also follows from Verstraete–Wolf and Wootters' formula.
@@ -19,7 +20,7 @@
 - **Mixed states, closed forms, single universe:** see `NOTE_mixed_quantum_price.md` (Neon).
   - A rigorous lower bound on $I(A:B)$ for mixed states in every dimension: linear, $0.43\,(S-2)$ bits, near $S = 2$ and 2 bits at $2\sqrt2$. It uses strong subadditivity and Golden–Thompson, which are on paper.
   - Closed forms $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$ for the superdeterministic minima of every MABK and Svetlichny inequality.
-  - A counting version of the deficit bound for a single universe.
+  - A counting version of the deficit bound for a single universe (checked in Lean, `AdaptiveCount.lean`).
 
 ## What is new here
 
@@ -46,7 +47,7 @@ The total correlation of any partition of the world is at most $\Delta$. So the 
 - In a **classical superdeterministic** world the trials spend mutual information between settings and the hidden variable: $\sum_m I(Z_m; W) \le \Delta$, provided no outcome reads another trial's settings (Lean).
 - In a **quantum** world the trials spend the mutual information inside the measured pairs: $\sum_m I(A_m : B_m) \le \Delta$ for disjoint pairs.
 
-**Which measure.** The deficit is a property of the distribution over starts. It is naturally read with a statistical postulate, such as a uniform measure on the low-entropy macrostate $\Gamma$ of the past hypothesis, for which $\Delta = \log(|\Omega|/|\Gamma|)$ (Lean: `deficit_uniformOn`). The trial counts then read $M\,I_R(S) \le \log(|\Omega|/|\Gamma|)$ (`chsh_trials_le_macrostate`): the macrostate must be at least $e^{M I_R(S)}$ times smaller than the configuration space, and equilibrium ($\Gamma = \Omega$) supports no violation. For a single fixed configuration $H = 0$, and the bound says nothing. A single-universe version would have to be algorithmic; it is open.
+**Which measure.** The deficit is a property of the distribution over starts. It is naturally read with a statistical postulate, such as a uniform measure on the low-entropy macrostate $\Gamma$ of the past hypothesis, for which $\Delta = \log(|\Omega|/|\Gamma|)$ (Lean: `deficit_uniformOn`). The trial counts then read $M\,I_R(S) \le \log(|\Omega|/|\Gamma|)$ (`chsh_trials_le_macrostate`): the macrostate must be at least $e^{M I_R(S)}$ times smaller than the configuration space, and equilibrium ($\Gamma = \Omega$) supports no violation. For a single fixed configuration $H = 0$, and the deficit bound says nothing. Counting configurations does. Whatever the strategies, even ones that read all earlier settings, at most a fraction $2^{-M\,I_R(S)}$ of the configurations show $M$ CHSH trials won at the rate that corresponds to value $S$ (`chsh_memory_count_le`; for CHSH, $D_{\text{KL}}(p_{\text{win}} \| \tfrac34) = I_R(S)$). A macrostate made only of such configurations has deficit at least $M\,I_R(S)$ (`world_macrostate_le`). This is the Chernoff form of the bound used for Bell tests with memory (Gill 2003; Elkouss and Wehner 2016 give sharper bounds of this kind). The algorithmic version for one configuration, through its Kolmogorov complexity, is on paper (`NOTE_mixed_quantum_price.md`, Theorem 5.1(2)).
 
 ## 2. The price of one trial at CHSH value $S$
 
@@ -138,16 +139,18 @@ All entries are in bits per trial (`verification/emulators/same_cut_price.py`, `
 
 1. **The exact quantum minimum for mixed states.** `NOTE_mixed_quantum_price.md` gives a rigorous lower bound in every dimension, and the structure of the two-qubit minimiser (numerical). The exact minimum beyond two qubits, and a proof of the two-qubit structure, are open.
 2. **The quantum conservation law in Lean.** It needs von Neumann entropy and its subadditivity (Klein's inequality), which Mathlib does not have.
-3. **A single-universe version.** `NOTE_mixed_quantum_price.md`, Theorem 5.1, gives a counting bound and an algorithmic-information corollary for one fixed configuration. Connecting it to the dynamics beyond reversible maps is open.
+3. **A single-universe version.** `NOTE_mixed_quantum_price.md`, Theorem 5.1, gives a counting bound (checked in Lean, `AdaptiveCount.lean`) and an algorithmic-information corollary for one fixed configuration. Connecting it to the dynamics beyond reversible maps is open.
 4. **Multipartite prices below the biseparable threshold.** The superdeterministic minima have closed forms (`NOTE_mixed_quantum_price.md`, Theorem 4.1). Quantum prices below the biseparable threshold would need the fully separable ceiling of Theorem 3 and Conjecture 4.
 
 ## Sources
 
-- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `SuperdeterministicPrice.lean`, `EntanglementPrice.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`, `multipartite_price.py`.
+- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `SuperdeterministicPrice.lean`, `EntanglementPrice.lean`, `GamePrice.lean`, `AdaptiveCount.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`, `multipartite_price.py`.
 - **Literature:**
   - M. J. W. Hall and C. Branciard, arXiv:2007.11903 (2020);
   - M. J. W. Hall, PRL 105, 250404 (2010) and PRA 84, 022102 (2011);
   - J. Barrett and N. Gisin, PRL 106, 100406 (2011);
+  - R. D. Gill, "Time, finite statistics, and Bell's fifth position", arXiv:quant-ph/0301059 (2003);
+  - D. Elkouss and S. Wehner, npj Quantum Inf. 2, 16026 (2016), arXiv:1510.07233;
   - G. Gour, M. P. Müller, V. Narasimhachar, R. W. Spekkens and N. Yunger Halpern, Phys. Rep. 583, 1 (2015), arXiv:1309.6586;
   - F. Verstraete and M. M. Wolf, PRL 89, 170401 (2002);
   - W. K. Wootters, PRL 80, 2245 (1998);

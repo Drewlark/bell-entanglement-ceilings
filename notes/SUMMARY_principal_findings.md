@@ -69,8 +69,8 @@ Assume strict light-cone separation of the settings, exact no-signalling, and a 
 - **Mixed states, closed forms and a single universe (`NOTE_mixed_quantum_price.md`, Neon).**
   - For mixed states in every dimension, $I(A:B) \ge \max\big(\tfrac{3}{10\ln 2}(S-2),\, L_0(S)\big)$, which is 2 bits at $2\sqrt2$. It relies on strong subadditivity and Golden–Thompson (on paper).
   - The superdeterministic minimum of every MABK and Svetlichny inequality is $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$.
-  - A counting bound holds for a single fixed universe.
-  - *Status:* the mixed marginal price (`MixedMarginalPrice.lean`) and the lower bound $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$ for any game (`GamePrice.lean`) are checked in Lean. The rest is on paper.
+  - A counting bound holds for a single universe: at most a fraction $2^{-M\,D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})}$ (in bits) of configurations show $M$ trials won at rate $p_{\text{win}}$, even when strategies read earlier settings.
+  - *Status:* the mixed marginal price (`MixedMarginalPrice.lean`), the lower bound $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$ for any game (`GamePrice.lean`) and the counting bound (`AdaptiveCount.lean`) are checked in Lean. The rest is on paper.
 - **Large entangled circuits (F3).** Any $k$-body truncated distribution $Q_{\le k}$ has expected linear XEB fidelity $\mathbb{E}_{\text{Haar}}[F_{\text{XEB}}] = \frac{\sum_{j=1}^k \binom{n}{j}}{2^n + 1}$, for example $2\times 10^{-4}$ at $n = 20$, $k = 2$. This is proved and checked numerically.
 
 ## 6. From the companion experiments (not in this repository)

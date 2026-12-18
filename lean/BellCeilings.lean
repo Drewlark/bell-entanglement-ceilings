@@ -12,3 +12,4 @@ import BellCeilings.EntanglementPrice
 import BellCeilings.SuperdeterministicPrice
 import BellCeilings.GamePrice
 import BellCeilings.MixedMarginalPrice
+import BellCeilings.AdaptiveCount
