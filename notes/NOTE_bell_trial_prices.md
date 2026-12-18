@@ -16,6 +16,16 @@
   - mixed two-qubit states undercut it by up to 2%.
 - **Open:** the quantum minimum over mixed states in general dimension.
 
+## What is new here
+
+The ingredients are known: Hall and Branciard's per-trial minima, the two-qubit relation between CHSH and entanglement, and the resource theory of nonuniformity. Combining them gives statements and numbers we have not found elsewhere:
+1. **A conservation law for measurement dependence.** The total measurement dependence of all Bell trials in a world is bounded by the entropy deficit of its start (Lean). The bound needs no independence between trials; it does need that no outcome reads another trial's settings, without which it fails.
+2. **Trials per bit of deficit.** A reversible world can run at most 21.6 Tsirelson-level trials per bit of deficit, or 12.5 when the setting cells are independent given the rest.
+3. **Which minimum natural starts pay.** A positive-temperature Gibbs start with local interactions makes far-apart setting cells independent given the rest. Such starts therefore pay Hall and Branciard's causal price, not the cheaper retrocausal one.
+4. **The quantum price in any dimension, machine-checked.** The route goes through the geometric-measure ceiling, and as far as we know this is the first formalization.
+5. **Prices for the two kinds of world side by side,** in one currency (Section 3). Superdeterminism is 25–43 times cheaper at Tsirelson's bound and hundreds of times cheaper near $S = 2$, where the quantum price grows like $(S-2)\log\frac{1}{S-2}$ and the superdeterministic price like $(S-2)^2$.
+6. **Mixed states undercut pure ones (numerical).** Slightly mixed two-qubit states reach a given $S$ with up to 2.2% less mutual information than any pure state.
+
 ---
 
 ## 1. The currency
