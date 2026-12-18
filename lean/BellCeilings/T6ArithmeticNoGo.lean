@@ -589,7 +589,8 @@ For every `N ≥ 2`, every rational `c ∈ (-1, 1) \ {0}`, and any real `s` with
 `Tr(W N c s)` and `Tr((W N c s)²)` cannot both be integers. Via similarity invariance of trace this
 rules out any same-dimension similarity of `W` to an integer (in particular a permutation or
 signed-permutation) matrix (`t6_no_integer_similarity`). Ancillas and dilations (`W` as the
-restriction of a larger permutation to an invariant subspace) are not covered by this statement. -/
+restriction of a larger finite-order map, e.g. a permutation, to an invariant subspace) are covered
+by `t6_no_finite_order_dilation` in `T6FiniteOrder.lean`. -/
 theorem t6_matrix_rational_nogo (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
     (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0)
     (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1) :

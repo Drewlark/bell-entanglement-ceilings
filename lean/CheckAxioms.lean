@@ -78,3 +78,10 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.Mixed.mixed_contraction_chsh_bound
 #print axioms BellCeilings.Mixed.mixed_kronecker_mabk_gme_ceiling
 #print axioms BellCeilings.Mixed.mixed_kronecker_svetlichny_gme_ceiling
+
+-- T6: no finite order, no finite-order dilation (ancillas)
+#print axioms BellCeilings.T6.trace_isIntegral_of_pow_eq_one
+#print axioms BellCeilings.T6.t6_no_finite_order
+#print axioms BellCeilings.T6.t6_no_finite_order_real
+#print axioms BellCeilings.T6.pow_eq_one_of_isometric_intertwining
+#print axioms BellCeilings.T6.t6_no_finite_order_dilation

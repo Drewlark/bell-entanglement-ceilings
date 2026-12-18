@@ -6,3 +6,4 @@ import BellCeilings.TwoQubitSchmidt
 import BellCeilings.QuantumStrategyCHSH
 import BellCeilings.MultipartiteMABK
 import BellCeilings.MixedStateCHSH
+import BellCeilings.T6FiniteOrder
