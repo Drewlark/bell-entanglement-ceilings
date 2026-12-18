@@ -12,7 +12,8 @@
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
   - for two qubits, the pure-state price also follows from Verstraete–Wolf and Wootters' formula.
 - **On paper, standard:** the conservation law in a quantum world. Total correlation is at most $\log D - S(\rho)$; unitaries conserve $S(\rho)$; the mutual informations of disjoint pairs add up to at most the total correlation, by subadditivity.
-- **Numerical** (`verification/emulators/quantum_price.py`, `multipartite_price.py`, `budget.py`):
+- **On paper (short):** the local model's price on the lab cut is the outcome correlation $I(a:b \mid X, Y)$. Data processing gives the lower bound and $W_A = a$, $W_B = b$ attains it (Section 3).
+- **Numerical** (`verification/emulators/quantum_price.py`, `multipartite_price.py`, `same_cut_price.py`, `budget.py`):
   - the pure-state price holds on random states in $d = 2, 3, 4$, and is met with equality by two-qubit Schmidt states;
   - mixed two-qubit states undercut it by up to 2%.
 - **Mixed states, closed forms, single universe:** see `NOTE_mixed_quantum_price.md` (Neon).
@@ -27,7 +28,7 @@ The ingredients are known: Hall and Branciard's per-trial minima, the two-qubit 
 2. **Trials per bit of deficit.** A reversible world can run at most 21.6 Tsirelson-level trials per bit of deficit, or 12.5 when the setting cells are independent given the rest.
 3. **Which minimum natural starts pay.** A positive-temperature Gibbs start with local interactions makes far-apart setting cells independent given the rest. Such starts therefore pay Hall and Branciard's causal price, not the cheaper retrocausal one.
 4. **The quantum price in any dimension, machine-checked.** The route goes through the geometric-measure ceiling, and as far as we know this is the first formalization.
-5. **Prices for the two kinds of world side by side,** in one currency (Section 3). Superdeterminism is 25–43 times cheaper at Tsirelson's bound and hundreds of times cheaper near $S = 2$, where the quantum price grows like $(S-2)\log\frac{1}{S-2}$ and the superdeterministic price like $(S-2)^2$.
+5. **Prices for the two kinds of world on the same cut.** Across the cut between the two labs, a local model must carry the outcome correlation the data show: 0.399 bits at Tsirelson's bound, against 2 bits for a quantum pair. The ratio is 4–5× across $(2, 2\sqrt2]$, and both prices grow like $(S-2)\log\frac{1}{S-2}$ near $S = 2$ (Section 3). Measurement dependence (0.046 bits at Tsirelson's bound) is a separate requirement, on the cut between settings and hidden variable.
 6. **Mixed states undercut pure ones (numerical).** Slightly mixed two-qubit states reach a given $S$ with up to 2.2% less mutual information than any pure state.
 7. **Superdeterministic prices are rate–distortion functions.** The minimum measurement dependence for any Bell inequality is the rate–distortion function of the setting source, where the distortion is the hidden strategy losing at that input. For CHSH this recovers Hall and Branciard's $I_R$. Section 5 uses it to price multipartite trials.
 
@@ -45,7 +46,7 @@ The total correlation of any partition of the world is at most $\Delta$. So the 
 - In a **classical superdeterministic** world the trials spend mutual information between settings and the hidden variable: $\sum_m I(Z_m; W) \le \Delta$, provided no outcome reads another trial's settings (Lean).
 - In a **quantum** world the trials spend the mutual information inside the measured pairs: $\sum_m I(A_m : B_m) \le \Delta$ for disjoint pairs.
 
-**Which measure.** The deficit is a property of the distribution over starts. It is naturally read with a statistical postulate, such as a uniform measure on the low-entropy macrostate $\Gamma$ of the past hypothesis, for which $\Delta = \log(|\Omega|/|\Gamma|)$. For a single fixed configuration $H = 0$, and the bound says nothing. A single-universe version would have to be algorithmic; it is open.
+**Which measure.** The deficit is a property of the distribution over starts. It is naturally read with a statistical postulate, such as a uniform measure on the low-entropy macrostate $\Gamma$ of the past hypothesis, for which $\Delta = \log(|\Omega|/|\Gamma|)$ (Lean: `deficit_uniformOn`). The trial counts then read $M\,I_R(S) \le \log(|\Omega|/|\Gamma|)$ (`chsh_trials_le_macrostate`): the macrostate must be at least $e^{M I_R(S)}$ times smaller than the configuration space, and equilibrium ($\Gamma = \Omega$) supports no violation. For a single fixed configuration $H = 0$, and the bound says nothing. A single-universe version would have to be algorithmic; it is open.
 
 ## 2. The price of one trial at CHSH value $S$
 
@@ -60,36 +61,51 @@ Write $h$ for the binary entropy in bits and $p_{\min}(S) = (1 - \sqrt{2 - S^2/4
   - *Proof.* The CHSH ceiling of `NOTE_ceiling_theorem.md` caps every Schmidt weight at $1 - p_{\min}(S)$. Every positive eigenvalue of $\rho_A$ is a product overlap, and a distribution whose weights are all at most $t \in [\frac12, 1]$ has entropy at least $h(t)$.
   - *Tightness.* For two qubits the bound is met with equality by $\sqrt{1-p}\,|00\rangle + \sqrt{p}\,|11\rangle$, and it agrees with Verstraete–Wolf and Wootters. Zhu, Zhang and Ma (arXiv:2303.08407) lift entanglement-of-formation bounds of this kind to every dimension with Jordan's lemma; the route here goes through the geometric-measure ceiling instead.
 - **Quantum, mixed pair:** (num.) Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$; the minimisers have top eigenvalue 0.97–0.99. In higher dimension a qutrit–qubit state undercuts two qubits further near $S = 2$. At $S = 2\sqrt2$ exactly, a violation self-tests a singlet (Summers and Werner 1987; Popescu and Rohrlich 1992), so the price there is 2 bits for every state.
-  - A rigorous price for every mixed state in every dimension is in `NOTE_mixed_quantum_price.md`, Theorem 3.5. With it, the quantum price exceeds the superdeterministic one by at least 19.5 times everywhere on $(2, 2\sqrt2]$.
+  - A rigorous price for every mixed state in every dimension is in `NOTE_mixed_quantum_price.md`, Theorem 3.5. In addition, quantum data processing gives $I(A:B) \ge I(a:b \mid X, Y)$, the local model's price on the same cut (Section 3).
 
-## 3. The two price lists
+## 3. The two price lists, on the same cut
 
-| $S$ | quantum, pure pair | quantum, mixed two-qubit minimum (num.) | superdet., $I_R$ | superdet., $I_C$ | ratio pure / $I_R$ | ratio pure / $I_C$ |
+Two different cuts carry correlation in a Bell trial:
+- **The lab cut**, lab A | lab B. A quantum world pays $I(A:B)$ here. A local model with outcomes $a = f_A(X, W_A)$, $b = f_B(Y, W_B)$ pays $I(X W_A : Y W_B)$.
+- **The settings–hidden-variable cut.** A superdeterministic model pays its measurement dependence $I(Z; W)$ here. A quantum world, with settings independent of the state, pays nothing.
+
+**The local model's price on the lab cut.** Data processing gives $I(X W_A : Y W_B) \ge I(X a : Y b)$. With independent uniform settings and no signalling, the chain rule reduces this to the outcome correlation $I(a:b \mid X, Y)$. The model $W_A = a$, $W_B = b$ attains it. So a local model pays exactly the correlation visible in the data. Its measurement dependence lies on the other cut and is not added on top: for the Tsirelson table, the model $W_A = a$, $W_B = b$ has $I(XY : W_A W_B) = 0.307$ bits, while its lab-cut cost is still 0.399 bits.
+
+| $S$ | quantum, pure pair | quantum, mixed two-qubit minimum (num.) | local model, lab cut: least $I(a:b \mid X,Y)$ over no-signalling tables (num.) | ratio pure / lab cut | measurement dependence $I_R$ | $I_C$ |
 |---|---|---|---|---|---|---|
-| 2.05 | 0.198 | | 0.00015 | 0.00023 | 1310 | 867 |
-| 2.1 | 0.351 | 0.350 | 0.00061 | 0.00093 | 578 | 380 |
-| 2.2 | 0.619 | 0.616 | 0.0025 | 0.0038 | 252 | 163 |
-| 2.4 | 1.092 | 1.079 | 0.0101 | 0.0161 | 108 | 68 |
-| 2.6 | 1.526 | 1.493 | 0.0234 | 0.0387 | 65 | 39 |
-| 2.8 | 1.942 | 1.909 | 0.0429 | 0.0739 | 45 | 26 |
-| $2\sqrt2$ | 2 | 2 (self-testing) | 0.0463 | 0.0802 | 43 | 25 |
+| 2.05 | 0.198 | | 0.0486 | 4.1 | 0.00015 | 0.00023 |
+| 2.1 | 0.351 | 0.350 | 0.0848 | 4.1 | 0.00061 | 0.00093 |
+| 2.2 | 0.619 | 0.616 | 0.1450 | 4.3 | 0.0025 | 0.0038 |
+| 2.4 | 1.092 | 1.079 | 0.2417 | 4.5 | 0.0101 | 0.0161 |
+| 2.6 | 1.526 | 1.493 | 0.3212 | 4.8 | 0.0234 | 0.0387 |
+| 2.8 | 1.942 | 1.909 | 0.3900 | 5.0 | 0.0429 | 0.0739 |
+| $2\sqrt2$ | 2 | 2 (self-testing) | 0.3991 | 5.0 | 0.0463 | 0.0802 |
 
-All entries are in bits per trial. Near $S = 2$ the two lists grow at different rates:
-- the quantum price grows like $\tfrac{S-2}{2}\log_2\tfrac{4e}{S-2}$;
-- the superdeterministic price grows like $0.06\,(S-2)^2$.
+All entries are in bits per trial (`verification/emulators/same_cut_price.py`, `quantum_price.py`).
+- **The ratio.** On the lab cut the quantum price is 4–5 times the local one. Both grow like $(S-2)\log\frac{1}{S-2}$ near $S = 2$, with the local price about a quarter of the quantum one there.
+- **Tsirelson's bound.** At $2\sqrt2$ the local price is the correlation of the Tsirelson table, $1 - h\big(\frac{2+\sqrt2}{4}\big) = 0.399$ bits.
+- **Never below.** Quantum data processing gives $I(A:B) \ge I(a:b \mid X, Y)$ for every state, so the quantum price never falls below the local one on this cut.
+- **Two minima that do not model the data.**
+  - Allowing signalling marginals lowers the minimum to $\frac12\big(1 - h(S/4)\big)$, 0.064 bits at $2\sqrt2$. That is a lower bound only.
+  - A single hidden variable copied to both labs, $W_A = W_B = W$, pays at least $H(W)$.
+- **The isotropic table.** With equal correlators and unbiased marginals the table costs $1 - h\big(\frac12 + \frac S8\big)$: 0.199 bits at $S = 2.05$, as much as the cheapest pure quantum state. That state's table is not isotropic, though. The Werner state that produces the isotropic table spends 0.94 bits.
 
 ## 4. What the comparison says
 
-- **Superdeterminism is the cheaper mechanism in this currency.** A superdeterministic world produces a given CHSH violation 25–43 times more cheaply than a quantum world at Tsirelson's bound, and hundreds of times more cheaply near the classical point. We are not aware of this comparison being stated before.
-- **So the cost of superdeterminism is not the amount of correlation it needs.** The emulator note's class B lists where its real costs sit:
+- **On the same cut a quantum world pays 4–5 times what a local model pays.** The local model carries exactly the correlation visible in the data; at Tsirelson's bound that is 0.399 of the singlet's 2 bits.
+- **Quantum mechanics keeps a reserve.** A binary-outcome test reveals at most 1 bit of classical correlation, since $I(a:b \mid X,Y) \le H(a) \le 1$, while a singlet carries 2 bits. The reserve is what lets the same pair pass every test, at any choice of angles. Pricing the singlet's whole set of correlations does not close the gap:
+  - with measurement directions independent and uniform on the sphere, the visible correlation is $1 - \frac{1}{2\ln 2} = 0.279$ bits;
+  - with aligned axes it is 1 bit.
+- **Measurement dependence is a separate requirement.** It sits on the settings–hidden-variable cut: 0.046 bits at Tsirelson's bound for the retrocausal minimum, 0.080 for the causal one. It is what the Lean trial counts bound (`chsh_trials_le_deficit`, `game_trials_le_deficit`). It is 25–43 times below the quantum price, but it is measured on a different cut, so that comparison is not like for like.
+- **The real costs of superdeterminism lie elsewhere.** The emulator note's class B lists them:
   - the precision with which the start must be ordered over the whole separation;
   - the fragility of starts built to correlate settings;
   - the rule's need to predict complicated setting functions;
   - for the retrocausal minimum, a start that correlates the two setting cells directly.
 
   None of these is measured by the deficit.
-- **Both worlds pay from the same low-entropy start.** A pure quantum world has the largest possible deficit, $\log D$, and so does any start concentrated on few configurations. Neither bound binds a world like ours; the comparison is per trial, in common units.
-- **What the comparison covers.** It compares two mechanisms for the same CHSH table. A quantum world also reproduces every other quantum prediction. Reproducing all singlet correlations costs a superdeterministic model about $1/15$ bit per trial (Hall, PRA 84, 022102 (2011)), still far below 2 bits.
+- **Both worlds pay from the same low-entropy start.** The deficit bounds every one of these correlations. For disjoint trials, the measurement dependences add up to at most the deficit (Lean), and so do the lab-cut correlations, when each trial's two labs are disjoint regions (on paper). A pure quantum world has the largest possible deficit, $\log D$, and so does any start concentrated on few configurations. Neither bound binds a world like ours; the comparison is per trial, in common units.
+- **What the comparison covers.** It compares two mechanisms for the same CHSH table. A quantum world also reproduces every other quantum prediction. Reproducing all singlet correlations costs a superdeterministic model about $1/15$ bit of measurement dependence per trial (Hall, PRA 84, 022102 (2011)).
 
 ## 5. Multipartite prices
 
@@ -102,19 +118,20 @@ All entries are in bits per trial. Near $S = 2$ the two lists grow at different 
 
 (num., `multipartite_price.py`) Bits per trial at the quantum maximum:
 
-| inequality | setting combinations | quantum maximum | quantum price | superdeterministic $I_{\min}$ | ratio |
-|---|---|---|---|---|---|
-| CHSH | 4 | $2\sqrt2$ | 2 | 0.0463 | 43 |
-| Mermin, $n = 3$ | 4 | 4 | 3 | 0.415 | 7.2 |
-| MABK, $n = 4$ | 16 | $4\sqrt2$ | 4 | 0.185 | 21.6 |
-| MABK, $n = 5$ | 16 | 8 | 5 | 0.678 | 7.4 |
-| Svetlichny, $n = 3$ | 8 | $4\sqrt2$ | 3 | 0.0463 | 64.8 |
-| Svetlichny, $n = 4$ | 8 | 8 | 4 | 0.415 | 9.6 |
+| inequality | setting combinations | quantum maximum | quantum price (GHZ) | local model, cut between labs (GHZ statistics) | ratio | measurement dependence $I_{\min}$ |
+|---|---|---|---|---|---|---|
+| CHSH | 4 | $2\sqrt2$ | 2 | 0.399 | 5.0 | 0.0463 |
+| Mermin, $n = 3$ | 4 | 4 | 3 | 1 | 3.0 | 0.415 |
+| MABK, $n = 4$ | 16 | $4\sqrt2$ | 4 | 0.399 | 10.0 | 0.185 |
+| MABK, $n = 5$ | 16 | 8 | 5 | 1 | 5.0 | 0.678 |
+| Svetlichny, $n = 3$ | 8 | $4\sqrt2$ | 3 | 0.399 | 7.5 | 0.0463 |
+| Svetlichny, $n = 4$ | 8 | 8 | 4 | 1 | 4.0 | 0.415 |
 
 - **Checks.** Blahut–Arimoto reproduces $I_R$ for CHSH to $2\times10^{-12}$.
 - **Closed form.** All these numbers are $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$, with $p_{\text{loc}}$ the best local win fraction (`NOTE_mixed_quantum_price.md`, Theorem 4.1). At the quantum maximum this tends to 1 bit for odd MABK and to 0.399 bits for even MABK, so the ratio to the quantum price of $n$ bits grows linearly in $n$.
 - **Shared loss structure.** Three-party Mermin, on its four setting combinations, gives exactly $I_R$ with $S \to M_3$, so $\log_2(4/3)$ at $M_3 = 4$, again to $2\times10^{-12}$. Every deterministic strategy loses at least one of the four inputs, as in CHSH. For the same reason, Svetlichny at $n = 3$ reproduces the CHSH numbers and at $n = 4$ the three-party Mermin numbers.
-- **The ratios.** Superdeterminism stays cheaper for every inequality here, by factors of 7 to 65 at the quantum maximum. The ratio does not fall monotonically with $n$: it depends on how often each game's best strategies lose.
+- **The cut between labs.** For GHZ statistics at the quantum maximum, the outcome table at each setting is $(1 + \prod_j a_j\,E_x)/2^n$, with uniform marginals below $n$ parties. Its total correlation, the local model's price on the cut separating all $n$ labs, is $1 - h\big(\frac{1 + |E_x|}{2}\big)$. That is 1 bit where the correlations are perfect (Mermin and MABK at odd $n$, Svetlichny at even $n$) and 0.399 bits where $|E_x| = 1/\sqrt2$ (`same_cut_price.py` for MABK). The quantum GHZ state carries $n$ bits, so the ratio is 3 to 10.
+- **Measurement dependence.** On the settings–hidden-variable cut the minima are the last column. Their ratios to the quantum price, 7 to 65, compare different cuts.
 - **Two caveats.** The setting convention, uniform over the combinations that appear, is a choice. Below the biseparable threshold the quantum side would need the fully separable ceiling of Theorem 3 and Conjecture 4.
 
 ## 6. Open questions

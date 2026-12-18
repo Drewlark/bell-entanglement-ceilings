@@ -328,3 +328,24 @@ theorem ghz_trials_le_deficit (pr : β × (Fin M → Fin 4) → ℝ) (hpr : IsDi
 end GHZ
 
 end CorrelationBudget
+
+namespace CorrelationBudget
+
+open Real Finset
+
+section GHZMacrostate
+
+variable {β : Type*} [Fintype β] [DecidableEq β] {M : ℕ}
+
+/-- **Perfect GHZ trials from a uniform start on a macrostate**: `M · log (4/3) ≤ log |Ω| - log |Γ|`. -/
+theorem ghz_trials_le_macrostate (Γ : Finset (β × (Fin M → Fin 4))) (hΓ : Γ.Nonempty)
+    (hunif : ∀ m k, margZ (uniformOn Γ) m k = 1 / 4)
+    (a b c : Fin M → Fin 2 → β → ℝ) (ha : ∀ m, IsPM (a m)) (hb : ∀ m, IsPM (b m)) (hc : ∀ m, IsPM (c m))
+    (hwin : ∀ m, 1 ≤ winProb (margZW (uniformOn Γ) m) (ghzWin (a m) (b m) (c m))) :
+    M * log (4 / 3) ≤ log (Fintype.card (β × (Fin M → Fin 4))) - log Γ.card := by
+  have h := ghz_trials_le_deficit (uniformOn Γ) (uniformOn_isDist Γ hΓ) hunif a b c ha hb hc hwin
+  rwa [deficit_uniformOn Γ hΓ] at h
+
+end GHZMacrostate
+
+end CorrelationBudget

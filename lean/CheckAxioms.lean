@@ -123,3 +123,10 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.game_trials_perfect_le_deficit
 #print axioms CorrelationBudget.ghz_loses_one
 #print axioms CorrelationBudget.ghz_trials_le_deficit
+
+-- Uniform start on a macrostate (Boltzmann form of a low-entropy start)
+#print axioms CorrelationBudget.uniformOn_isDist
+#print axioms CorrelationBudget.entropy_uniformOn
+#print axioms CorrelationBudget.deficit_uniformOn
+#print axioms CorrelationBudget.chsh_trials_le_macrostate
+#print axioms CorrelationBudget.ghz_trials_le_macrostate

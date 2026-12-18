@@ -118,6 +118,38 @@ theorem deficit_bistochastic_le {ι : Type*} [Fintype ι] (p : ι → ℝ) (hp :
     deficit (fun j => ∑ i, T j i * p i) ≤ deficit p := by
   unfold deficit; linarith [entropy_le_bistochastic p hp T hT hrow hcol]
 
+/-! ## A uniform start on a macrostate
+
+The Boltzmann form of a low-entropy start: the initial distribution is uniform on a macrostate `Γ ⊆ Ω`. Its deficit
+is `log (|Ω| / |Γ|)`, the entropy gap between the macrostate and equilibrium (`Γ = Ω` gives zero). -/
+
+/-- The uniform distribution on a finite set `Γ` of configurations. -/
+noncomputable def uniformOn {ι : Type*} [DecidableEq ι] (Γ : Finset ι) : ι → ℝ :=
+  fun i => if i ∈ Γ then 1 / (Γ.card : ℝ) else 0
+
+lemma uniformOn_isDist {ι : Type*} [Fintype ι] [DecidableEq ι] (Γ : Finset ι) (hΓ : Γ.Nonempty) : IsDist (uniformOn Γ) := by
+  classical
+  have hc : (0 : ℝ) < Γ.card := by exact_mod_cast hΓ.card_pos
+  refine ⟨fun i => by unfold uniformOn; split_ifs <;> positivity, ?_⟩
+  unfold uniformOn
+  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+  field_simp
+
+lemma entropy_uniformOn {ι : Type*} [Fintype ι] [DecidableEq ι] (Γ : Finset ι) (hΓ : Γ.Nonempty) :
+    entropy (uniformOn Γ) = log Γ.card := by
+  have hc : (0 : ℝ) < Γ.card := by exact_mod_cast hΓ.card_pos
+  unfold entropy uniformOn
+  have : ∀ i, negMulLog (if i ∈ Γ then 1 / (Γ.card : ℝ) else 0) =
+      if i ∈ Γ then negMulLog (1 / (Γ.card : ℝ)) else 0 := fun i => by split_ifs <;> simp
+  simp_rw [this]
+  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, negMulLog, one_div, Real.log_inv]
+  field_simp
+
+/-- **The deficit of a uniform start on a macrostate** is `log |Ω| - log |Γ|`. -/
+theorem deficit_uniformOn {ι : Type*} [Fintype ι] [DecidableEq ι] (Γ : Finset ι) (hΓ : Γ.Nonempty) :
+    deficit (uniformOn Γ) = log (Fintype.card ι) - log Γ.card := by
+  unfold deficit; rw [entropy_uniformOn Γ hΓ]
+
 /-! ## Marginals of a world split into `M` setting blocks and the rest -/
 
 section Blocks

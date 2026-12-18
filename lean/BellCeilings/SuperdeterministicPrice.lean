@@ -256,3 +256,27 @@ theorem chsh_trials_le_deficit (p : β × (Fin M → Fin 2 × Fin 2) → ℝ) (h
 end World
 
 end CorrelationBudget
+
+namespace CorrelationBudget
+
+open Real Finset
+
+section Macrostate
+
+variable {β : Type*} [Fintype β] [DecidableEq β] {M : ℕ}
+
+/-- **A uniform start on a macrostate.** If the start is uniform on a nonempty macrostate `Γ ⊆ Ω` (the Boltzmann form
+of a low-entropy start), the CHSH trial count reads `M · I_R(S) ≤ log |Ω| - log |Γ|`: the macrostate must be at least
+`e^{M · I_R(S)}` times smaller than the whole configuration space. -/
+theorem chsh_trials_le_macrostate (Γ : Finset (β × (Fin M → Fin 2 × Fin 2))) (hΓ : Γ.Nonempty)
+    (hunif : ∀ m z, margZ (uniformOn Γ) m z = 1 / 4)
+    (a b : Fin M → Fin 2 → β → ℝ) (ha : ∀ m, IsPM (a m)) (hb : ∀ m, IsPM (b m))
+    (S : ℝ) (hS2 : 2 ≤ S) (hS : ∀ m, S ≤ chshValue (margZW (uniformOn Γ) m) (a m) (b m)) :
+    M * (log 4 - binEntropy ((4 - S) / 8) - (1 - (4 - S) / 8) * log 3) ≤
+      log (Fintype.card (β × (Fin M → Fin 2 × Fin 2))) - log Γ.card := by
+  have h := chsh_trials_le_deficit (uniformOn Γ) (uniformOn_isDist Γ hΓ) hunif a b ha hb S hS2 hS
+  rwa [deficit_uniformOn Γ hΓ] at h
+
+end Macrostate
+
+end CorrelationBudget

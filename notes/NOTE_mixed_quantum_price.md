@@ -158,7 +158,7 @@ With the $\beta = \frac12$ threshold (Remark 3.4), the first branch sharpens to 
 
 ### Comparison table (bits per trial)
 
-| $S$ | superdet. $I_R$ | proved $L_{\text{alg}}(S)$ (any $d$) | $L_{\text{all}}(S)$ ($\beta = \tfrac12$) | $3\times 2$ min | $2\times 2$ min | pure $2h(p_{\min})$ | $L_{\text{alg}} / I_R$ |
+| $S$ | superdet. $I_R$ (measurement dependence) | proved $L_{\text{alg}}(S)$ (any $d$) | $L_{\text{all}}(S)$ ($\beta = \tfrac12$) | $3\times 2$ min | $2\times 2$ min | pure $2h(p_{\min})$ | $L_{\text{alg}} / I_R$ (different cuts) |
 |---|---|---|---|---|---|---|---|
 | 2.05 | 0.00015 | 0.0216 | 0.0361 | 0.1823 | 0.1977 | 0.1979 | 143× |
 | 2.10 | 0.00061 | 0.0433 | 0.0721 | 0.3350 | 0.3504 | 0.3511 | 71× |
@@ -168,7 +168,9 @@ With the $\beta = \frac12$ threshold (Remark 3.4), the first branch sharpens to 
 | 2.80 | 0.04294 | 1.8507 | 1.8507 | 1.9088 | 1.9088 | 1.9419 | 43.1× |
 | $2\sqrt2$ | 0.04627 | **2.0000** | **2.0000** | 2.0000 | 2.0000 | 2.0000 | **43.2×** |
 
-Because $L_{\text{alg}}(S) \propto (S-2)$ while $I_R(S) \propto (S-2)^2$, the ratio stays large even over arbitrary mixed states in arbitrary finite dimension. The quantum-to-superdeterministic ratio is at least $19.5\times$ everywhere on $(2, 2\sqrt2]$; the minimum is at $S \approx 2.353$, where the linear piece hands over to $L_0$. With the numerical $\beta = \frac12$ slope it is at least $29.4\times$. The ratio diverges like $(S-2)^{-1}$ near $S = 2$; the table rows sit away from the minimum.
+The last column compares the quantum price with measurement dependence, which sits on a different cut (settings against hidden variable). It is at least $19.5\times$ everywhere on $(2, 2\sqrt2]$; the minimum is at $S \approx 2.353$, where the linear piece hands over to $L_0$. With the numerical $\beta = \frac12$ slope it is at least $29.4\times$.
+
+On the same cut between the labs, the right comparison is with the local model's price, the outcome correlation $I(a:b \mid X, Y)$ (`NOTE_bell_trial_prices.md`, Section 3). Quantum data processing gives $I(A:B) \ge I(a:b \mid X, Y)$ for every state in every dimension. Near $S = 2$ that bound is stronger than $L_{\text{alg}}$ (0.049 against 0.022 bits at $S = 2.05$), though its value comes from a numerical minimisation. The ratio of the quantum minimum to it is 4–5×.
 
 ---
 
