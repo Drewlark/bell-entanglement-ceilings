@@ -605,4 +605,90 @@ theorem t6_matrix_rational_nogo (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
     simpa [T₂] using h₂
   exact t6_rational_open_interval_nogo N c hc_ne hc_lo hc_hi ⟨m₁, m₂, h1q, h2q⟩
 
+/-- **Basis-Independent Exact-Determinism No-Go (over `ℝ`):**
+For every `N ≥ 2` and every rational `c ∈ (-1, 1) \ {0}` with `c² + s² = 1`, `W N c s` is not
+similar (via any invertible real matrix `U`, in particular any orthogonal change of basis) to any
+integer-entry matrix `P` (in particular, any permutation or signed-permutation matrix). -/
+theorem t6_no_integer_similarity (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
+    (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0)
+    (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1) :
+    ¬ ∃ (U : (Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)ˣ)
+        (P : Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ),
+        U.val * W N (c : ℝ) s * U.inv = P.map Int.cast := by
+  rintro ⟨U, P, hsim⟩
+  have htr1 : Matrix.trace (W N (c : ℝ) s) = ((Matrix.trace P : ℤ) : ℝ) := by
+    have hconj : Matrix.trace (U.val * W N (c : ℝ) s * U.inv) =
+        Matrix.trace (W N (c : ℝ) s) := by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, U.inv_val, Matrix.one_mul]
+    rw [← hconj, hsim, Matrix.trace, Matrix.trace]
+    simp
+  have htr2 : Matrix.trace (W N (c : ℝ) s * W N (c : ℝ) s) =
+      ((Matrix.trace (P * P) : ℤ) : ℝ) := by
+    have hmap_mul : P.map (Int.cast : ℤ → ℝ) * P.map Int.cast = (P * P).map Int.cast := by
+      ext i j; simp [Matrix.mul_apply]
+    have hsq : U.val * (W N (c : ℝ) s * W N (c : ℝ) s) * U.inv = (P * P).map Int.cast := by
+      have h1 : (U.val * W N (c : ℝ) s * U.inv) * (U.val * W N (c : ℝ) s * U.inv) =
+          U.val * (W N (c : ℝ) s * W N (c : ℝ) s) * U.inv := by
+        calc (U.val * W N (c : ℝ) s * U.inv) * (U.val * W N (c : ℝ) s * U.inv)
+            = U.val * W N (c : ℝ) s * (U.inv * U.val) * W N (c : ℝ) s * U.inv := by
+                simp only [Matrix.mul_assoc]
+          _ = U.val * (W N (c : ℝ) s * W N (c : ℝ) s) * U.inv := by
+                rw [U.inv_val, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      rw [← h1, hsim, hmap_mul]
+    have hconj : Matrix.trace (U.val * (W N (c : ℝ) s * W N (c : ℝ) s) * U.inv) =
+        Matrix.trace (W N (c : ℝ) s * W N (c : ℝ) s) := by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, U.inv_val, Matrix.one_mul]
+    rw [← hconj, hsq, Matrix.trace, Matrix.trace]
+    simp
+  exact t6_matrix_rational_nogo N hN c s hc_lo hc_hi hc_ne hcs
+    ⟨Matrix.trace P, Matrix.trace (P * P), htr1, htr2⟩
+
+/-- **Basis-Independent Exact-Determinism No-Go (over `ℂ`):**
+Even allowing arbitrary complex invertible basis changes `U ∈ GL_{N+1}(ℂ)` (including all unitary
+transformations), `W N c s` is never similar to any integer-entry (hence no permutation or
+signed-permutation) matrix for rational `c ∈ (-1, 1) \ {0}` and `N ≥ 2`. -/
+theorem t6_no_complex_integer_similarity (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
+    (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0)
+    (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1) :
+    ¬ ∃ (U : (Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ)ˣ)
+        (P : Matrix (Fin (N + 1)) (Fin (N + 1)) ℤ),
+        U.val * W N (c : ℂ) (s : ℂ) * U.inv = P.map Int.cast := by
+  rintro ⟨U, P, hsim⟩
+  have hcsC : (c : ℂ) ^ 2 + (s : ℂ) ^ 2 = 1 := by exact_mod_cast hcs
+  have htr1 : Matrix.trace (W N (c : ℂ) (s : ℂ)) = ((Matrix.trace P : ℤ) : ℂ) := by
+    have hconj : Matrix.trace (U.val * W N (c : ℂ) (s : ℂ) * U.inv) =
+        Matrix.trace (W N (c : ℂ) (s : ℂ)) := by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, U.inv_val, Matrix.one_mul]
+    rw [← hconj, hsim, Matrix.trace, Matrix.trace]
+    simp
+  have htr2 : Matrix.trace (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) =
+      ((Matrix.trace (P * P) : ℤ) : ℂ) := by
+    have hmap_mul : P.map (Int.cast : ℤ → ℂ) * P.map Int.cast = (P * P).map Int.cast := by
+      ext i j; simp [Matrix.mul_apply]
+    have hsq : U.val * (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) * U.inv =
+        (P * P).map Int.cast := by
+      have h1 : (U.val * W N (c : ℂ) (s : ℂ) * U.inv) * (U.val * W N (c : ℂ) (s : ℂ) * U.inv) =
+          U.val * (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) * U.inv := by
+        calc (U.val * W N (c : ℂ) (s : ℂ) * U.inv) * (U.val * W N (c : ℂ) (s : ℂ) * U.inv)
+            = U.val * W N (c : ℂ) (s : ℂ) * (U.inv * U.val) * W N (c : ℂ) (s : ℂ) * U.inv := by
+                simp only [Matrix.mul_assoc]
+          _ = U.val * (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) * U.inv := by
+                rw [U.inv_val, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      rw [← h1, hsim, hmap_mul]
+    have hconj : Matrix.trace (U.val * (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) * U.inv) =
+        Matrix.trace (W N (c : ℂ) (s : ℂ) * W N (c : ℂ) (s : ℂ)) := by
+      rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, U.inv_val, Matrix.one_mul]
+    rw [← hconj, hsq, Matrix.trace, Matrix.trace]
+    simp
+  rw [t6_trace_W N hN (c : ℂ) (s : ℂ)] at htr1
+  rw [t6_trace_W_sq N hN (c : ℂ) (s : ℂ) hcsC] at htr2
+  have h1q : T₁ N c = ((Matrix.trace P : ℤ) : ℚ) := by
+    apply Rat.cast_injective (α := ℂ)
+    simpa [T₁] using htr1
+  have h2q : T₂ N c = ((Matrix.trace (P * P) : ℤ) : ℚ) := by
+    apply Rat.cast_injective (α := ℂ)
+    simpa [T₂] using htr2
+  exact t6_rational_open_interval_nogo N c hc_ne hc_lo hc_hi
+    ⟨Matrix.trace P, Matrix.trace (P * P), h1q, h2q⟩
+
 end BellCeilings.T6
