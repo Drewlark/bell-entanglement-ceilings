@@ -1,0 +1,25 @@
+# Principal Findings Summary
+
+This repository collects the mathematical proofs, Lean 4 formalizations, and core notes from an investigation into the computational and informational cost of reproducing quantum correlations and macroscopic records from local classical or capped-entanglement dynamics.
+
+## Core Mathematical Results
+
+1. **Tight Bipartite CHSH–Entanglement Ceiling (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`):**
+   Every state $\rho_{AB}$ in any finite dimension whose fidelity to a product state is at least $1 - p$ ($p \le \frac{1}{2}$) obeys $S \le 2\sqrt{1 + 4p(1-p)}$, giving the tight device-independent bound $E_G(\rho_{AB}) \ge \frac{1 - \sqrt{2 - S^2/4}}{2}$. This sharpens the CHSH entries of Sun et al. (*npj Quantum Inf.* 12, 128, 2026) by $8\times$ at Tsirelson's bound (Jordan-tightened) and $19\text{–}44\times$ (generic).
+
+2. **Exact $n$-Party Genuine Multipartite Entanglement Ceilings (`NOTE_multipartite_ceiling.md`, `CHSHCeiling.lean`, `FixedAngleMermin.lean`):**
+   - **Theorem 1 (GME Ceiling):** Combining the recursive MABK complex splitting (Collins et al. 2002) with our bipartite CHSH ceiling yields the tight device-independent bounds $M_n \le 2^{n/2}\sqrt{1 + 4p(1-p)}$ ($n \ge 2$) and $S_n \le 2^{(n+1)/2}\sqrt{1 + 4p(1-p)}$ ($n \ge 3$) for $p = E_G^{\text{GME}}(\rho)$, saturated at every $p \in [0, \frac{1}{2}]$. Since $E_G^{\text{full}} \ge E_G^{\text{GME}}$, this also proves a device-independent lower bound on $E_G^{\text{full}}$ above the biseparable threshold (3.6–8× stronger than Sun et al. 2026 on odd-$n$ MABK trace distance and 2.8–4× stronger on 3-party Mermin concurrence).
+   - **Theorem 2 ($r$-Pocket Reduction & Separable-Cone Lift):** Partitioning $n$ parties into $r$ disjoint pockets reduces $M_n$ identically to $2^{(n-r)/2} M_r$ on pocket contractions (extending Werner–Wolf 2001 / Gühne–Tóth–Briegel 2005 to $p > 0$; at $p = 0$ the sharp bound is Nagata–Koashi–Imoto 2002), and local Jordan projectors + separable-cone projection lift any concave $n$-qubit bound to arbitrary finite dimension in five lines.
+   - **Theorem 3 (Fixed-Angle $n \ge 3$ Fully-Separable Ceiling):** At the standard MABK angles $\phi_j = \pi/4$, $M_n \le 2 + (2^n - 2)p$ on $[0, \frac{1}{2^{n-1}+1}]$ and $M_n \le 2^{(n+3)/2}\sqrt{p(1-p)}$ on $[\frac{1}{2^{n-1}+1}, \frac{1}{2}]$. Conjecture 4 (verified numerically to $10^{-6}$ for $n = 3, 4, 5$ and three qutrits) lifts this to arbitrary measurement angles below the biseparable threshold.
+
+3. **T6 QCA Arithmetic No-Go (`NOTE_t6_arithmetic_nogo.md`, `T6ArithmeticNoGo.lean`):**
+   For the 1D free T6 brickwork QCA (a free-fermion system; cf. Hillberry et al. 2024, arXiv:2404.02994), exact determinism fails for all $N \ge 2$ at every rational $\cos(\theta/2) \in (-1,1)\setminus\{0\}$ (Part 1), obeys $N \le \frac{|\tilde{c}|+1}{|\tilde{c}|-1}$ for algebraic-integer cosines (Part 2, leaving $N = 2$ as the unique exception for $c = \sqrt{2}-1$), and fails for all $N > N_0(\theta)$ at every fixed non-classical angle $\theta \notin \{0, \pi\}\pmod{2\pi}$ (Part 3).
+
+4. **Strict Role-Free Bell Theorems on Linear Fractals (`BRIEF_telescoping_d1.md`):**
+   Under strict light-cone setting separation and exact no-signalling ($\delta_{\text{NS}} = 0$) with a single translation-invariant local rule of $m$ channels on a Newman–Moore start: $\sup S_{\text{Bool}}(3) = 2$, $\sup S_{\text{Bool}}(4) = 3$, and $\lim_{m\to\infty}\sup S_{\text{Bool}}(m) = 4$ (via Pascal inversion + telescoping + Rokhlin marker); for angle cells, exact pure cosines reach $\sup_m \lambda = 1$ on $\mathbb{T}$ and $\mathbb{Z}_6$ while Niven's theorem forbids exact deterministic pure cosines on $\mathbb{Z}_M$ for all $M \notin \{1,2,3,4,6\}$.
+
+5. **Pricing Correlated Initial States & Capped/Lazy Substrates (`PROOF_feasibility.md`):**
+   - **Hot start (F1):** Thermal Newman–Moore defects decay super-exponentially as $\exp(-c d^{\log_2 3})$, whereas pre-noise inflation/stretching preserves correlations at $I_{\text{E5}}(S)$ bits/trial ($0.0463$ bits at Tsirelson, matching van Dam–Gill–Grünwald's statistical strength).
+   - **Complicated settings (F2):** Computing settings via a complex function $h$ on both wings forces the response law to predict $h$ with accuracy $\ge \frac{1}{2} + \frac{S-2}{4}$ ($70.7\%$ at $2\sqrt{2}$).
+   - **Large entangled circuits (F3):** Any $k$-body truncated distribution $Q_{\le k}$ achieves expected linear XEB fidelity $\mathbb{E}_{\text{Haar}}[F_{\text{XEB}}] = \frac{\sum_{j=1}^k \binom{n}{j}}{2^n + 1}$ ($2\times 10^{-4}$ at $n = 20, k = 2$).
+   - **Operational seams of a capped/lazy universe:** Four concrete seams constrain how cheaply a substrate can approximate quantum dynamics without internal detection: (i) Bell/GME ceilings, (ii) Loschmidt/spin echoes (hidden by chaotic environmental flip rate $\epsilon$ once $\epsilon \gtrsim 1/(v^2 T^3)$ in 2D Q2R), (iii) chemical ground-state accuracy (weak/nearsighted via Eckart's 1930 criterion and Lee et al. 2023), and (iv) random-circuit $F_{\text{XEB}}$ at 50+ qubits.
