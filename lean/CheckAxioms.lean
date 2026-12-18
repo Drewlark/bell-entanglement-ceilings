@@ -72,3 +72,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.Multipartite.mabk_append_split
 #print axioms BellCeilings.Multipartite.kronecker_mabk_gme_ceiling
 #print axioms BellCeilings.Multipartite.kronecker_svetlichny_gme_ceiling
+
+-- Mixed states: spectral decomposition + Jensen (overlap with a pure product state)
+#print axioms BellCeilings.Mixed.mixed_lift
+#print axioms BellCeilings.Mixed.mixed_contraction_chsh_bound
+#print axioms BellCeilings.Mixed.mixed_kronecker_mabk_gme_ceiling
+#print axioms BellCeilings.Mixed.mixed_kronecker_svetlichny_gme_ceiling

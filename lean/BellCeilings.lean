@@ -5,3 +5,4 @@ import BellCeilings.JordanLemma
 import BellCeilings.TwoQubitSchmidt
 import BellCeilings.QuantumStrategyCHSH
 import BellCeilings.MultipartiteMABK
+import BellCeilings.MixedStateCHSH
