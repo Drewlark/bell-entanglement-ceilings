@@ -1,0 +1,66 @@
+import BellCeilings
+
+/-!
+# Axiom Audit for `BellCeilings`
+
+Run from `lean/` with:
+```bash
+lake env lean CheckAxioms.lean
+```
+Every main theorem below must depend only on Lean/Mathlib's standard axioms
+(`propext`, `Classical.choice`, `Quot.sound`) with zero `sorryAx` and zero custom axioms.
+-/
+
+-- T6 QCA Arithmetic No-Go
+#print axioms BellCeilings.T6.elimination_identity
+#print axioms BellCeilings.T6.t6_rational_nogo
+#print axioms BellCeilings.T6.t6_rational_open_interval_nogo
+#print axioms BellCeilings.T6.t6_conjugate_N_bound
+#print axioms BellCeilings.T6.t6_sqrt2_minus_1_unique
+#print axioms BellCeilings.T6.t6_trace_W
+#print axioms BellCeilings.T6.t6_trace_W_sq
+#print axioms BellCeilings.T6.t6_matrix_rational_nogo
+#print axioms BellCeilings.T6.t6_no_integer_similarity
+#print axioms BellCeilings.T6.t6_no_complex_integer_similarity
+
+-- Jordan's Lemma & 2x2 Schmidt Decomposition
+#print axioms BellCeilings.Jordan.JordanDecomp.parseval
+#print axioms BellCeilings.Jordan.jordan_lemma
+#print axioms BellCeilings.TwoQubit.schmidt_two_qubit
+#print axioms BellCeilings.TwoQubit.schmidt_max_product_overlap
+#print axioms BellCeilings.TwoQubit.two_qubit_matrix_chsh_bound
+
+-- Fixed-Angle n >= 3 Fully-Separable Mermin Ceiling
+#print axioms BellCeilings.FixedAngleMermin.binomial_am_gm_bound
+#print axioms BellCeilings.FixedAngleMermin.product_overlap_am_gm
+#print axioms BellCeilings.FixedAngleMermin.secular_bound
+#print axioms BellCeilings.FixedAngleMermin.cauchy_schwarz_dual_bound
+#print axioms BellCeilings.FixedAngleMermin.fixed_angle_mermin_ceiling
+#print axioms BellCeilings.FixedAngleMermin.fixed_angle_mermin_tight
+
+-- CHSH Analytic Core, Cone Lift, Contraction Hull & Multipartite Algebra
+#print axioms BellCeilings.CHSH.chshCeil_jensen
+#print axioms BellCeilings.CHSH.egLowerBound_of_chsh
+#print axioms BellCeilings.CHSH.two_qubit_chsh_bound
+#print axioms BellCeilings.CHSH.two_qubit_chsh_tight
+#print axioms BellCeilings.CHSH.cone_projection_le_residual
+#print axioms BellCeilings.CHSH.chsh_arbitrary_dim_lift
+#print axioms BellCeilings.CHSH.chsh_mixed_state_lift
+#print axioms BellCeilings.CHSH.contraction_convex_hull_involutions
+#print axioms BellCeilings.CHSH.mabk_bipartition_chsh
+#print axioms BellCeilings.CHSH.svetlichny_bipartition_chsh
+#print axioms BellCeilings.CHSH.mabk_gme_ceiling
+#print axioms BellCeilings.CHSH.svetlichny_gme_ceiling
+#print axioms BellCeilings.CHSH.mabk_gme_EG_lower_bound
+#print axioms BellCeilings.CHSH.svetlichny_gme_EG_lower_bound
+#print axioms BellCeilings.CHSH.mabk_r_pocket_scale
+#print axioms BellCeilings.CHSH.mabk_r_pocket_cap
+
+-- End-to-End Arbitrary-Dimension POVM QuantumStrategy CHSH & Matrix-Level GME
+#print axioms BellCeilings.Strategy.arbitrary_dim_involution_chsh_bound
+#print axioms BellCeilings.Strategy.hermitian_contraction_convex_hull
+#print axioms BellCeilings.Strategy.arbitrary_dim_contraction_chsh_bound
+#print axioms BellCeilings.Strategy.QuantumStrategy.quantum_strategy_chsh_ceiling
+#print axioms BellCeilings.Strategy.QuantumStrategy.quantum_strategy_EG_lower_bound
+#print axioms BellCeilings.Strategy.mabk_matrix_gme_ceiling
+#print axioms BellCeilings.Strategy.svetlichny_matrix_gme_ceiling

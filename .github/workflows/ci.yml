@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Lean 4 proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+
+      - name: Check for sorry / admit / custom axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          if grep -rnE '\bsorry\b|\badmit\b|\baxiom\b' BellCeilings/ BellCeilings.lean; then
+            echo "ERROR: Found sorry, admit, or custom axiom in Lean sources."
+            exit 1
+          fi
+          AXIOM_OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$AXIOM_OUT"
+          python3 - "$AXIOM_OUT" <<'PY'
+          import re, sys
+          text = sys.argv[1]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          blocks = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
+          assert len(blocks) >= 40, f"Expected >= 40 audited theorems, got {len(blocks)}"
+          for name, ax_str in blocks:
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              bad = axs - allowed
+              assert not bad, f"Unexpected axioms for {name}: {bad}"
+          print(f"Axiom audit passed for {len(blocks)} theorems (only standard axioms).")
+          PY
+
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install numerical dependencies
+        run: pip install numpy scipy
+
+      - name: Run numerical verification suite
+        run: python3 verification/verify_all.py
