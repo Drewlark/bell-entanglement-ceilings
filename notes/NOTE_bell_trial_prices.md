@@ -8,6 +8,7 @@
   - the conservation law in a classical world (`CorrelationBudget.lean`). The correlations all Bell trials use are bounded by the entropy deficit; reversible dynamics conserve the deficit, and doubly stochastic noise lowers it;
   - the superdeterministic price of a CHSH trial, $I_R(S)$, by a Fano argument (`SuperdeterministicPrice.lean`). This gives the unconditional count: $M$ trials at CHSH value $S$ need $M\,I_R(S) \le$ deficit (`chsh_trials_le_deficit`);
   - the quantum price of a pure pair, in any dimension (`EntanglementPrice.lean`, `entanglement_entropy_price`). A CHSH value above $\operatorname{chshCeil}(q)$ forces entanglement entropy at least $h(q)$;
+  - the distance form of measurement dependence (`MeasurementDependence.lean`): $S \le 4 - 8\sum_\lambda \min_{x,y} P(\lambda, x, y)$, with one-setting and product corollaries;
   - the counting bound for one world (`AdaptiveCount.lean`). Even when strategies read all earlier settings, at most a fraction $2^{-M\,I_R(S)}$ of configurations show $M$ CHSH trials won at the rate of value $S$ (`chsh_memory_count_le`).
 - **Published, cited:**
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
@@ -58,6 +59,7 @@ Write $h$ for the binary entropy in bits and $p_{\min}(S) = (1 - \sqrt{2 - S^2/4
   - So $I_R(S) = R(D)$, with $D = (4 - S)/8$, for a uniform four-valued source under the distortion "the reconstruction equals the input".
   - The same construction prices every Bell inequality, and Blahut–Arimoto computes it with a guarantee of the global minimum.
 - **Superdeterministic, settings independent given the hidden variable:** $I_C(S) = 2 - 2h\big(\sqrt{(4-S)/8}\big)$ for $S \le 3.62$ (their Eq. 41). A positive-temperature Gibbs start with local interactions has this property when the setting cells are far apart.
+- **Superdeterministic, distance form:** instead of bits, the price can be read as how far the hidden variable shifts the setting frequencies. Every local deterministic strategy loses at one or more setting pairs, so $S \le 4 - 8\sum_\lambda \min_{x,y} P(\lambda, x, y)$ (Lean, `chsh_le_min_pair`; attained). If only $x$ depends on $\lambda$, the laws of $\lambda$ under $x = 0$ and $x = 1$ must differ in total variation by at least $(S-2)/2$, which is $0.414$ at Tsirelson's bound (`chsh_le_one_sided`). If every setting pair keeps probability at least $l$ given every $\lambda$, then $S \le 4 - 8l$, so Tsirelson's bound needs $l \le (2-\sqrt2)/4 \approx 0.146$; this is the threshold of measurement-dependent locality (Pütz et al., arXiv:1407.5634; Aktas et al., arXiv:1504.08332).
 - **Quantum, pure pair:** $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ (Lean, any dimension).
   - *Proof.* The CHSH ceiling of `NOTE_ceiling_theorem.md` caps every Schmidt weight at $1 - p_{\min}(S)$. Every positive eigenvalue of $\rho_A$ is a product overlap, and a distribution whose weights are all at most $t \in [\frac12, 1]$ has entropy at least $h(t)$.
   - *Tightness.* For two qubits the bound is met with equality by $\sqrt{1-p}\,|00\rangle + \sqrt{p}\,|11\rangle$, and it agrees with Verstraete–Wolf and Wootters. Zhu, Zhang and Ma (arXiv:2303.08407) lift entanglement-of-formation bounds of this kind to every dimension with Jordan's lemma; the route here goes through the geometric-measure ceiling instead.
@@ -149,6 +151,7 @@ All entries are in bits per trial (`verification/emulators/same_cut_price.py`, `
   - M. J. W. Hall and C. Branciard, arXiv:2007.11903 (2020);
   - M. J. W. Hall, PRL 105, 250404 (2010) and PRA 84, 022102 (2011);
   - J. Barrett and N. Gisin, PRL 106, 100406 (2011);
+  - S. Pütz, D. Rosset, T. J. Barnea, Y.-C. Liang and N. Gisin, arXiv:1407.5634 (2014); E. Aktas et al., arXiv:1504.08332 (2015);
   - R. D. Gill, "Time, finite statistics, and Bell's fifth position", arXiv:quant-ph/0301059 (2003);
   - D. Elkouss and S. Wehner, npj Quantum Inf. 2, 16026 (2016), arXiv:1510.07233;
   - G. Gour, M. P. Müller, V. Narasimhachar, R. W. Spekkens and N. Yunger Halpern, Phys. Rep. 583, 1 (2015), arXiv:1309.6586;

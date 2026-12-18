@@ -156,3 +156,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.sum_noisyNear_sign
 #print axioms CorrelationBudget.noisy_access_chsh_le
 #print axioms CorrelationBudget.noisy_access_chsh_le_pow
+
+-- CHSH under measurement dependence, distance form
+#print axioms CorrelationBudget.chsh_le_min_pair
+#print axioms CorrelationBudget.chsh_le_mdl
+#print axioms CorrelationBudget.chsh_le_one_sided
+#print axioms CorrelationBudget.chsh_le_product
