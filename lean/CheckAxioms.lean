@@ -64,3 +64,11 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.Strategy.QuantumStrategy.quantum_strategy_EG_lower_bound
 #print axioms BellCeilings.Strategy.mabk_matrix_gme_ceiling
 #print axioms BellCeilings.Strategy.svetlichny_matrix_gme_ceiling
+
+-- End-to-End Kronecker-Product Multipartite MABK & Svetlichny GME Ceilings
+#print axioms BellCeilings.Multipartite.mabk_norm_bound
+#print axioms BellCeilings.Multipartite.mabk_rescaled_contractions
+#print axioms BellCeilings.Multipartite.svetlichny_rescaled_contractions
+#print axioms BellCeilings.Multipartite.mabk_append_split
+#print axioms BellCeilings.Multipartite.kronecker_mabk_gme_ceiling
+#print axioms BellCeilings.Multipartite.kronecker_svetlichny_gme_ceiling

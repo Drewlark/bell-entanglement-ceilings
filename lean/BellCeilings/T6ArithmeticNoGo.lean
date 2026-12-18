@@ -586,8 +586,10 @@ theorem t6_trace_W_sq {R : Type*} [CommRing R] (N : ℕ) (hN : 2 ≤ N) (c s : R
 
 /-- **End-to-End Matrix Arithmetic No-Go (Part 1 at the Trace Level):**
 For every `N ≥ 2`, every rational `c ∈ (-1, 1) \ {0}`, and any real `s` with `c² + s² = 1`,
-`Tr(W N c s)` and `Tr((W N c s)²)` cannot both be integers — ruling out exact finite-order /
-permutation-basis determinism of the brickwork QCA in any basis with any number of ancillas. -/
+`Tr(W N c s)` and `Tr((W N c s)²)` cannot both be integers. Via similarity invariance of trace this
+rules out any same-dimension similarity of `W` to an integer (in particular a permutation or
+signed-permutation) matrix (`t6_no_integer_similarity`). Ancillas and dilations (`W` as the
+restriction of a larger permutation to an invariant subspace) are not covered by this statement. -/
 theorem t6_matrix_rational_nogo (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
     (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0)
     (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1) :
