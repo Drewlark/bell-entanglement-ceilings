@@ -53,10 +53,10 @@ naturally, or does it have to be put in? "Cheap", "expensive" and
 |---|---|
 | **The correlation is cheap.** Reproducing a CHSH trial at S = 2√2 needs about 0.046 bits of setting–hidden-state correlation per trial (0.080 bits if the correlation must come from a common cause in the past). That is tiny compared with the universe's information budget. | Lean (0.046); on paper / numerical (0.080) |
 | **Entanglement ceilings.** Exact bounds on how much CHSH and multipartite (MABK/Svetlichny) violation a state can produce, given its entanglement. They hold in any dimension, and give device-independent entanglement certificates. | Lean |
-| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the maximum, as easily as 2√2. A realist law can reproduce quantum statistics, but nothing in the class selects 2√2. In these models the cosine and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical |
-| **Exactness is required.** Any leak along the path that carries the correlation destroys it in proportion to distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as permutation cellular automata, meet this for free. | Numerical + on paper |
-| **Generic shared past isn't enough.** In chaotic reversible toy universes, shared-past correlation survives in conserved quantities but disappears from microscopic variables within a few steps. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical |
-| **Complicated settings cost computation, but only for some kinds of law.** Forward-in-time laws must effectively compute how the settings were generated. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper |
+| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the maximum, as easily as 2√2. A realist law can reproduce quantum statistics, but nothing in the class selects 2√2. In these models the cosine and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical (`NOTE_spacetime_action.md`) |
+| **Exactness is required.** Any leak along the path that carries the correlation destroys it in proportion to distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as permutation cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
+| **Generic shared past isn't enough.** In chaotic reversible toy universes, shared-past correlation survives in conserved quantities but disappears from microscopic variables within a few steps. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
+| **Complicated settings cost computation, but only for some kinds of law.** Forward-in-time laws must effectively compute how the settings were generated. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`) |
 
 ### What we have *not* shown
 
@@ -229,12 +229,15 @@ In both classical and quantum worlds, the correlations Bell trials use are paid 
 │   ├── NOTE_emulators.md              # Draft: emulator classes, one resource list, and where the cost sits
 │   ├── NOTE_bell_trial_prices.md      # Bell trials priced in the entropy deficit: quantum versus superdeterministic
 │   ├── NOTE_mixed_quantum_price.md    # Mixed-state quantum price in any dimension, closed-form multipartite minima, single-universe bound
+│   ├── NOTE_spacetime_action.md       # Local spacetime actions (all-at-once): flat-Z equivalence, positive vs signed bounds, Hall S1/S2 checks, Spec C x F2
+│   ├── NOTE_scrambling_and_emitters.md # 2D Q2R shared-past scrambling, chaotic emitters -> ballistic channel, backward-cone precision law
 │   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
 │   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically
 └── verification/
     ├── verify_all.py                  # Standalone numerical verification of all theorems
-    └── emulators/                     # Reproduction scripts for the numbers in NOTE_emulators.md
+    ├── emulators/                     # Reproduction scripts for NOTE_emulators.md & NOTE_scrambling_and_emitters.md (numpy/scipy only)
+    └── spacetime_action/              # Reproduction scripts for NOTE_spacetime_action.md (numpy/scipy/torch CPU)
 ```
 
 ---

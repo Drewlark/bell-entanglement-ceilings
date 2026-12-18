@@ -14,6 +14,9 @@ Self-contained (numpy and scipy only). Run from anywhere: `python3 <script>.py`.
 | `two_sided_leakage.py` | Maximum CHSH value when each side sees a noisy copy of the other side's setting with biases $\varepsilon_A, \varepsilon_B$: exactly $2 + 2\max(\varepsilon_A, \varepsilon_B)$, exhaustive over deterministic strategies on a $21 \times 21$ grid (`notes/PROOF_feasibility.md`, Theorem F2.2(3)). | < 1 s |
 | `measurement_dependence_check.py` | Checks that the three measurement-dependence bounds of `MeasurementDependence.lean` (rarest pair, one setting, product) are attained on random joint laws of hidden value and settings. | < 1 s |
 | `near_pi.py` | One wall near $\theta = \pi$, emulated by a cyclic shift (class D). The horizon to fidelity 0.9 is 18,919, 614,326 and $1.05\times10^7$ steps at $N = 128, 256, 512$ for $c = 2/\pi$, and 21,921 at $N = 512$ for $c = 0.5$. | 1 s |
+| `scrambling_q2r.py` | Companion to `notes/NOTE_scrambling_and_emitters.md` (`numpy` only). Exact reversible 2D Q2R torus and chaotic-emitter $\to$ ballistic-channel runs: conserved bond energy vs. microscopic spin / locally calibrated colour scrambling, plus back-propagated Tsirelson starts obeying $\varepsilon_*(t)\cdot A_{\text{dmg}}(t) \approx 0.22$. | 35 s |
+
+For local spacetime action (all-at-once) scripts, which additionally use CPU PyTorch, see `verification/spacetime_action/README.md`.
 
 The free rule's spectrum is highly degenerate, so the spread of its eigenvectors depends on the basis chosen inside degenerate eigenspaces: `cogwheel.py` reports 0.242 of the basis, where the original run reported 0.247. The interacting rule's value (0.273) is reproduced exactly.
 
