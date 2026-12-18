@@ -162,3 +162,12 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.chsh_le_mdl
 #print axioms CorrelationBudget.chsh_le_one_sided
 #print axioms CorrelationBudget.chsh_le_product
+
+-- The local price on the lab cut
+#print axioms CorrelationBudget.cutInfo_pushCut_le
+#print axioms CorrelationBudget.cutInfo_labJoint
+#print axioms CorrelationBudget.same_cut_price
+#print axioms CorrelationBudget.condInfo_le_log_card
+#print axioms CorrelationBudget.isoTable_chsh
+#print axioms CorrelationBudget.isotropic_same_cut_price
+#print axioms CorrelationBudget.tsirelson_same_cut_price

@@ -13,76 +13,48 @@ Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Py
 
 ### The question
 
-Bell tests show that measurements on two distant particles can be correlated
-more strongly than any "ordinary" local explanation allows. The standard
-measure is the CHSH value **S**: local models can reach at most S = 2, while
-quantum mechanics predicts up to S = 2√2 ≈ 2.83. Experiments, including
-loophole-free tests and "cosmic" tests whose measurement settings come from
-quasar light emitted billions of years ago, agree with quantum mechanics.
+Two particles prepared together are sent to two distant labs. In each lab an experimenter chooses one of two measurements (the *setting*) and records an outcome of +1 or −1. Bell's theorem says: if the outcomes were fixed by some ordinary instructions the particles carry with them (the *hidden state*), and the settings were chosen independently of those instructions, then a particular combination of the correlations, the CHSH value **S**, could never exceed 2. Quantum mechanics predicts values up to 2√2 ≈ 2.83, and experiments find them. These include "loophole-free" tests and "cosmic" tests whose settings were chosen by the colour of quasar light emitted billions of years ago.
 
-Bell's theorem rests on several assumptions. One of them, *statistical
-independence*, says the measurement settings are uncorrelated with the
-hidden state of the particles. Strictly, no two physical systems are
-independent: everything shares a past. **Superdeterminism** is the view that
-this shared past is what produces the Bell correlations, so no nonlocal
-influence is needed. Most physicists reject it, often on the grounds that it
-would need an implausible "conspiracy". Few have tried to work out what it
-would actually cost.
+So one of Bell's assumptions must fail. The usual choice is to give up locality, or the idea that a measurement has a single definite outcome. Another option is to give up *statistical independence*: the assumption that the settings are uncorrelated with the hidden state. Strictly, no two physical systems are exactly independent, since everything shares a past. **Superdeterminism** is the view that this shared past is what produces the Bell correlations, with nothing travelling faster than light. Most physicists reject it, often because it seems to need an implausible "conspiracy". Few have tried to work out what such a conspiracy would actually cost.
 
-This project treats superdeterminism as a live hypothesis and asks concretely:
-**could our universe be superdeterministic, and if so, what would that cost**
-in the starting state, in the laws of motion, and in correlation? And does
-the specific quantum pattern (the cosine law, the 2√2 ceiling) come out
-naturally, or does it have to be put in? "Cheap", "expensive" and
-"impossible" are all acceptable answers.
+This project treats superdeterminism as a live hypothesis and asks concretely: **could our universe be superdeterministic, and if so, what would that cost**, in the starting state, in the laws of motion, and in correlation? And does the specific quantum pattern (the cosine law, the 2√2 ceiling) come out naturally, or does it have to be put in by hand? "Cheap", "expensive" and "impossible" are all acceptable answers.
 
 ### How we approach it
 
-- **Prove bounds**, and check them in Lean 4 where possible, so the results
-  don't depend on trusting us.
-- **Simulate toy universes** (cellular automata, all-at-once lattice models)
-  to see what a superdeterministic rule or starting state actually has to
-  look like.
-- **Compare against real experiments**, to find which kinds of
-  superdeterministic law are already ruled out and which test would cut into
-  what's left.
+- **Prove bounds**, and check them in Lean 4, a proof assistant that verifies every step mechanically, so the results don't depend on trusting us.
+- **Simulate toy universes**: grid worlds with simple local update rules (cellular automata), and "all-at-once" models that fix a whole history at once rather than step by step, as retrocausal proposals do. They show what a superdeterministic rule or starting state actually has to look like.
+- **Compare against real experiments**, to find which kinds of superdeterministic law are already ruled out and which new test would cut into what is left.
+
+Costs are counted in **bits** of correlation (mutual information): roughly, how many yes/no answers' worth of information two things share.
 
 ### Main findings so far
 
 | Finding | Status |
 |---|---|
-| **The correlation is cheap.** Reproducing a CHSH trial at S = 2√2 needs about 0.046 bits of setting–hidden-state correlation per trial (0.080 bits if the correlation must come from a common cause in the past). That is tiny compared with the universe's information budget. | Lean (0.046); on paper / numerical (0.080) |
-| **Entanglement ceilings.** Exact bounds on how much CHSH and multipartite (MABK/Svetlichny) violation a state can produce, given its entanglement. They hold in any dimension, and give device-independent entanglement certificates. | Lean |
-| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the maximum, as easily as 2√2. A realist law can reproduce quantum statistics, but nothing in the class selects 2√2. In these models the cosine and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical (`NOTE_spacetime_action.md`) |
-| **Exactness is required.** Any leak along the path that carries the correlation destroys it in proportion to distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as permutation cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
-| **Generic shared past isn't enough.** In chaotic reversible toy universes, shared-past correlation survives in conserved quantities but disappears from microscopic variables within a few steps. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
-| **Complicated settings cost computation, but only for some kinds of law.** Forward-in-time laws must effectively compute how the settings were generated. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`) |
+| **The correlation itself is cheap.** At S = 2√2 the hidden state needs only about 0.046 bits of correlation with the settings per trial, or 0.080 bits if the two settings come from separate sources. A start one bit below maximum entropy pays for about 20 such trials, and the early universe was very far below maximum entropy. | Lean (0.046, and the budget); published (0.080, Hall and Branciard) |
+| **Compared like for like, quantum mechanics is the expensive option.** Across the same divide, between the two labs, an entangled pair at S = 2√2 carries 2 bits, while a local superdeterministic model needs only the 0.399 bits that the outcomes visibly share: 4–5 times less over the whole range of S. | Lean (both prices at 2√2); numerical (the local minimum at other S) |
+| **Entanglement ceilings.** Exact limits on how much Bell violation a quantum state can produce, given how entangled it is, for two particles (CHSH) and for many (MABK, Svetlichny). They hold in any dimension, and give entanglement certificates that don't require trusting the measuring devices. | Lean |
+| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the logical maximum, as easily as 2√2. They can reproduce the quantum statistics, but nothing in them singles out 2√2. In these models the cosine law and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical (`NOTE_spacetime_action.md`) |
+| **Exactness is required.** Any small error per step along the path that carries the correlation compounds with distance, so the error a law can tolerate shrinks in proportion to the distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as reversible (permutation) cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
+| **A shared past isn't enough by itself.** In chaotic reversible toy universes, correlation from a shared past survives in conserved quantities, like total energy, but disappears within a few steps from microscopic variables, the kind a Bell test uses. What survives is set once by the start, not renewed for each trial. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
+| **Complicated settings cost computation, for some kinds of law.** If each setting is computed from many independent random sources, a forward-in-time superdeterministic law must in effect predict that computation. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`, `PROOF_feasibility.md`) |
+| **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`PROOF_feasibility.md`, F2.2(3)) |
 
 ### What we have *not* shown
 
-- We haven't ruled out superdeterminism. Exact "all-at-once" models remain
-  very hard to distinguish from quantum mechanics experimentally.
-- We haven't found a simple law or simple starting state from which the
-  quantum pattern emerges. That is the main open problem.
-- We have made no new prediction about nature yet. The next goal is an
-  exclusion plot, in the style of collapse-model tests: which classes of
-  superdeterministic law existing experiments already rule out, and which
-  new Bell test (for example, one whose settings combine many independent
-  sources) would test the rest.
+- We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
+- We haven't found a simple law or simple starting state from which the quantum pattern emerges. That is the main open problem.
+- We have made no new prediction about nature yet. The next goal is an exclusion plot, in the style of tests of collapse models: which classes of superdeterministic law existing experiments already rule out, and which new Bell test would test the rest. One candidate: settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
 
 ### Why it matters
 
-The debate over superdeterminism has mostly been philosophical. This project
-turns it into numbers: how much correlation, how much exactness, how much
-computation, and where those costs become testable. Whatever the outcome
-(a cheap and viable picture, an expensive but consistent one, or a ruled-out
-one), it replaces an intuition with a measurement.
+The debate over superdeterminism has mostly been philosophical. This project turns it into numbers: how much correlation, how much exactness, how much computation, and where those costs become testable. Whatever the outcome (a cheap and viable picture, an expensive but consistent one, or a ruled-out one), it replaces an intuition with a measurement.
 
 **How the results fit together.**
 Every result here prices the same thing: what a world must spend to show quantum correlations. The unit is the **entropy deficit** of the start, $\log|\Omega| - H$. Reversible dynamics conserve it and noise only spends it (`CorrelationBudget.lean`). Each kind of world has its own price list:
 - **Quantum worlds pay in entanglement.** The CHSH and GME ceilings say how much. A pure pair at CHSH value $S$ carries at least $2h(p_{\min}(S))$ bits of mutual information (Lean, any dimension). An $n$-party state at the MABK or Svetlichny maximum carries $n$ bits.
 - **Local and superdeterministic worlds pay on two cuts.**
-  - *Between the labs*, they must carry the outcome correlation the data show: 0.399 bits at Tsirelson's bound, against the quantum pair's 2. That is 4–5× less across the CHSH range, and 3–10× less for GHZ statistics at the multipartite maximum.
+  - *Between the labs*, they must carry the outcome correlation the data show: 0.399 bits at Tsirelson's bound, against the quantum pair's 2 (Lean: `same_cut_price`, `tsirelson_same_cut_price`). That is 4–5× less across the CHSH range, and 3–10× less for GHZ statistics at the multipartite maximum.
   - *Between settings and hidden variable*, a superdeterministic model also needs measurement dependence, priced by a rate–distortion function (Hall and Branciard's $I_R$ for CHSH): 0.046 bits at Tsirelson's bound.
   - Their real costs lie elsewhere: a start ordered to a precision that tightens with distance, and fragile.
 - **Local worlds with independent settings** cannot pay at any price (Bell's theorem).
@@ -94,7 +66,7 @@ Every result here prices the same thing: what a world must spend to show quantum
 
 ## Formalization Scope & Theorem Hypotheses
 
-All 17 Lean 4 modules (118 audited theorems) compile with **zero `sorry`s** and **zero custom axioms** (verified via `#print axioms`: only `propext`, `Classical.choice`, and `Quot.sound`).
+All 18 Lean 4 modules (125 audited theorems) compile with **zero `sorry`s** and **zero custom axioms** (verified via `#print axioms`: only `propext`, `Classical.choice`, and `Quot.sound`).
 
 - **T6 Arithmetic No-Go (`T6ArithmeticNoGo.lean`)** is formalized **end-to-end from the explicit brickwork matrix to basis-independent non-determinism**: `G_even`, `G_odd`, and `W = G_odd * G_even` are defined as explicit `Matrix (Fin (N + 1)) (Fin (N + 1)) R`, we prove `Matrix.trace (W N c s) = T₁ N c` and `Matrix.trace (W N c s * W N c s) = T₂ N c` for all `N ≥ 2` and `c² + s² = 1`, and we deduce via similarity invariance of trace that `W` is not similar over `ℝ` (`t6_no_integer_similarity`) or `ℂ` (`t6_no_complex_integer_similarity`) to any integer-entry matrix (in particular, no permutation or signed-permutation matrix). `T6FiniteOrder.lean` extends this to ancillas and dilations: no power `W^m` (`m ≥ 1`) is the identity (`t6_no_finite_order`, `t6_no_finite_order_real`; eigenvalues would be roots of unity, making the rational traces algebraic integers), and `W` is not the restriction of any finite-order matrix of any size, such as a permutation or signed permutation with ancillas, to an isometrically embedded invariant subspace (`t6_no_finite_order_dilation`). A global phase is covered too: `W^m ≠ λ·1` for every `‖λ‖ = 1` (`t6_no_phase_finite_order`; `W` is real, so `λ` would be `±1`), so `W` is not the restriction of `e^{iα}` times a permutation or signed permutation, for any `α` (`t6_no_phase_dilation`). That a unitary compression of a unitary forces invariance remains on paper.
 - **Arbitrary-Dimension Bipartite CHSH Ceiling (`JordanLemma.lean`, `TwoQubitSchmidt.lean`, `CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`)** is formalized **end-to-end for pure states and general finite-dimensional POVM strategies**: we prove Jordan's lemma for pairs of Hermitian involutions from Mathlib's spectral theorem (`jordan_lemma`), explicit 2×2 Schmidt decomposition and finite-matrix two-qubit CHSH (`two_qubit_matrix_chsh_bound`), the cone-projection + block-Jensen lift to arbitrary finite dimensions `dA, dB` (`arbitrary_dim_involution_chsh_bound`), spectral convex-hull reduction from Hermitian contractions to involutions (`hermitian_contraction_convex_hull`, `arbitrary_dim_contraction_chsh_bound`), and the Born-rule POVM `QuantumStrategy` ceiling and `E_G` lower bound (`quantum_strategy_chsh_ceiling`, `quantum_strategy_EG_lower_bound`) with **no Bloch, Schmidt, Jordan, or block-diagonal hypotheses**. Mixed states are formalized in `MixedStateCHSH.lean` for a density matrix `ρ` with overlap `⟨u ⊗ v| ρ |u ⊗ v⟩ ≥ 1 - p` to a pure product state (`mixed_contraction_chsh_bound`): diagonalize `ρ` with Mathlib's spectral theorem, apply the pure-state ceiling to each eigenvector, and combine with Jensen (`mixed_lift`). The convex-roof form is formalized for any decomposition `ρ = ∑ₖ rₖ |wₖ⟩⟨wₖ|` with a product state per component (`ensemble_contraction_chsh_bound`); minimizing over decompositions gives the bound in terms of the convex-roof `E_G`. Fidelity to a *mixed* product state `σ_A ⊗ σ_B` needs Uhlmann's theorem and remains on paper in `notes/NOTE_ceiling_theorem.md`.
@@ -115,6 +87,8 @@ All 17 Lean 4 modules (118 audited theorems) compile with **zero `sorry`s** and 
 - **Settings computed by a function (`ComplicatedSettings.lean`)**: the far setting is a balanced function `Y = h(ȳ)` of an input `ȳ` uniform and independent of the hidden value, the far outcome reads `ȳ` only through `Y`, and the near outcome may read `ȳ` in any way. Then some hidden value, near setting and sign `σ` give `(S − 2)/2 ≤ avg σ·A_x(ȳ)·(−1)^{h(ȳ)}` (`circuit_reduction`). With `±1` outcomes, `σ·A_x` agrees with `(−1)^h` on at least `1/2 + (S − 2)/4` of the inputs (`circuit_agreement`): 70.7% at Tsirelson's bound. So whatever computes the near outcome computes `h` with that accuracy. Theorem F2.2(1) of `notes/PROOF_feasibility.md`. If `h` is the XOR of `K` source bits and the near outcome sees each source through a private noisy channel with bias `βᵢ`, then `S ≤ 2 + 2∏βᵢ` (`noisy_access_chsh_le`, by the piling-up lemma; F2.2(3)).
 
 - **Measurement dependence, distance form (`MeasurementDependence.lean`)**: with `P(w, x, y)` the joint law of the hidden value and the settings, every local deterministic strategy losing at one or more setting pairs gives `S ≤ 4 − 8 Σ_w min_{x,y} P(w, x, y)` (`chsh_le_min_pair`); if each pair keeps probability at least `l` given every hidden value, `S ≤ 4 − 8l` (`chsh_le_mdl`), so `S = 2√2` needs `l ≤ (2 − √2)/4`, the threshold for measurement-dependent locality (Pütz et al., arXiv:1407.5634). If only `x` depends on the hidden value, `S ≤ 2 + 2 Σ_w |P(w, x=0) − P(w, x=1)|` (`chsh_le_one_sided`); if the settings are independent given it, with biases `βₓ, β_y`, `S ≤ 2 + 2E[|βₓ| + |β_y| − |βₓ||β_y|]` (`chsh_le_product`). All three are attained (`verification/emulators/measurement_dependence_check.py`). This is the distance counterpart of the information price in `SuperdeterministicPrice.lean`.
+
+- **The local price on the lab cut (`SameCutPrice.lean`)**: local maps on each side of a cut cannot raise the mutual information across it (`cutInfo_pushCut_le`, data processing via Gibbs). With independent settings and a no-signalling table, `I(X a : Y b) = Σ π(x)π(y) I(a:b | x, y)` (`cutInfo_labJoint`, by the chain rule). So every local model `a = f_A(X, W_A)`, `b = f_B(Y, W_B)` that reproduces the table carries at least that much across the cut between the labs (`same_cut_price`); `W_A = a`, `W_B = b` attains it, and it is at most `log |A|`, one bit for binary outcomes (`condInfo_le_log_card`). The isotropic table at CHSH value `S = 4c` (`isoTable_chsh`) costs `log 2 − h(1/2 + S/8)` (`isotropic_same_cut_price`): 0.399 bits at Tsirelson's bound (`tsirelson_same_cut_price`), against 2 bits for a pure pair.
 
 | Lean Theorem | Formalized Statement | Key Hypotheses |
 | :--- | :--- | :--- |
@@ -155,6 +129,7 @@ All 17 Lean 4 modules (118 audited theorems) compile with **zero `sorry`s** and 
 | `CorrelationBudget.circuit_reduction`, `circuit_agreement` | `(S − 2)/2 ≤ avg σ A_x (−1)^h`; agreement `≥ 1/2 + (S − 2)/4` | `h` balanced; `ȳ` uniform, independent of the hidden value; far outcome `±1` reads `ȳ` only through `h(ȳ)`; `\|A\| ≤ 1` |
 | `CorrelationBudget.noisy_access_chsh_le`, `noisy_access_chsh_le_pow` | `S ≤ 2 + 2∏ᵢβᵢ`; equal biases `S ≤ 2 + 2β^K` | far setting the XOR of `K ≥ 1` uniform sources, independent of the hidden value; near outcome sees source `i` through a private channel with bias `βᵢ ∈ [0, 1]` |
 | `CorrelationBudget.chsh_le_min_pair`, `chsh_le_mdl`, `chsh_le_one_sided`, `chsh_le_product` | `S ≤ 4 − 8Σ_w min P(w,·,·)`; `S ≤ 4 − 8l`; `S ≤ 2 + 2Σ_w\|P(w,0)−P(w,1)\|`; `S ≤ 2 + 2E[\|βₓ\|+\|β_y\|−\|βₓ\|\|β_y\|]` | `P` a joint law of hidden value and settings; `±1` outcomes; structural hypothesis per theorem |
+| `CorrelationBudget.same_cut_price`, `isotropic_same_cut_price`, `tsirelson_same_cut_price` | local model's cut information `≥ Σ π(x)π(y) I(a:b\|x,y)`; isotropic table: `log 2 − h(1/2 + S/8)`; at `S = 2√2`: `log 2 − h((2+√2)/4)` | independent settings; no-signalling table (marginals `mA x`, `mB y`); model reproduces the table |
 
 ---
 
@@ -190,7 +165,7 @@ $$\sum_{m} I(Z_m; W) \;\le\; \log|\Omega| - H(p).$$
 A reversible rule conserves the deficit, and noise can only lower it. Each trial at CHSH value $S$ needs at least $I_{\min}(S)$ of measurement dependence: $0.0463$ bits at Tsirelson's bound, or $0.080$ bits if the two settings are independent given the hidden variable (Hall and Branciard, [arXiv:2007.11903](https://arxiv.org/abs/2007.11903)). So a reversible world whose start is $\Delta H$ bits below maximum entropy can run at most $\Delta H / I_{\min}(S)$ such trials, 21.6 per bit of deficit (12.5 in the independent case), and a start at maximum entropy supports none. For CHSH this is checked in Lean without hypotheses on the per-trial cost (`chsh_trials_le_deficit`).
 
 ### 6. Bell Trials Priced in One Currency (`EntanglementPrice.lean`, `CorrelationBudget.lean`)
-In both classical and quantum worlds, the correlations Bell trials use are paid from the entropy deficit of the start. A pure quantum pair at CHSH value $S$ carries mutual information $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ in any dimension (checked in Lean), which is 2 bits at Tsirelson's bound. On the same cut between the labs, a local model must carry only the outcome correlation the data show: 0.399 bits at Tsirelson's bound, so the quantum price is 4–5 times higher across $(2, 2\sqrt2]$. Quantum mechanics keeps a reserve, since a binary-outcome test reveals at most 1 bit. Measurement dependence, $I_R(S) = 0.046$ bits at Tsirelson's bound, or $0.080$ with settings independent given the hidden variable, is a separate requirement on the cut between settings and hidden variable. The real costs of superdeterminism sit in the order and fragility of the start (`notes/NOTE_emulators.md`). Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$. For mixed states in every dimension, a rigorous lower bound (`notes/NOTE_mixed_quantum_price.md`, Neon) gives $I(A:B) \ge \max(0.43\,(S-2), L_0(S))$ bits, 2 at $2\sqrt2$; it uses strong subadditivity and Golden–Thompson, on paper. For any Bell inequality the superdeterministic minimum is a rate–distortion function. For MABK and Svetlichny it has the closed form $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$. For GHZ statistics at the multipartite maximum, the local model's price between the labs is 1 bit (perfect correlations) or 0.399 bits, against $n$ bits for the GHZ state (`verification/emulators/same_cut_price.py`, `multipartite_price.py`).
+In both classical and quantum worlds, the correlations Bell trials use are paid from the entropy deficit of the start. A pure quantum pair at CHSH value $S$ carries mutual information $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ in any dimension (checked in Lean), which is 2 bits at Tsirelson's bound. On the same cut between the labs, a local model must carry only the outcome correlation the data show: 0.399 bits at Tsirelson's bound (checked in Lean, `SameCutPrice.lean`), so the quantum price is 4–5 times higher across $(2, 2\sqrt2]$. Quantum mechanics keeps a reserve, since a binary-outcome test reveals at most 1 bit. Measurement dependence, $I_R(S) = 0.046$ bits at Tsirelson's bound, or $0.080$ with settings independent given the hidden variable, is a separate requirement on the cut between settings and hidden variable. The real costs of superdeterminism sit in the order and fragility of the start (`notes/NOTE_emulators.md`). Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$. For mixed states in every dimension, a rigorous lower bound (`notes/NOTE_mixed_quantum_price.md`, Neon) gives $I(A:B) \ge \max(0.43\,(S-2), L_0(S))$ bits, 2 at $2\sqrt2$; it uses strong subadditivity and Golden–Thompson, on paper. For any Bell inequality the superdeterministic minimum is a rate–distortion function. For MABK and Svetlichny it has the closed form $D_{\text{KL}}(p_{\text{win}} \| p_{\text{loc}})$. For GHZ statistics at the multipartite maximum, the local model's price between the labs is 1 bit (perfect correlations) or 0.399 bits, against $n$ bits for the GHZ state (`verification/emulators/same_cut_price.py`, `multipartite_price.py`).
 
 ---
 
@@ -220,7 +195,8 @@ In both classical and quantum worlds, the correlations Bell trials use are paid 
 │       ├── MixedMarginalPrice.lean    # Mixed states: local purity ceiling and S(rho_A) >= h(p_min(S)), any dimension
 │       ├── AdaptiveCount.lean         # One world: |E| <= |Omega| exp(-M D(q || p_loc)), strategies may read earlier settings
 │       ├── ComplicatedSettings.lean   # F2.2: a violation forces the near outcome to predict the setting function h
-│       └── MeasurementDependence.lean # S <= 4 - 8 sum_w min P(w,x,y); one-setting and product forms
+│       ├── MeasurementDependence.lean # S <= 4 - 8 sum_w min P(w,x,y); one-setting and product forms
+│       └── SameCutPrice.lean          # Local model pays >= I(a:b|X,Y) on the lab cut; 0.399 bits at Tsirelson
 ├── notes/
 │   ├── NOTE_ceiling_theorem.md        # Standalone bipartite CHSH ceiling note + Sun et al. (2026) table
 │   ├── NOTE_multipartite_ceiling.md   # Multipartite GME ceilings, r-pocket reduction, Theorem 3 & Conjecture 4

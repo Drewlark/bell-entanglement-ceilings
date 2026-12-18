@@ -8,13 +8,13 @@
   - the conservation law in a classical world (`CorrelationBudget.lean`). The correlations all Bell trials use are bounded by the entropy deficit; reversible dynamics conserve the deficit, and doubly stochastic noise lowers it;
   - the superdeterministic price of a CHSH trial, $I_R(S)$, by a Fano argument (`SuperdeterministicPrice.lean`). This gives the unconditional count: $M$ trials at CHSH value $S$ need $M\,I_R(S) \le$ deficit (`chsh_trials_le_deficit`);
   - the quantum price of a pure pair, in any dimension (`EntanglementPrice.lean`, `entanglement_entropy_price`). A CHSH value above $\operatorname{chshCeil}(q)$ forces entanglement entropy at least $h(q)$;
+  - the local model's price on the lab cut (`SameCutPrice.lean`). Data processing gives $I(X W_A : Y W_B) \ge I(a:b \mid X, Y)$ for independent settings and a no-signalling table (`same_cut_price`), and $W_A = a$, $W_B = b$ attains it. The isotropic table at $S$ costs $1 - h(\tfrac12 + \tfrac S8)$ bits, 0.399 at Tsirelson's bound (`tsirelson_same_cut_price`);
   - the distance form of measurement dependence (`MeasurementDependence.lean`): $S \le 4 - 8\sum_\lambda \min_{x,y} P(\lambda, x, y)$, with one-setting and product corollaries;
   - the counting bound for one world (`AdaptiveCount.lean`). Even when strategies read all earlier settings, at most a fraction $2^{-M\,I_R(S)}$ of configurations show $M$ CHSH trials won at the rate of value $S$ (`chsh_memory_count_le`).
 - **Published, cited:**
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
   - for two qubits, the pure-state price also follows from Verstraete–Wolf and Wootters' formula.
 - **On paper, standard:** the conservation law in a quantum world. Total correlation is at most $\log D - S(\rho)$; unitaries conserve $S(\rho)$; the mutual informations of disjoint pairs add up to at most the total correlation, by subadditivity.
-- **On paper (short):** the local model's price on the lab cut is the outcome correlation $I(a:b \mid X, Y)$. Data processing gives the lower bound and $W_A = a$, $W_B = b$ attains it (Section 3).
 - **Numerical** (`verification/emulators/quantum_price.py`, `multipartite_price.py`, `same_cut_price.py`, `budget.py`):
   - the pure-state price holds on random states in $d = 2, 3, 4$, and is met with equality by two-qubit Schmidt states;
   - mixed two-qubit states undercut it by up to 2%.
@@ -72,7 +72,7 @@ Two different cuts carry correlation in a Bell trial:
 - **The lab cut**, lab A | lab B. A quantum world pays $I(A:B)$ here. A local model with outcomes $a = f_A(X, W_A)$, $b = f_B(Y, W_B)$ pays $I(X W_A : Y W_B)$.
 - **The settings–hidden-variable cut.** A superdeterministic model pays its measurement dependence $I(Z; W)$ here. A quantum world, with settings independent of the state, pays nothing.
 
-**The local model's price on the lab cut.** Data processing gives $I(X W_A : Y W_B) \ge I(X a : Y b)$. With independent uniform settings and no signalling, the chain rule reduces this to the outcome correlation $I(a:b \mid X, Y)$. The model $W_A = a$, $W_B = b$ attains it. So a local model pays exactly the correlation visible in the data. Its measurement dependence lies on the other cut and is not added on top: for the Tsirelson table, the model $W_A = a$, $W_B = b$ has $I(XY : W_A W_B) = 0.307$ bits, while its lab-cut cost is still 0.399 bits.
+**The local model's price on the lab cut.** Data processing gives $I(X W_A : Y W_B) \ge I(X a : Y b)$. With independent settings (they need not be uniform) and no signalling, the chain rule reduces this to the outcome correlation $\sum_{x,y} \pi(x)\pi(y)\, I(a:b \mid x, y)$. The model $W_A = a$, $W_B = b$ attains it. All three steps are checked in Lean (`SameCutPrice.lean`: `cutInfo_pushCut_le`, `cutInfo_labJoint`, `same_cut_price`), as is the isotropic value $1 - h(\tfrac12 + \tfrac S8)$ bits (`isotropic_same_cut_price`). So a local model pays exactly the correlation visible in the data. Its measurement dependence lies on the other cut and is not added on top: for the Tsirelson table, the model $W_A = a$, $W_B = b$ has $I(XY : W_A W_B) = 0.307$ bits, while its lab-cut cost is still 0.399 bits.
 
 | $S$ | quantum, pure pair | quantum, mixed two-qubit minimum (num.) | local model, lab cut: least $I(a:b \mid X,Y)$ over no-signalling tables (num.) | ratio pure / lab cut | measurement dependence $I_R$ | $I_C$ |
 |---|---|---|---|---|---|---|
