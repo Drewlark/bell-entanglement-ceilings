@@ -135,6 +135,7 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.Price.quad_ptraceB
 #print axioms BellCeilings.Price.exists_prod_overlap
 #print axioms BellCeilings.Price.mixed_local_ceiling
+#print axioms BellCeilings.Price.mixed_eigen_ceiling
 #print axioms BellCeilings.Price.mixed_marginal_entropy_price
 
 -- Counting the configurations of one world that win adaptive trials (Neon's Theorem 5.1(1))

@@ -13,7 +13,9 @@ This is Theorem 3.1 of `notes/NOTE_mixed_quantum_price.md` (Neon). By symmetry t
 Proof: let `u` be an eigenvector of `ρ_A` with eigenvalue `μ`, and diagonalize `ρ = ∑ₖ λₖ |eₖ⟩⟨eₖ|`. With
 `gₖ = ‖(⟨u| ⊗ 1) eₖ‖²`, `μ = ∑ₖ λₖ gₖ`, and `eₖ` has overlap `gₖ` with a unit product vector `u ⊗ vₖ`. The pure-state
 ceiling bounds each component's CHSH value by `chshCeil (1 - gₖ)`, and Jensen gives `|CHSH| ≤ chshCeil (1 - μ)`.
-Entropies are in nats.
+With `μ = λ_max(ρ_A)` this is `|CHSH| ≤ chshCeil (1 - λ_max(ρ_A))` (`mixed_eigen_ceiling`). Since `chshCeil` is constant
+at `2√2` on `[1/2, 1]`, the ceiling constrains only states whose marginal has an eigenvalue above `1/2`: it is a purity
+bound, and says nothing when `ρ_A` is maximally mixed. Entropies are in nats.
 -/
 import BellCeilings.EntanglementPrice
 
@@ -137,7 +139,8 @@ lemma slice_weight_le_one (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ
   · rw [← hk]; norm_num
 
 /-- **Local purity ceiling.** For a mixed state, Hermitian contractions and any unit vector `u`,
-`|CHSH| ≤ chshCeil (1 - ⟨u | ρ_A | u⟩)`. -/
+`|CHSH| ≤ chshCeil (1 - ⟨u | ρ_A | u⟩)`. As `chshCeil` is `2√2` on `[1/2, 1]`, only `⟨u | ρ_A | u⟩ > 1/2` gives a
+constraint; the best `u` is a top eigenvector of `ρ_A` (`mixed_eigen_ceiling`). -/
 theorem mixed_local_ceiling
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
     (A₀ A₁ : Matrix (Fin dA) (Fin dA) ℂ) (B₀ B₁ : Matrix (Fin dB) (Fin dB) ℂ)
@@ -205,6 +208,32 @@ theorem mixed_local_ceiling
     _ ≤ _ := chshCeil_jensen Finset.univ hH.eigenvalues _ hlam_nn
           (fun k _ => by linarith [hgle k]) hlam_sum
 
+/-- At an eigenvector of a Hermitian matrix, the quadratic form is the eigenvalue. -/
+lemma quad_eigenvector {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (hM : M.IsHermitian) (i : Fin n) :
+    (star ⇑(hM.eigenvectorBasis i) ⬝ᵥ (M *ᵥ ⇑(hM.eigenvectorBasis i))).re = hM.eigenvalues i := by
+  have hev : M *ᵥ ⇑(hM.eigenvectorBasis i) = hM.eigenvalues i • ⇑(hM.eigenvectorBasis i) :=
+    hM.mulVec_eigenvectorBasis i
+  have hdot : star ⇑(hM.eigenvectorBasis i) ⬝ᵥ ⇑(hM.eigenvectorBasis i) = 1 := by
+    have h1 : inner ℂ (hM.eigenvectorBasis i) (hM.eigenvectorBasis i) = (1 : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K, hM.eigenvectorBasis.orthonormal.1 i]; norm_num
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
+    exact h1
+  rw [hev, dotProduct_smul, hdot, Complex.real_smul, mul_one, Complex.ofReal_re]
+
+/-- **The purity ceiling in eigenvalue form**: `|CHSH| ≤ chshCeil (1 - λᵢ(ρ_A))` for every eigenvalue of `ρ_A`, so
+`|CHSH| ≤ chshCeil (1 - λ_max(ρ_A))`. This constrains `S` only when `λ_max(ρ_A) > 1/2`. -/
+theorem mixed_eigen_ceiling
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
+    (A₀ A₁ : Matrix (Fin dA) (Fin dA) ℂ) (B₀ B₁ : Matrix (Fin dB) (Fin dB) ℂ)
+    (hA₀H : A₀.IsHermitian) (hA₀e : ∀ i, -1 ≤ hA₀H.eigenvalues i ∧ hA₀H.eigenvalues i ≤ 1)
+    (hA₁H : A₁.IsHermitian) (hA₁e : ∀ i, -1 ≤ hA₁H.eigenvalues i ∧ hA₁H.eigenvalues i ≤ 1)
+    (hB₀H : B₀.IsHermitian) (hB₀e : ∀ j, -1 ≤ hB₀H.eigenvalues j ∧ hB₀H.eigenvalues j ≤ 1)
+    (hB₁H : B₁.IsHermitian) (hB₁e : ∀ j, -1 ≤ hB₁H.eigenvalues j ∧ hB₁H.eigenvalues j ≤ 1) (i : Fin dA) :
+    |mixedChsh ρ A₀ A₁ B₀ B₁| ≤ chshCeil (1 - (ptraceB_herm ρ hρ.isHermitian).eigenvalues i) := by
+  have h := mixed_local_ceiling ρ hρ htr A₀ A₁ B₀ B₁ hA₀H hA₀e hA₁H hA₁e hB₀H hB₀e hB₁H hB₁e
+    ⇑((ptraceB_herm ρ hρ.isHermitian).eigenvectorBasis i) (onb_sum_norm_sq' (ptraceB_herm ρ hρ.isHermitian) i)
+  rwa [quad_eigenvector] at h
+
 /-- **The local entropy price of a mixed-state CHSH violation**, any dimension: a CHSH value above `chshCeil q`
 (`0 ≤ q ≤ 1/2`) forces `h(q) ≤ S(ρ_A)`. -/
 theorem mixed_marginal_entropy_price
@@ -219,16 +248,7 @@ theorem mixed_marginal_entropy_price
     binEntropy q ≤ entropy (ptraceB_herm ρ hρ.isHermitian).eigenvalues := by
   have hA := ptraceB_herm ρ hρ.isHermitian
   have hval : ∀ i, (star ⇑(hA.eigenvectorBasis i) ⬝ᵥ (ptraceB ρ *ᵥ ⇑(hA.eigenvectorBasis i))).re =
-      hA.eigenvalues i := by
-    intro i
-    have hev : ptraceB ρ *ᵥ ⇑(hA.eigenvectorBasis i) = hA.eigenvalues i • ⇑(hA.eigenvectorBasis i) :=
-      hA.mulVec_eigenvectorBasis i
-    have hdot : star ⇑(hA.eigenvectorBasis i) ⬝ᵥ ⇑(hA.eigenvectorBasis i) = 1 := by
-      have h1 : inner ℂ (hA.eigenvectorBasis i) (hA.eigenvectorBasis i) = (1 : ℂ) := by
-        rw [inner_self_eq_norm_sq_to_K, hA.eigenvectorBasis.orthonormal.1 i]; norm_num
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h1
-      exact h1
-    rw [hev, dotProduct_smul, hdot, Complex.real_smul, mul_one, Complex.ofReal_re]
+      hA.eigenvalues i := quad_eigenvector _ hA
   have hnn : ∀ i, 0 ≤ hA.eigenvalues i := by
     intro i
     rw [← hval i, quad_ptraceB ρ hρ.isHermitian]
@@ -238,9 +258,7 @@ theorem mixed_marginal_entropy_price
     ⟨hnn, eigenvalues_sum_eq_one hA (by rw [ptraceB_trace, htr])⟩
   have hcap : ∀ i, hA.eigenvalues i ≤ 1 - q := by
     intro i
-    have hceil := mixed_local_ceiling ρ hρ htr A₀ A₁ B₀ B₁ hA₀H hA₀e hA₁H hA₁e hB₀H hB₀e hB₁H hB₁e
-      ⇑(hA.eigenvectorBasis i) (onb_sum_norm_sq' hA i)
-    rw [hval i] at hceil
+    have hceil := mixed_eigen_ceiling ρ hρ htr A₀ A₁ B₀ B₁ hA₀H hA₀e hA₁H hA₁e hB₀H hB₀e hB₁H hB₁e i
     by_contra hbig
     push Not at hbig
     have hle1 : hA.eigenvalues i ≤ 1 := by
