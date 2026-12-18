@@ -1,7 +1,20 @@
 # A tight CHSH bound from the overlap with a product state, and on the geometric measure of entanglement
 
-Proof: Neon. Checks, corollaries and comparison: the tensor-geometry project (`findings_tensor_geometry.md`, T8).
-17 December 2026.
+Proof: Neon. Numerical checks, corollaries and literature comparison: the tensor-geometry project.
+17 December 2026; status updated 18 December 2026.
+
+## Status
+
+- **Checked in Lean** (`lean/BellCeilings/`):
+  - the theorem for pure states, for ±1 observables and Hermitian contractions in any finite dimension
+    (`arbitrary_dim_involution_chsh_bound`, `arbitrary_dim_contraction_chsh_bound`);
+  - the Born-rule form for finite-dimensional POVM strategies (`quantum_strategy_chsh_ceiling`,
+    `quantum_strategy_EG_lower_bound`);
+  - mixed states with a pure product reference state (`mixed_contraction_chsh_bound`);
+  - the bound for any decomposition $\rho = \sum_k r_k|\psi_k\rangle\langle\psi_k|$ with its own product state per
+    component (`ensemble_contraction_chsh_bound`). Corollary 1 follows by taking the infimum over decompositions;
+  - two-qubit tightness (`two_qubit_chsh_tight`).
+- **On paper only:** Corollary 2 for a *mixed* product state $\sigma_A\otimes\sigma_B$, which uses Uhlmann's theorem.
 
 ## Result
 
@@ -51,11 +64,15 @@ $(AE_1)|(BE_2)$; observables on $A$ and $B$ alone are a special case.
 
 ## Checks
 
-- All 192,000 (S, p) pairs of the near-π scan of a quantum cellular automaton (`t8_near_pi_scan.py`; blocks of 2 to 4
-  qubits, see-saw optimised S) lie at or below $f(p)$.
-- Random and adversarial pure and mixed states with $d_A = d_B = 2, 4, 8$ (see-saw, 20 starts) never exceed $f(p)$; the
-  adversarial ones saturate it (`t8_ceiling_check.py`).
-- Each step of the proof was checked by hand.
+- All 192,000 (S, p) pairs from a scan of a quantum cellular automaton near θ = π lie at or below $f(p)$. The blocks
+  had 2 to 4 qubits, and S was optimised by see-saw.
+- Random and adversarial pure and mixed states with $d_A = d_B = 2, 4, 8$ (see-saw, 20 starts) never exceed $f(p)$. The
+  adversarial ones saturate it.
+- `verification/verify_all.py` repeats the random-state check for $d = 2, 4$ and the tightness check for two qubits.
+- Each step of the proof was checked by hand, and the Lean files check the statements listed under Status.
+
+The scan and the adversarial search were run in the tensor-geometry experiments; their scripts are not part of this
+repository.
 
 ## Comparison with the literature
 
@@ -74,13 +91,15 @@ Relation to known results. For two qubits, $S \le 2\sqrt{1+C^2}$ (Verstraete and
 (Wei and Goldbart 2003) combine to Corollary 1. Zhu, Zhang and Ma, *Interplay among entanglement, measurement
 incompatibility, and nonlocality* ([arXiv:2303.08407](https://arxiv.org/abs/2303.08407)), prove the two-qubit concurrence
 bound and lift entanglement-of-formation bounds to every dimension with Jordan's lemma and convexity; the same lift
-gives Corollary 1. We found no paper that states Corollary 1 or the theorem (two searches; not a full review). The
-proof above is self-contained and gives the fixed-product-state form that Corollary 2 needs. (Read in full for this note: Sun et al. and Zhu–Zhang–Ma. Verstraete–Wolf and Wei–Goldbart are cited from
-memory as standard two-qubit results.)
+gives Corollary 1. We are not aware of a paper that states Corollary 1 or the theorem. The proof above is
+self-contained and gives the fixed-product-state form that Corollary 2 needs.
+
+References for the two-qubit results: F. Verstraete and M. M. Wolf, PRL 89, 170401 (2002); T.-C. Wei and
+P. M. Goldbart, PRA 68, 042307 (2003).
 
 ## Use
 
 In a superdeterministic or deterministic emulation of quantum dynamics, Corollary 2 caps the Bell violation that can
 appear while the emulator's predictions for the same regions stay within error $p$. In the toy automaton near its
 classical point, violations inside the window reach $S = 2.07$ for whole-chain error $p\le 0.1$ ($2.10$ for $p\le 0.3$),
-and at best 43% of the ceiling for the blocks' own $p$ (`findings_tensor_geometry.md`, T8).
+and at best 43% of the ceiling for the blocks' own $p$ (tensor-geometry experiments, stage T8).

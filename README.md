@@ -55,18 +55,18 @@ For any state $\rho_{AB}$ in arbitrary finite dimension $\mathbb{C}^{d_A} \otime
 $$S \;\le\; 2\sqrt{1 + 4p(1 - p)}.$$
 Inverting yields a tight, device-independent lower bound on the convex-roof geometric measure of entanglement:
 $$E_G(\rho_{AB}) \;\ge\; \frac{1 - \sqrt{2 - S^2/4}}{2} \qquad (2 < S \le 2\sqrt{2}),$$
-improving the CHSH entries of Sun et al., *npj Quantum Inf.* **12**, 128 (2026) ([arXiv:2312.02588](https://arxiv.org/abs/2312.02588)) by **$8\times$** at Tsirelson's bound on their Jordan-tightened column and **$19\text{–}44\times$** on their generic column.
+improving the CHSH entries of Sun et al., *npj Quantum Inf.* **12**, 128 (2026) ([arXiv:2312.02588](https://arxiv.org/abs/2312.02588)) by **$8\times$** at Tsirelson's bound on their Jordan-tightened column and **$20\text{–}44\times$** on their generic column.
 
 ### 2. Exact $n$-Party GME Ceilings for MABK & Svetlichny (`CHSHCeiling.lean`)
 Combining the recursive MABK complex splitting (Collins, Gisin, Popescu, Roberts, and Scarani, *PRL* **88**, 170405, 2002) across any bipartition $S|\bar{S}$ with our bipartite CHSH ceiling yields **exact, tight, arbitrary-dimension, device-independent** ceilings for genuine multipartite geometric entanglement $E_G^{\text{GME}}$ for every $n \ge 2$ (MABK) and $n \ge 3$ (Svetlichny):
 $$M_n(\rho) \;\le\; 2^{n/2}\sqrt{1 + 4\,E_G^{\text{GME}}(\rho)\big(1 - E_G^{\text{GME}}(\rho)\big)} \quad (n \ge 2), \qquad S_n(\rho) \;\le\; 2^{(n+1)/2}\sqrt{1 + 4\,E_G^{\text{GME}}(\rho)\big(1 - E_G^{\text{GME}}(\rho)\big)} \quad (n \ge 3).$$
-*(Since $\mathcal{S}_{\text{full}} \subseteq \mathcal{S}_{\text{bisep}}$, Theorem 1 also immediately yields a proved, device-independent lower bound on $E_G^{\text{full}}(\rho)$ above the biseparable threshold—3.6–8× stronger than Sun et al. (2026) on odd-$n$ MABK trace distance and 2.8–4× stronger on 3-party Mermin concurrence.)*
+*(Since $\mathcal{S}_{\text{full}} \subseteq \mathcal{S}_{\text{bisep}}$, Theorem 1 also immediately yields a proved, device-independent lower bound on $E_G^{\text{full}}(\rho)$ above the biseparable threshold—8× ($n = 3$) and 3.6× ($n = 5$) stronger than Sun et al. (2026) on odd-$n$ MABK trace distance, and 2.8–4.8× stronger on 3-party Mermin concurrence.)*
 For any partition into $r$ disjoint pockets ($k$-producible states, $r = \lceil n/k \rceil$), the exact complex splitting gives $M_n = 2^{(n-r)/2} M_r(\hat{U}^{(1)}, \dots, \hat{U}^{(r)})$, extending the $p = 0$ Werner–Wolf (2001) / Gühne–Tóth–Briegel (2005) $k$-producibility bound to nonzero infidelity $p > 0$ (note that at $p = 0$ the sharp bound is Nagata–Koashi–Imoto, *PRL* **89**, 260401, 2002, where each extra multi-party pocket costs a factor of $2$ rather than $\sqrt{2}$). We also formalize the Jordan + separable-cone projection lift from $n$-qubits to arbitrary finite dimension for any separability class closed under local projections.
 
 ### 3. Fixed-Angle $n \ge 3$ Fully-Separable Mermin Ceiling (`FixedAngleMermin.lean`)
 For every $n \ge 3$ and every $n$-qubit state $|\psi\rangle$ with $E_G^{\text{full}}(\psi) = p$, at the standard orthogonal MABK measurement angles $\phi_1 = \dots = \phi_n = \pi/4$:
 $$M_n \;\le\; f_{n,1}(p) \;=\; \begin{cases} 2 + (2^n - 2)\,p, & 0 \le p \le \dfrac{1}{2^{n-1}+1}, \\[6pt] 2^{(n+3)/2}\sqrt{p(1-p)}, & \dfrac{1}{2^{n-1}+1} \le p \le \dfrac{1}{2}. \end{cases}$$
-Proved via Legendre duality, the rank-2 secular equation, and the exact binomial AM–GM bound $1 - x^{2n} - y^{2n} \ge (2^n - 2)x^n y^n$. Numerically verified to $10^{-6}$ across arbitrary measurement angles for $M_3$, $S_3$, and $M_4$ (Conjecture 4).
+Proved via Legendre duality, the rank-2 secular equation, and the exact binomial AM–GM bound $1 - x^{2n} - y^{2n} \ge (2^n - 2)x^n y^n$. Conjecture 4 extends the ceiling to arbitrary measurement angles; numerical tests for $M_3$, $S_3$, $M_4$, $M_5$ and three qutrits find no counterexample.
 
 ### 4. T6 QCA Arithmetic No-Go (`T6ArithmeticNoGo.lean`)
 For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(N+1)$ of the 1D free T6 brickwork quantum cellular automaton with $c = \cos(\theta/2) \in (-1, 1) \setminus \{0\}$:
@@ -99,10 +99,10 @@ For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(
 │   ├── NOTE_ceiling_theorem.md        # Standalone bipartite CHSH ceiling note + Sun et al. (2026) table
 │   ├── NOTE_multipartite_ceiling.md   # Multipartite GME ceilings, r-pocket reduction, Theorem 3 & Conjecture 4
 │   ├── NOTE_t6_arithmetic_nogo.md     # Standalone T6 Arithmetic No-Go (Parts 1–3)
-│   ├── BRIEF_telescoping_d1.md        # Strict role-free Bell theorems on linear fractals
-│   ├── PROOF_feasibility.md           # Feasibility pricing of correlated initial states (F1–F4)
-│   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem
-│   └── SUMMARY_principal_findings.md  # Concise synthesis of the broader experimental & theoretical arc
+│   ├── NOTE_telescoping_bell.md       # Bell correlations from one uniform rule on a linear fractal start
+│   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
+│   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
+│   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically
 └── verification/
     └── verify_all.py                  # Standalone numerical verification of all theorems
 ```
