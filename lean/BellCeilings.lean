@@ -3,3 +3,4 @@ import BellCeilings.FixedAngleMermin
 import BellCeilings.CHSHCeiling
 import BellCeilings.JordanLemma
 import BellCeilings.TwoQubitSchmidt
+import BellCeilings.QuantumStrategyCHSH
