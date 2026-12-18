@@ -10,3 +10,4 @@ import BellCeilings.T6FiniteOrder
 import BellCeilings.CorrelationBudget
 import BellCeilings.EntanglementPrice
 import BellCeilings.SuperdeterministicPrice
+import BellCeilings.GamePrice

@@ -113,3 +113,13 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.fano_bound_mono
 #print axioms CorrelationBudget.trial_price
 #print axioms CorrelationBudget.chsh_trials_le_deficit
+
+-- General Bell-game price D(p_win || p_loc) and the GHZ instance
+#print axioms CorrelationBudget.game_price_chernoff
+#print axioms CorrelationBudget.chernoff_opt
+#print axioms CorrelationBudget.game_price_kl
+#print axioms CorrelationBudget.game_price_perfect
+#print axioms CorrelationBudget.game_trials_le_deficit
+#print axioms CorrelationBudget.game_trials_perfect_le_deficit
+#print axioms CorrelationBudget.ghz_loses_one
+#print axioms CorrelationBudget.ghz_trials_le_deficit
