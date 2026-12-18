@@ -6,6 +6,7 @@
 
 - **Checked in Lean:**
   - the conservation law in a classical world (`CorrelationBudget.lean`). The correlations all Bell trials use are bounded by the entropy deficit; reversible dynamics conserve the deficit, and doubly stochastic noise lowers it;
+  - the superdeterministic price of a CHSH trial, $I_R(S)$, by a Fano argument (`SuperdeterministicPrice.lean`). This gives the unconditional count: $M$ trials at CHSH value $S$ need $M\,I_R(S) \le$ deficit (`chsh_trials_le_deficit`);
   - the quantum price of a pure pair, in any dimension (`EntanglementPrice.lean`, `entanglement_entropy_price`). A CHSH value above $\operatorname{chshCeil}(q)$ forces entanglement entropy at least $h(q)$.
 - **Published, cited:**
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
@@ -19,7 +20,7 @@
 ## What is new here
 
 The ingredients are known: Hall and Branciard's per-trial minima, the two-qubit relation between CHSH and entanglement, and the resource theory of nonuniformity. Combining them gives statements and numbers we have not found elsewhere:
-1. **A conservation law for measurement dependence.** The total measurement dependence of all Bell trials in a world is bounded by the entropy deficit of its start (Lean). The bound needs no independence between trials; it does need that no outcome reads another trial's settings, without which it fails.
+1. **A conservation law for measurement dependence.** The total measurement dependence of all Bell trials in a world is bounded by the entropy deficit of its start. For CHSH the whole chain is checked in Lean, from the per-trial minimum to the trial count. The bound needs no independence between trials; it does need that no outcome reads another trial's settings, without which it fails.
 2. **Trials per bit of deficit.** A reversible world can run at most 21.6 Tsirelson-level trials per bit of deficit, or 12.5 when the setting cells are independent given the rest.
 3. **Which minimum natural starts pay.** A positive-temperature Gibbs start with local interactions makes far-apart setting cells independent given the rest. Such starts therefore pay Hall and Branciard's causal price, not the cheaper retrocausal one.
 4. **The quantum price in any dimension, machine-checked.** The route goes through the geometric-measure ceiling, and as far as we know this is the first formalization.
@@ -120,7 +121,7 @@ All entries are in bits per trial. Near $S = 2$ the two lists grow at different 
 
 ## Sources
 
-- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `EntanglementPrice.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`, `multipartite_price.py`.
+- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `SuperdeterministicPrice.lean`, `EntanglementPrice.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`, `multipartite_price.py`.
 - **Literature:**
   - M. J. W. Hall and C. Branciard, arXiv:2007.11903 (2020);
   - M. J. W. Hall, PRL 105, 250404 (2010) and PRA 84, 022102 (2011);

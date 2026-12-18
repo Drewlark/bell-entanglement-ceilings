@@ -20,7 +20,8 @@ correlation.
 
 With `I_min(S)` the least mutual information a trial at CHSH value `S` needs (`notes/PROOF_feasibility.md`, F1.4;
 0.0463 bits ≈ 0.0321 nats at `2√2`), a reversible world can run at most `deficit / I_min(S)` such trials:
-`bell_trials_le_deficit`. The value of `I_min` is a hypothesis here; it is not formalized.
+`bell_trials_le_deficit`. The value of `I_min` is a hypothesis here; for CHSH it is proved in `SuperdeterministicPrice.lean`, which gives the
+unconditional count `chsh_trials_le_deficit`.
 
 All entropies are Shannon entropies in nats of finitely supported weight functions.
 -/

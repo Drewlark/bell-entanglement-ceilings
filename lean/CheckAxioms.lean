@@ -105,3 +105,11 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.Price.binEntropy_le_entropy
 #print axioms BellCeilings.Price.eigenvalue_eq_overlap
 #print axioms BellCeilings.Price.entanglement_entropy_price
+
+-- Superdeterministic price of a CHSH trial (Hall–Branciard I_R), and the unconditional trial count
+#print axioms CorrelationBudget.exists_loss
+#print axioms CorrelationBudget.chshValue_le
+#print axioms CorrelationBudget.fano_loss
+#print axioms CorrelationBudget.fano_bound_mono
+#print axioms CorrelationBudget.trial_price
+#print axioms CorrelationBudget.chsh_trials_le_deficit
