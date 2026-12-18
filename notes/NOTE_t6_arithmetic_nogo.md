@@ -1,7 +1,7 @@
 # Arithmetic No-Go for Exact Determinism in the Free T6 Quantum Cellular Automaton
 
 Proofs: Neon. Lean: `lean/BellCeilings/T6ArithmeticNoGo.lean`, `lean/BellCeilings/T6FiniteOrder.lean`.
-17 December 2026; status updated 18 December 2026.
+17–18 December 2026.
 
 ## Status
 

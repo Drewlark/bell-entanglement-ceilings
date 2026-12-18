@@ -1,0 +1,146 @@
+# Emulators of Quantum Dynamics: Classes, Resources, and Where the Cost Sits
+
+Draft, 18 December 2026.
+
+This note puts the results of the other notes in this repository, and of the companion experiments (16–18 December 2026, not included here), into one framework. It proves nothing new. It gives one definition of an emulator and one list of resources, and then says which result constrains which resource. The guiding question is how much it costs a classical or deterministic substrate to reproduce the observable statistics of quantum dynamics.
+
+## Status
+
+- **The definitions** (Sections 1–2) are new here.
+- **Theorems** have the status given in their own notes: checked in Lean, or proved on paper.
+- **Figures marked (num.)** come from simulations in the companion experiments.
+- **The summary in Section 4** describes the evidence; it is not a theorem.
+
+---
+
+## 1. Setting
+
+No observers are assumed.
+- **World.** A lattice of cells, a local deterministic update rule $F$, and an initial measure $\mu$ on the first slice. One sample of $\mu$ is one universe.
+- **Bell trial.** Four regions: settings $X, Y$ and outcomes $A, B$. $X$ lies in $A$'s past light cone and not in $B$'s, and $Y$ lies in $B$'s and not in $A$'s. Each outcome's distribution must not depend on the distant setting. These are the strict conditions of `NOTE_telescoping_bell.md`.
+- **Target.** A quantum process: a unitary rule $U$ on a chain (mostly the T6 automaton here), a state, and a set of observables with their Born-rule statistics.
+- **Emulator.** A world $(F, \mu)$ together with a readout $R$, a map from ontic configurations to outcomes. The readout statistics must match the target's to accuracy $\varepsilon$ (total variation, or fidelity where stated) up to a horizon $T$.
+
+**Resources.** Every emulator is scored on the same list; these are the columns of the companion experiments' ledger of emulators.
+
+| Resource | Meaning |
+|---|---|
+| ontic bits | bits of state, per site or in total |
+| description | bytes needed to specify $F$ and $\mu$ |
+| work | operations per step, and per readout |
+| readout locality | the region $R$ reads to produce one site's outcome |
+| correlation budget $I$ | bits per trial of dependence between a trial's settings and the shared hidden variable. This is the Kullback–Leibler divergence of $\mu$ from a measure that is a product across the two wings' private regions |
+| order of the start | defect rate or noise in the initial slice that the emulator tolerates |
+| quantum pockets $k$, $p$ | largest entangled pocket, and its infidelity $p$ to a product across the cut between the measured regions |
+| accuracy $\varepsilon$, horizon $T$ | as above |
+
+---
+
+## 2. Classes
+
+### A. Local, measurement-independent
+$F$ is local, $\mu$ is a product across private regions, the readout is local, and there are no quantum pockets. Bell's theorem gives $S \le 2$ whatever the other resources are, so nothing can be traded. (num.) An emulator that draws its settings from an independent random stream gives $S = 1.997$–$2.006$.
+
+### B. Local, superdeterministic
+This is class A, except that $\mu$ may correlate the private regions with the common past.
+- **Reach.** $S = 3$ with four channels at every dyadic gap. $S \to 4$, and an exact $\cos(a - b)$, with the telescoping rule (`NOTE_telescoping_bell.md`). Nothing in the class selects $2\sqrt2$.
+- **Correlation budget, settings from private data.**
+  - The budget is $I \ge I_{\min}(S) = 2 - h(q) - q\log_2 3$ with $q = (4+S)/8$.
+  - This is proved minimal at $S = 2\sqrt2$, where it is $0.0463$ bits (data processing; Hall's model attains it). At other $S$ it is certified numerically.
+  - Over $M$ trials the start must carry $H_0 \ge M\, I_{\min}(S)$ bits (`PROOF_feasibility.md`, F1.4).
+- **Settings from the common past only (a typical start).** The cost moves into the rule. A single evaluation of the rule must predict the setting function $h$ with accuracy at least $\frac12 + \frac{S-2}{4}$ (F2.2). For quadratic bent $h$ the number of channels must grow as $K/2$ (F2.1). Alternatively the start can precompute $h$. (num.) That makes it fragile: once the dynamics scrambles, one flipped bit destroys the correlation.
+- **Order of the start.**
+  - *Thermal formation.* On a thermally formed Newman–Moore start, $S$ decays as $\exp(-c\, d^{\log_2 3})$ with the distance $d$ (F1). (num.) The fitted exponent is 1.57–1.60.
+  - *Site flips after formation* cost a constant that does not depend on $d$, and a majority over a few copies removes it.
+  - *Equilibrium starts* (num., Baxter–Wu) face a trilemma. Ordered states give distance-independent violations only across an ensemble of universes. Disordered states give them only within a correlation length. Critical states give neither at finite size.
+  - *Zero-temperature Newman–Moore starts* escape the trilemma ($S = 4$ at every $d$), but settings that combine several noisy cells lose the violation fast. (num.) With site noise tuned so that single-cell settings give Tsirelson's value, settings of $m = 1, 2, 3, 5$ cells on both wings give $S = 3.32, 2.64, 2.28, 2.04$.
+  - *Stretching a small ordered patch* gives distance independence. (num.) Trial independence is then capped by the patch's entropy, at about 2 bits per independent trial.
+
+### C. Hybrid: classical background with capped quantum pockets
+Quantum pockets hold at most $k$ parties. Their state has overlap at least $1 - p$ with a product across the cut between the measured regions.
+- **Bell.** $S \le 2\sqrt{1 + 4p(1-p)}$ (Lean for a pure product reference state; on paper for a mixed one). So reaching $S$ needs $p \ge p_{\min}(S) = \frac{1 - \sqrt{2 - S^2/4}}{2}$, and Tsirelson's bound needs $p = \frac12$.
+- **$n$ parties.** $M_n \le 2^{n/2}\sqrt{1 + 4p(1-p)}$ across any cut (Lean for cuts that split the party order). At $p = 0$, equal pockets of $k \ge 2$ parties cap $M_n$ at $2^{-(r-1)}Q_n$ (Nagata–Koashi–Imoto).
+- **Random circuits.** A $k$-body truncation has $\mathbb{E}[F_{\text{XEB}}] = \sum_{j \le k}\binom{n}{j}/(2^n + 1)$ (F3.2, proved).
+- **Where the work goes.** (num.) In a toy 2D cosmology whose pockets decohere by scattering, the top 1% of the area by collision rate holds 73% of the pocket compute.
+- **Records are cheap.** (num.) A classical emulator reproduces a detector's macroscopic record while getting its microstate wrong.
+
+### D. Deterministic dynamics for the unitary itself
+$F$ is a permutation of ontic states, with any number of ancillas. The target is $U$'s action on all states. The readout is an isometry $V$ into the Hilbert space, with $PV = VU$.
+- **Exact: impossible for T6.** It fails at every rational $\cos(\theta/2) \ne 0$ and every $N \ge 2$, for any number of ancillas and any global phase (Lean: `t6_no_finite_order_dilation`, `t6_no_phase_dilation`). It also fails at every fixed angle once $N$ is large (proof sketch).
+- **Approximate, with a nonlocal readout (the "cogwheel").**
+  - Round the eigenphases to multiples of $2\pi/L$. This gives a permutation on $D \cdot L$ states, which tracks $U$ to $\varepsilon$ for $T$ steps when $L \approx \pi T/\varepsilon$. (num.) $L = 313{,}500$ against $\pi \cdot 10^5$ for $T = 1000$, $\varepsilon = 0.01$, $N = 12$.
+  - Memory is cheap, $\log_2 D + \log_2(\pi T/\varepsilon)$ bits, and so is the description, a 587-byte program.
+  - But $V$ is $U$'s eigenbasis, spread over 12–27% of the basis states. A readout therefore costs about $D^2$ operations, after about $20D^3$ once. The exponential moves from memory into readout work. (num.) $L$ is the same for free and interacting rules, to within 0.5%.
+- **Approximate, with a local readout: open.** (num.) At generic angles, local deterministic substrates lose a fixed fraction per site per step: 3–7% at large angles for $N = 6$–$12$. These substrates are shallow brickworks and local reversible automata, with up to two hidden ancilla bits per site.
+  - Ancillas recover at most 0.2–0.9% per site.
+  - The circuit depth needed to reach the spectral floor grows with $N$.
+  - Near the classical point $\theta = \pi + \delta$, the error per site per step grows as $\delta^2$. Depth lowers the prefactor but not the power.
+
+  The T6 theorems explain why a local route cannot become exact: no choice of the local gate angle gives finite order (Part 1 for rational cosines, Part 3 for large $N$).
+- **Near $\theta = \pi$ the $\theta = \pi$ rule itself is a good emulator.** (num.) It reproduces one wall for about $N^4$ steps at $c = 2/\pi$. Coarse observables (wall densities) last $10^7$ steps at $N = 512$.
+
+---
+
+## 3. Two prices for the same violation
+
+To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Class B, with settings from private data, pays in correlation budget, $I_{\min}(S)$ bits per trial.
+
+| $S$ | $p_{\min}(S)$ (class C) | $I_{\min}(S)$, bits per trial (class B) |
+|---|---|---|
+| 2.05 | 0.013 | 0.00015 |
+| 2.1 | 0.026 | 0.0006 |
+| 2.2 | 0.056 | 0.0025 |
+| 2.4 | 0.126 | 0.0101 |
+| 2.6 | 0.222 | 0.0234 |
+| 2.8 | 0.400 | 0.0429 |
+| $2\sqrt2$ | 0.500 | 0.0463 |
+| 3 | not reachable | 0.0696 |
+| 3.5 | not reachable | 0.177 |
+| 4 | not reachable | 0.415 |
+
+- **Near $S = 2$:** $p_{\min} \approx (S-2)/4$ grows linearly, while $I_{\min} \approx 0.06\,(S-2)^2$ grows quadratically.
+- **Not interchangeable:** the two numbers measure different things, an infidelity and bits per trial.
+- **In common:** both vanish at $S = 2$ and grow continuously, so a nearly classical world is cheap on either route.
+- **Beyond $2\sqrt2$:** class B goes past Tsirelson's bound at modest cost. A cheap superdeterministic world needs some other reason to stop at $2\sqrt2$.
+
+---
+
+## 4. Where the cost sits
+
+- **No class makes Bell correlations free.** Under the strict light-cone conditions the cost can be moved but not removed:
+  - into the start's correlation (class B, settings from private data);
+  - into the rule's predictive power or the start's precision (class B, settings from the common past);
+  - into quantum pockets and their fidelity (class C);
+  - for the dynamics itself, into readout work or a finite horizon (class D).
+- **For superdeterministic emulators the cheapest place for the cost is the initial state.** The rule can stay a short local automaton (four channels, a 16-entry table). The start must instead be correlated, at $I_{\min}(S)$ bits per trial, and ordered to a precision that tightens with distance. On a thermally formed start this means $\tanh\beta J \ge 1 - O(d^{-\log_2 3})$.
+- **The dynamics (class D) is the opposite.** Short descriptions exist. But either the readout is nonlocal and exponentially expensive, or the local version loses a fixed fraction per site.
+- **What this predicts.** A cheap world of this kind is consistent with the tests here where coherent pockets stay small and records are macroscopic. It predicts two failures:
+  - large coherent computations, through class C's $F_{\text{XEB}}$ ceiling;
+  - long-range Bell tests whose settings combine many noisy cells, through class B.
+
+  This is a conditional prediction for the toy models, not a statement about our universe.
+
+---
+
+## 5. Open questions
+
+1. **Local readout for T6 (class D).** Can a local deterministic rule track T6 at a generic angle to accuracy $\varepsilon$ for $T$ steps, with a local readout and $\operatorname{polylog}(T/\varepsilon)$ bits per site? Searches say no at $N \le 12$ and depth $\le 6$, but no lower bound is proved. A proof would need to turn the per-site loss into a bound that grows with $N$.
+2. **Typical start, short rule (class B).** Suppose the settings are hard functions of common-past data. Must the rule then be long, the start special, or only the computation long? F2 gives the accuracy a single evaluation needs; it does not say which resource pays.
+3. **Conjecture F1.2a.** Is the decay exponent exactly $\log_2 3$ for every finite filling? It is confirmed for gaps $g \le 16$.
+4. **$I_{\min}(S)$ for all $S$.** The closed form is proved minimal at $2\sqrt2$. At every other $S$ tried (2.07–2.83, 2.5, 3, 3.5) it matches a certified numerical minimum.
+5. **A natural start.** Is there a start with an $O(1)$ description that gives distance-independent violations with fair, independent settings inside one universe? Equilibrium Baxter–Wu starts do not. Zero-temperature Newman–Moore starts do, but they are fragile to settings that combine several cells.
+
+## Sources
+
+- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_multipartite_ceiling.md`, `NOTE_t6_arithmetic_nogo.md`, `NOTE_telescoping_bell.md`, `PROOF_feasibility.md`.
+- **Companion experiments, not included:**
+  - the ledger of emulators, experiments E1–E8;
+  - natural starts (Baxter–Wu, Newman–Moore, inflation);
+  - the hot-start checks;
+  - the Flatland lazy-cosmos stages;
+  - detector records.
+- **Literature:**
+  - M. J. W. Hall, PRA 84, 022102 (2011);
+  - J. Barrett and N. Gisin, PRL 106, 100406 (2011);
+  - W. van Dam, R. D. Gill and P. D. Grünwald, IEEE Trans. Inf. Theory 51 (2005);
+  - M. Nagata, M. Koashi and N. Imoto, PRL 89, 260401 (2002).

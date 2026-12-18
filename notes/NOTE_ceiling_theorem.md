@@ -1,7 +1,7 @@
 # A tight CHSH bound from the overlap with a product state, and on the geometric measure of entanglement
 
 Proof: Neon. Numerical checks, corollaries and literature comparison: the tensor-geometry project.
-17 December 2026; status updated 18 December 2026.
+17–18 December 2026.
 
 ## Status
 

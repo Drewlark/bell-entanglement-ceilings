@@ -1,6 +1,6 @@
 # Principal Findings Summary
 
-This repository collects the proofs, Lean 4 formalizations and notes from an investigation into how much it costs a local classical substrate, or one with capped entanglement, to reproduce quantum correlations and macroscopic records. Each item below says what is checked in Lean, what is proved on paper, and what is only supported numerically.
+This repository collects the proofs, Lean 4 formalizations and notes from an investigation into how much it costs a local classical substrate, or one with capped entanglement, to reproduce quantum correlations and macroscopic records. Each item below says what is checked in Lean, what is proved on paper, and what is only supported numerically. `NOTE_emulators.md` (a draft) places all of them in one framework: four classes of emulator, one list of resources, and which result constrains which resource.
 
 ## 1. Tight bipartite CHSH–entanglement ceiling (`NOTE_ceiling_theorem.md`)
 

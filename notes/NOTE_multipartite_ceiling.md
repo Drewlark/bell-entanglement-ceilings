@@ -1,7 +1,7 @@
 # Tight Device-Independent Bounds on Multipartite Geometric Entanglement from MABK and Svetlichny Inequalities
 
 Proofs: Neon. Companion to `NOTE_ceiling_theorem.md` (the bipartite CHSH case, $n = 2$). The audit summary is at the end.
-17 December 2026; status updated 18 December 2026.
+17–18 December 2026.
 
 ## Status
 
@@ -141,8 +141,8 @@ We conjecture that $M_n(\rho) \le f_{n,1}(E_G^{\text{full}}(\rho))$ for all $n \
 ## Audit summary (17 December 2026)
 
 Every proof step was checked by hand, and the identities and bounds numerically, for random qubit and qutrit observables, random cuts and $n = 3$–$5$.
-- **Theorem 1:** correct and tight. The splitting identities hold to $10^{-15}$. $E_G^{\text{GME}}(\psi_p) = p$ exactly for the tightness state, and with optimized settings the maxima of $M_n$ and $S_n$ equal the bound to four decimals at $p = 0.05, 0.2, 0.35, 0.5$ for $n = 3, 4$. No violations on random three-qubit, four-qubit and three-qutrit states. The audit found that the Svetlichny half fails at $n = 2$ and that its proof needs the side with $m \ge 2$ in the $\tilde U$ role; both are fixed above.
-- **Theorem 2A:** the identity is the standard MABK recursion. The $p = 0$ corollary was first stated as new; it is the Werner–Wolf bound, and the sharp form is Nagata–Koashi–Imoto. The text above now says so.
+- **Theorem 1:** correct and tight. The splitting identities hold to $10^{-15}$. $E_G^{\text{GME}}(\psi_p) = p$ exactly for the tightness state, and with optimized settings the maxima of $M_n$ and $S_n$ equal the bound to four decimals at $p = 0.05, 0.2, 0.35, 0.5$ for $n = 3, 4$. No violations on random three-qubit, four-qubit and three-qutrit states.
+- **Theorem 2A:** the identity is the standard MABK recursion. The $p = 0$ corollary is the Werner–Wolf bound, and the sharp form is Nagata–Koashi–Imoto.
 - **Theorem 2B:** correct.
 - **Theorem 3:** correct; every step checked. This includes the crossing point $\mu_c = 2^n - 2$ (from $\mu_c^2 + 4Q_n^2 = (2^n + 2)^2$), the rank-2 secular function (derived independently), the AM–GM reduction, the pairing bound, and the two conditions on $\lambda$.
 - **Conjecture 4:** no counterexample (evidence above).

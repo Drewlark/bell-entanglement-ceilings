@@ -100,6 +100,7 @@ For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(
 │   ├── NOTE_multipartite_ceiling.md   # Multipartite GME ceilings, r-pocket reduction, Theorem 3 & Conjecture 4
 │   ├── NOTE_t6_arithmetic_nogo.md     # Standalone T6 Arithmetic No-Go (Parts 1–3)
 │   ├── NOTE_telescoping_bell.md       # Bell correlations from one uniform rule on a linear fractal start
+│   ├── NOTE_emulators.md              # Draft: emulator classes, one resource list, and where the cost sits
 │   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
 │   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically

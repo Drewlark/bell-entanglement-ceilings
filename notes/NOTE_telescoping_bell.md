@@ -1,7 +1,7 @@
 # Bell Correlations from One Uniform Rule on a Linear Fractal Start: Telescoping Constructions
 
 Proofs: Neon. Numerical verification: the tensor-geometry project.
-17 December 2026; rewritten from a working brief on 18 December 2026.
+17–18 December 2026.
 
 ## Status
 
@@ -21,7 +21,7 @@ In polynomial notation ($z$ for a horizontal shift, $1 + z$ for one row of the l
 - *Light cones:* $L_1(A, X) \le t < L_1(B, X)$ with $e_X \in V_A$, a gap of $g_B = L_1(B, X) - t \ge 1$; and $L_1(B, Y) \le t < L_1(A, Y)$ with $e_Y \in V_B$, a gap of $g_A = L_1(A, Y) - t \ge 1$.
 - *No signalling:* each wing's marginal is independent of the distant setting exactly, $\delta_{\text{NS}} = 0$.
 
-The conditions matter. Under a weaker eligibility rule (the setting influences the outcome cell by time $t + 2$), random uniform rules appeared to reach $S$ up to 4. Those configurations fail the light-cone condition, because the outcome cell's past does not contain its own setting, so they are not Bell violations.
+The light-cone condition on each outcome's own setting is essential. If it is weakened to "the setting influences the outcome cell by time $t + 2$", random uniform rules reach $S = 4$ trivially, with outcome cells whose past does not contain their own setting; those are not Bell tests.
 
 ## 1. Results
 

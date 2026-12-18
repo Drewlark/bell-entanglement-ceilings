@@ -1,7 +1,7 @@
 # Feasibility of Superdeterministic Local Laws: Theorems, Proofs, and Predictions
 
 Proofs: Neon. Numerical checks: the tensor-geometry project. Companion to `NOTE_telescoping_bell.md`.
-17 December 2026; status updated 18 December 2026.
+17–18 December 2026.
 
 ## Status
 
@@ -56,7 +56,7 @@ In thermal Newman–Moore at $\eta = \tanh(\beta J) \in (0, 1)$:
 ### Theorem F1.4 — Stretching / Inflation and Its Entropy Cost
 Stretching a noise-free $k \times k$ pre-inflation patch (entropy $H_0 \le k^2$ bits; $H_0 \le 2k - 1$ if Newman–Moore) by linear factor $\Lambda \gg 1$ onto macroscopic $\Lambda \times \Lambda$ blocks before post-inflation noise sets in **beats post-inflation noise** (block majority voting suppresses site-flip error as $\exp(-2\Lambda^2(\frac{1}{2}-p)^2)$). However, across $M$ independent Bell trials with uniform settings, the common-past / van Dam–Gill–Grünwald data-processing inequality forces
 $$H_0 \;\ge\; M \cdot I_{\min}(S), \qquad I_{\min}(S) = 2 - h\!\left(\frac{4+S}{8}\right) - \frac{4+S}{8}\log_2 3,$$
-where $I_{\min}(S)$ is the least mutual information $I(XY; \Lambda)$ between the settings and a shared hidden variable $\Lambda$ that reproduces CHSH value $S$. The lower bound is data processing: applying the local response functions to $P(xy\lambda)$ and to $P(xy)P(\lambda)$ shows that $I(XY;\Lambda)$ is at least the Kullback–Leibler divergence from the best measurement-independent local model, which at $S = 2\sqrt2$ is the statistical strength of the CHSH test, $0.0462738469$ bits (van Dam, Gill and Grünwald, IEEE Trans. Inf. Theory 51 (2005), arXiv:quant-ph/0307125). The same value is attained by Hall's measurement-dependent model on the four CHSH settings (M. J. W. Hall, PRA 84, 022102 (2011), Eq. (37), "about 1/22 of a bit"), so it is the minimum there. For other $S$ the closed form matches a convex minimization certified to five decimals; a proof for all $S$ is not written down. For comparison, Hall's model reproduces all singlet correlations with about $1/15$ bit (same paper), and Barrett and Gisin (PRL 106, 100406 (2011)) show that at most 1 bit always suffices. This gives $H_0 \ge 0.04627\, M$ bits at $S = 2\sqrt{2}$ ($0.0817\, M$ at $S = 3$, $0.4150\, M$ at $S = 4$), and $H_0 \ge 2M$ bits if settings are drawn solely from the stretched patch without post-inflation noise.
+where $I_{\min}(S)$ is the least mutual information $I(XY; \Lambda)$ between the settings and a shared hidden variable $\Lambda$ that reproduces CHSH value $S$. The lower bound is data processing: applying the local response functions to $P(xy\lambda)$ and to $P(xy)P(\lambda)$ shows that $I(XY;\Lambda)$ is at least the Kullback–Leibler divergence from the best measurement-independent local model, which at $S = 2\sqrt2$ is the statistical strength of the CHSH test, $0.0462738469$ bits (van Dam, Gill and Grünwald, IEEE Trans. Inf. Theory 51 (2005), arXiv:quant-ph/0307125). The same value is attained by Hall's measurement-dependent model on the four CHSH settings (M. J. W. Hall, PRA 84, 022102 (2011), Eq. (37), "about 1/22 of a bit"), so it is the minimum there. For other $S$ the closed form matches a convex minimization (Blahut–Arimoto with a Frank–Wolfe lower bound) to five decimals at every value tried, including $S = 2.5, 3, 3.5$; a proof for all $S$ is not written down. For comparison, Hall's model reproduces all singlet correlations with about $1/15$ bit (same paper), and Barrett and Gisin (PRL 106, 100406 (2011)) show that at most 1 bit always suffices. This gives $H_0 \ge 0.04627\, M$ bits at $S = 2\sqrt{2}$ ($0.0696\, M$ at $S = 3$, $0.4150\, M$ at $S = 4$), and $H_0 \ge 2M$ bits if settings are drawn solely from the stretched patch without post-inflation noise.
 
 ### F1 numerical predictions
 1. **Rule of F1.1, thermal Newman–Moore ($S = \frac{3}{2}\mu_k(1+\mu_k)$):**
@@ -69,7 +69,7 @@ where $I_{\min}(S)$ is the least mutual information $I(XY; \Lambda)$ between the
    - $p = 0.05$: $S = \mathbf{2.0777}, \mathbf{2.8506}, \mathbf{2.9758}$.
    - $p = 0.10$: $S = \mathbf{1.3824}, \mathbf{2.4530}, \mathbf{2.8242}$.
    - $p = 0.15$: $S = \mathbf{0.8746}, \mathbf{1.9104}, \mathbf{2.4783}$.
-   *(If settings $X, Y$ stay on 1 un-replicated layer while only the 4 read channels are majority-decoded, label flips scale $c_1, c_2$ by $q$ and $c_3$ by $q^2$, so $S$ remains $d$-independent and saturates at $\frac{1}{2} + \frac{3}{2}q + q^2 = 3 - 5p + 4p^2$, e.g. $2.34$ at $p = 0.10$; this corrects an earlier prediction of $3 - 3p$ and was checked numerically.)*
+   *(If settings $X, Y$ stay on 1 un-replicated layer while only the 4 read channels are majority-decoded, label flips scale $c_1, c_2$ by $q$ and $c_3$ by $q^2$, so $S$ remains $d$-independent and saturates at $\frac{1}{2} + \frac{3}{2}q + q^2 = 3 - 5p + 4p^2$, e.g. $2.34$ at $p = 0.10$.)*
 3. **Thermal $\eta = 0.99$ with $r = 1, 3, 5$ coupled copies (majority per triangle check):**
    - $d = 24$: $S = \mathbf{2.0153}, \mathbf{2.6581}, \mathbf{2.8758}$;
    - $d = 48$: $S = \mathbf{0.9590}, \mathbf{1.5103}, \mathbf{1.8885}$ (all $< 2$);
@@ -90,7 +90,7 @@ Simulations used $10^5$ trials per point ($5\times10^4$ for the telescoping cons
 - **Telescoping constructions under noise (prediction 4).**
   - The binary construction behaves as predicted: under site flips $S$ does not depend on $d$ (1.98 at $p = 0.01$ and 1.17 to 1.21 at $p = 0.03$, for $d = 4$ to 16).
   - The $\mathbb{Z}_6$ cosine construction does not. It reads its whole column, so the number of cells read grows with $d$, and the integer inverse mod 6 spreads each flip over many recovered values. Its first harmonic falls with $d$ even under site flips: 0.22, 0.17, 0.10 at $p = 0.03$ for $d = 3, 6, 12$.
-- **The parenthesis in prediction 2.** An earlier version predicted saturation at $3 - 3p$. The corrected limit $3 - 5p + 4p^2$ is confirmed: 2.337 at $p = 0.10$.
+- **The parenthesis in prediction 2.** The limit $3 - 5p + 4p^2$ is confirmed: 2.337 at $p = 0.10$.
 - **$N_{\min}(g)$ (Conjecture F1.2a).** Integer programming (all solves optimal) gives $N_{\min} = 1, 2, 4, 5, 8, 10, 14, 28, 41$ at $g = 1, 2, 3, 4, 5, 6, 8, 12, 16$, which matches $(3^r + 1)/2$ at every dyadic $g \le 16$.
 
 ---

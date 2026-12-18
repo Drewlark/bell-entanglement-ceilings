@@ -1,6 +1,6 @@
 # Tripartite Free-Fermion Triangle Theorem
 
-Proof: Neon. 16–17 December 2026; layout and status updated 18 December 2026.
+Proof: Neon. 16–18 December 2026.
 
 ## Status
 
