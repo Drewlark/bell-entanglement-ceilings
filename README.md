@@ -2,8 +2,8 @@
 
 Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Python verification scripts for a series of exact results on:
 
-1. **Tight Device-Independent CHSH–Geometric-Entanglement Ceiling** (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`)
-2. **Exact $n$-Party Genuine Multipartite Entanglement (GME) Ceilings for MABK and Svetlichny Inequalities** (`NOTE_multipartite_ceiling.md`, `CHSHCeiling.lean`)
+1. **Tight Device-Independent CHSH–Geometric-Entanglement Ceiling** (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`, `JordanLemma.lean`, `TwoQubitSchmidt.lean`, `QuantumStrategyCHSH.lean`)
+2. **Exact $n$-Party Genuine Multipartite Entanglement (GME) Ceilings for MABK and Svetlichny Inequalities** (`NOTE_multipartite_ceiling.md`, `CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`)
 3. **Fixed-Angle $n \ge 3$ Fully-Separable Mermin Ceilings & $r$-Pocket Reduction** (`NOTE_multipartite_ceiling.md`, `FixedAngleMermin.lean`)
 4. **Arithmetic No-Go for Exact Determinism in the Free T6 Quantum Cellular Automaton** (`NOTE_t6_arithmetic_nogo.md`, `T6ArithmeticNoGo.lean`)
 
@@ -11,22 +11,29 @@ Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Py
 
 ## Formalization Scope & Theorem Hypotheses
 
-All Lean 4 files compile with **zero `sorry`s** and **zero custom axioms** (verified via `#print axioms`: only `propext`, `Classical.choice`, and `Quot.sound`).
+All 6 Lean 4 modules (44 audited theorems) compile with **zero `sorry`s** and **zero custom axioms** (verified via `#print axioms`: only `propext`, `Classical.choice`, and `Quot.sound`).
 
-- **T6 Arithmetic No-Go (`T6ArithmeticNoGo.lean`)** is formalized **end-to-end at the matrix trace level**: `G_even`, `G_odd`, and `W = G_odd * G_even` are defined as explicit `Matrix (Fin (N + 1)) (Fin (N + 1)) R`, we prove `Matrix.trace (W N c s) = T₁ N c` and `Matrix.trace (W N c s * W N c s) = T₂ N c` for all `N ≥ 2` and `c² + s² = 1`, and we deduce `t6_matrix_rational_nogo` directly from the matrix traces.
-- **CHSH, Multipartite GME, and Fixed-Angle Mermin (`CHSHCeiling.lean`, `FixedAngleMermin.lean`)** formalize the **complete algebraic, analytic, and convex-analytic core**; the standard operator-to-scalar reductions from finite-dimensional Hilbert spaces (Jordan's lemma block-diagonalization—not currently in Mathlib—and Schmidt/Bloch reduction on two qubits) are proved on paper in `notes/NOTE_ceiling_theorem.md` and `notes/NOTE_multipartite_ceiling.md`.
+- **T6 Arithmetic No-Go (`T6ArithmeticNoGo.lean`)** is formalized **end-to-end from the explicit brickwork matrix to basis-independent non-determinism**: `G_even`, `G_odd`, and `W = G_odd * G_even` are defined as explicit `Matrix (Fin (N + 1)) (Fin (N + 1)) R`, we prove `Matrix.trace (W N c s) = T₁ N c` and `Matrix.trace (W N c s * W N c s) = T₂ N c` for all `N ≥ 2` and `c² + s² = 1`, and we deduce via similarity invariance of trace that `W` is not similar over `ℝ` (`t6_no_integer_similarity`) or `ℂ` (`t6_no_complex_integer_similarity`) to any integer-entry matrix (in particular, no permutation or signed-permutation matrix).
+- **Arbitrary-Dimension Bipartite CHSH Ceiling (`JordanLemma.lean`, `TwoQubitSchmidt.lean`, `CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`)** is formalized **end-to-end for genuine finite-dimensional POVM quantum strategies**: we prove Jordan's lemma for pairs of Hermitian involutions from Mathlib's spectral theorem (`jordan_lemma`), explicit 2×2 Schmidt decomposition and finite-matrix two-qubit CHSH (`two_qubit_matrix_chsh_bound`), the cone-projection + block-Jensen lift to arbitrary finite dimensions `dA, dB` (`arbitrary_dim_involution_chsh_bound`), spectral convex-hull reduction from Hermitian contractions to involutions (`hermitian_contraction_convex_hull`, `arbitrary_dim_contraction_chsh_bound`), and the Born-rule POVM `QuantumStrategy` ceiling and `E_G` lower bound (`quantum_strategy_chsh_ceiling`, `quantum_strategy_EG_lower_bound`) with **no Bloch, Schmidt, Jordan, or block-diagonal hypotheses**.
+- **Multipartite GME & Fixed-Angle Mermin (`CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`, `FixedAngleMermin.lean`)**: `mabk_matrix_gme_ceiling` (`n ≥ 2`) and `svetlichny_matrix_gme_ceiling` (`n ≥ 3`) discharge the `hchsh` hypothesis directly via `arbitrary_dim_contraction_chsh_bound` for any finite-dimensional bipartition contractions `U₀, U₁, V₀, V₁` with eigenvalues in `[-1, 1]`. What remains on paper (in `notes/`) is: (a) mixed-state Uhlmann purification from fidelity to pure-state overlap (`chsh_mixed_state_lift` formalizes the Jensen step), (b) constructing explicit `n`-party tensor-product MABK/Svetlichny operators and checking their eigenvalue bounds `∈ [-1, 1]`, and (c) the GHZ-basis operator reduction for `FixedAngleMermin.lean`.
 
 | Lean Theorem | Formalized Statement | Key Hypotheses |
 | :--- | :--- | :--- |
 | `T6.t6_trace_W`, `T6.t6_trace_W_sq` | `Tr(W) = T₁(N,c)` and `Tr(W²) = T₂(N,c)` for explicit `W = G_odd * G_even` | `2 ≤ N`, `c² + s² = 1` over any `CommRing R` |
 | `T6.t6_matrix_rational_nogo` | `Tr(W)` and `Tr(W²)` cannot both be integers | `2 ≤ N`, `c : ℚ ∈ (-1, 1) \ {0}`, `c² + s² = 1` |
+| `T6.t6_no_integer_similarity`, `t6_no_complex_integer_similarity` | `W` is not similar (over `ℝ` or `ℂ`) to any integer-entry matrix | `2 ≤ N`, `c : ℚ ∈ (-1, 1) \ {0}`, `c² + s² = 1` |
 | `T6.t6_conjugate_N_bound`, `T6.t6_sqrt2_minus_1_unique` | `N ≤ (‖c̃‖ + 1)/(‖c̃‖ - 1)`; `N = 2` unique for `c = √2 - 1` | `1 ≤ N`, `1 < ‖c̃‖`, `‖T₁ N c̃‖ ≤ N + 1` |
+| `Jordan.jordan_lemma`, `JordanDecomp.parseval` | Orthogonal 1D/2D block decomposition for pairs of Hermitian involutions | Finite-dim `InnerProductSpace ℂ E`, `A₀, A₁` symmetric with `A₀² = A₁² = id` |
+| `TwoQubit.schmidt_two_qubit`, `two_qubit_matrix_chsh_bound` | Explicit 2×2 Schmidt SVD & finite-matrix two-qubit CHSH ceiling | Normalized `M ∈ M₂(ℂ)`, traceless Hermitian involutions `A₀,A₁,B₀,B₁`, unit `u ⊗ v` |
+| `Strategy.arbitrary_dim_involution_chsh_bound` | `|chshExpect ψ A₀ A₁ B₀ B₁| ≤ chshCeil p` in any `ℂ^{dA} ⊗ ℂ^{dB}` | Normalized `ψ`, Hermitian involutions `A₀,A₁,B₀,B₁`, unit `u ⊗ v` with overlap `≥ 1 - p` |
+| `Strategy.hermitian_contraction_convex_hull`, `arbitrary_dim_contraction_chsh_bound` | Contraction convex hull of involutions & CHSH ceiling for contractions | Hermitian matrices with eigenvalues in `[-1, 1]` |
+| `Strategy.QuantumStrategy.quantum_strategy_chsh_ceiling`, `*_EG_lower_bound` | Born-rule CHSH ceiling & `E_G` lower bound for finite-dim POVM strategies | `S : QuantumStrategy dA dB` (PSD `E, F` summing to `1`), unit `u ⊗ v` with overlap `≥ 1 - p` |
+| `Strategy.mabk_matrix_gme_ceiling`, `svetlichny_matrix_gme_ceiling` | Matrix-level `M_n` (`n ≥ 2`) and `S_n` (`n ≥ 3`) GME ceilings (no `hchsh`) | Normalized `ψ` across bipartition `dS × dT`, Hermitian contractions `U₀,U₁,V₀,V₁`, overlap `≥ 1 - p` |
 | `CHSH.two_qubit_chsh_bound`, `two_qubit_chsh_tight` | `|a₀·T(b₀+b₁) + a₁·T(b₀-b₁)| ≤ chshCeil p` and tightness | `0 ≤ p ≤ 1/2`, Bloch vectors `‖aᵢ‖ ≤ 1`, `‖bⱼ‖ = 1` |
 | `CHSH.cone_projection_le_residual` | `‖v‖² - |⟨u,v⟩|²/‖u‖² ≤ ‖v - u‖²` in any complex inner product space | `v, u : E` (`InnerProductSpace ℂ E`) |
 | `CHSH.chsh_arbitrary_dim_lift`, `chsh_mixed_state_lift` | `|∑ Sᵢ| ≤ chshCeil p` via `chshCeil_jensen` | `∑ wᵢ = 1`, `∑ wᵢ qᵢ ≤ p`, block bounds `|Sᵢ| ≤ wᵢ chshCeil(qᵢ)` |
 | `CHSH.contraction_convex_hull_involutions` | Every `λ ∈ [-1, 1]^d` is a finite convex combination of `{-1, +1}^d` | `∀ i, -1 ≤ lam i ≤ 1` |
 | `CHSH.mabk_bipartition_chsh`, `svetlichny_bipartition_chsh` | Exact Collins et al. (2002) rescaled CHSH identities in any `ℝ`-algebra | `1 ≤ m, 1 ≤ r` (MABK); `2 ≤ m, 1 ≤ r` (Svetlichny) |
-| `CHSH.mabk_gme_ceiling`, `svetlichny_gme_ceiling`, `*_EG_lower_bound` | Exact `M_n` (`n ≥ 2`) and `S_n` (`n ≥ 3`) GME ceilings & `E_G^GME` inversions | `hsplit` (bipartition identity) and `hchsh : |chsh_val| ≤ chshCeil p` |
 | `CHSH.mabk_r_pocket_scale`, `mabk_r_pocket_cap` | `∏ √(2^(mₐ-1)) = √(2^(n-r))` and Werner–Wolf `r`-pocket cap | `∀ a, 1 ≤ m a`; `hsplit` and `|M_r_eff| ≤ 2` |
 | `FixedAngleMermin.fixed_angle_mermin_ceiling`, `fixed_angle_mermin_tight` | `Qₙ(α² - β²) ≤ f_{n,1}(p)` for all `n ≥ 3`, and GHZ tightness | `3 ≤ n`, normalized `(α,β,w)`, `(a,b,c_⊥)` obeying product GHZ overlap relations, `1 - p ≤ (aα+bβ+c_⊥ w)²` |
 
@@ -70,9 +77,12 @@ For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(
 │   ├── lakefile.toml
 │   ├── BellCeilings.lean
 │   └── BellCeilings/
-│       ├── T6ArithmeticNoGo.lean      # T6 trace elimination, Part 1 (rational), Part 2 (explicit N-bound)
+│       ├── T6ArithmeticNoGo.lean      # T6 explicit brickwork W, traces, rational/integer-similarity no-go, N-bound
 │       ├── FixedAngleMermin.lean      # Theorem 3: exact n >= 3 fixed-angle Mermin ceiling f_{n,1}(p)
-│       └── CHSHCeiling.lean           # CHSH ceiling, E_G bound, Theorem 1 (n-party GME), Theorem 2 (r-pocket + cone lift)
+│       ├── CHSHCeiling.lean           # Analytic CHSH ceiling, Jensen/cone lift, contraction hull, MABK/Svetlichny algebra
+│       ├── JordanLemma.lean           # Jordan's lemma for pairs of Hermitian involutions (from Mathlib's spectral theorem)
+│       ├── TwoQubitSchmidt.lean       # Explicit 2x2 Schmidt SVD, max product overlap, finite-matrix two-qubit CHSH
+│       └── QuantumStrategyCHSH.lean   # Arbitrary-dim Born-rule POVM QuantumStrategy CHSH & matrix-level GME ceilings
 ├── notes/
 │   ├── NOTE_ceiling_theorem.md        # Standalone bipartite CHSH ceiling note + Sun et al. (2026) table
 │   ├── NOTE_multipartite_ceiling.md   # Multipartite GME ceilings, r-pocket reduction, Theorem 3 & Conjecture 4
