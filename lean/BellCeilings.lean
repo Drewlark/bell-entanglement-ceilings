@@ -8,3 +8,4 @@ import BellCeilings.MultipartiteMABK
 import BellCeilings.MixedStateCHSH
 import BellCeilings.T6FiniteOrder
 import BellCeilings.CorrelationBudget
+import BellCeilings.EntanglementPrice

@@ -112,6 +112,7 @@ To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Cla
 - **Not interchangeable:** the two numbers measure different things, an infidelity and bits per trial.
 - **In common:** both vanish at $S = 2$ and grow continuously, so a nearly classical world is cheap on either route.
 - **Beyond $2\sqrt2$:** class B goes past Tsirelson's bound at modest cost. A cheap superdeterministic world needs some other reason to stop at $2\sqrt2$.
+- **Against a quantum world:** in the same currency, the entropy deficit, a quantum pair at value $S$ costs at least $2h(p_{\min}(S))$ bits, 2 at Tsirelson's bound (`NOTE_bell_trial_prices.md`).
 
 ---
 

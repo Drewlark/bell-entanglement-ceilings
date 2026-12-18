@@ -100,3 +100,8 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.entropy_add_le
 #print axioms CorrelationBudget.sum_mutualInfo_le_deficit
 #print axioms CorrelationBudget.bell_trials_le_deficit
+
+-- Entanglement price of a CHSH violation (pure states, any dimension)
+#print axioms BellCeilings.Price.binEntropy_le_entropy
+#print axioms BellCeilings.Price.eigenvalue_eq_overlap
+#print axioms BellCeilings.Price.entanglement_entropy_price
