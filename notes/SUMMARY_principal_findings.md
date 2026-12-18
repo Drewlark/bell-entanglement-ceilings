@@ -2,6 +2,16 @@
 
 This repository collects the proofs, Lean 4 formalizations and notes from an investigation into how much it costs a local classical substrate, or one with capped entanglement, to reproduce quantum correlations and macroscopic records. Each item below says what is checked in Lean, what is proved on paper, and what is only supported numerically. `NOTE_emulators.md` (a draft) places all of them in one framework: four classes of emulator, one list of resources, and which result constrains which resource.
 
+## How the results fit together
+
+Every result here prices the same thing: what a world must spend to show quantum correlations. The unit is the **entropy deficit** of the start, $\log|\Omega| - H$. Reversible dynamics conserve it and noise only spends it (`CorrelationBudget.lean`). Each kind of world has its own price list:
+- **Quantum worlds pay in entanglement.** The CHSH and GME ceilings say how much. A pure pair at CHSH value $S$ carries at least $2h(p_{\min}(S))$ bits of mutual information (Lean, any dimension). An $n$-party state at the MABK or Svetlichny maximum carries $n$ bits.
+- **Superdeterministic worlds pay in measurement dependence.** The price is a rate–distortion function (Hall and Branciard's $I_R$ for CHSH): 0.046 bits at Tsirelson's bound, 7 to 65 times less than the quantum price across the inequalities computed. Their real costs lie elsewhere: a start ordered to a precision that tightens with distance, and fragile.
+- **Local worlds with independent settings** cannot pay at any price (Bell's theorem).
+- **Deterministic dynamics** cannot run the quantum price list exactly. The T6 no-go rules out finite-order dynamics, so a classical bijection reproduces the automaton only approximately, with the cost moved into readout work or a finite horizon.
+
+`NOTE_emulators.md` gives the definitions, and `NOTE_bell_trial_prices.md` gives the price tables.
+
 ## 1. Tight bipartite CHSH–entanglement ceiling (`NOTE_ceiling_theorem.md`)
 
 Let $\rho_{AB}$ be a state in any finite dimension whose overlap with a product state is at least $1 - p$, with $p \le \frac{1}{2}$. Then $S \le 2\sqrt{1 + 4p(1-p)}$. This gives the tight device-independent bound $E_G(\rho_{AB}) \ge \frac{1 - \sqrt{2 - S^2/4}}{2}$. Compared with the CHSH entries of Sun et al. (*npj Quantum Inf.* 12, 128 (2026)), it is 8× stronger at Tsirelson's bound than their Jordan-tightened value, and 20–44× stronger than their generic bound.

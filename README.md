@@ -9,6 +9,15 @@ Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Py
 5. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
 6. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
 
+**How the results fit together.**
+Every result here prices the same thing: what a world must spend to show quantum correlations. The unit is the **entropy deficit** of the start, $\log|\Omega| - H$. Reversible dynamics conserve it and noise only spends it (`CorrelationBudget.lean`). Each kind of world has its own price list:
+- **Quantum worlds pay in entanglement.** The CHSH and GME ceilings say how much. A pure pair at CHSH value $S$ carries at least $2h(p_{\min}(S))$ bits of mutual information (Lean, any dimension). An $n$-party state at the MABK or Svetlichny maximum carries $n$ bits.
+- **Superdeterministic worlds pay in measurement dependence.** The price is a rate–distortion function (Hall and Branciard's $I_R$ for CHSH): 0.046 bits at Tsirelson's bound, 7 to 65 times less than the quantum price across the inequalities computed. Their real costs lie elsewhere: a start ordered to a precision that tightens with distance, and fragile.
+- **Local worlds with independent settings** cannot pay at any price (Bell's theorem).
+- **Deterministic dynamics** cannot run the quantum price list exactly. The T6 no-go rules out finite-order dynamics, so a classical bijection reproduces the automaton only approximately, with the cost moved into readout work or a finite horizon.
+
+`NOTE_emulators.md` gives the definitions, and `NOTE_bell_trial_prices.md` gives the price tables.
+
 ---
 
 ## Formalization Scope & Theorem Hypotheses
@@ -89,7 +98,7 @@ $$\sum_{m} I(Z_m; W) \;\le\; \log|\Omega| - H(p).$$
 A reversible rule conserves the deficit, and noise can only lower it. Each trial at CHSH value $S$ needs at least $I_{\min}(S)$ of measurement dependence: $0.0463$ bits at Tsirelson's bound, or $0.080$ bits if the two settings are independent given the hidden variable (Hall and Branciard, [arXiv:2007.11903](https://arxiv.org/abs/2007.11903)). So a reversible world whose start is $\Delta H$ bits below maximum entropy can run at most $\Delta H / I_{\min}(S)$ such trials, 21.6 per bit of deficit (12.5 in the independent case), and a start at maximum entropy supports none. The per-trial minimum enters the Lean statement as a hypothesis.
 
 ### 6. Bell Trials Priced in One Currency (`EntanglementPrice.lean`, `CorrelationBudget.lean`)
-In both classical and quantum worlds, the correlations Bell trials use are paid from the entropy deficit of the start. A pure quantum pair at CHSH value $S$ carries mutual information $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ in any dimension (checked in Lean), which is 2 bits at Tsirelson's bound. A superdeterministic world needs only $I_R(S) = 0.046$ bits there, or $0.080$ bits with settings independent given the hidden variable. In this currency superdeterminism is 25–43 times cheaper at Tsirelson's bound and hundreds of times cheaper near $S = 2$; its real costs sit elsewhere, in the order and fragility of the start (`notes/NOTE_emulators.md`). Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$, numerically; the general mixed-state minimum is open.
+In both classical and quantum worlds, the correlations Bell trials use are paid from the entropy deficit of the start. A pure quantum pair at CHSH value $S$ carries mutual information $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ in any dimension (checked in Lean), which is 2 bits at Tsirelson's bound. A superdeterministic world needs only $I_R(S) = 0.046$ bits there, or $0.080$ bits with settings independent given the hidden variable. In this currency superdeterminism is 25–43 times cheaper at Tsirelson's bound and hundreds of times cheaper near $S = 2$; its real costs sit elsewhere, in the order and fragility of the start (`notes/NOTE_emulators.md`). Slightly mixed two-qubit states undercut the pure-state price by up to 2% at intermediate $S$, numerically; the general mixed-state minimum is open. For any Bell inequality the superdeterministic minimum is a rate–distortion function, computed by Blahut–Arimoto. For three- to five-party MABK and Svetlichny trials superdeterminism is 7 to 65 times cheaper at the quantum maximum (`verification/emulators/multipartite_price.py`).
 
 ---
 

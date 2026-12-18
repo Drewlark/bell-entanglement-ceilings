@@ -11,7 +11,7 @@
   - the superdeterministic minima $I_R(S)$ and $I_C(S)$ (Hall and Branciard 2020);
   - for two qubits, the pure-state price also follows from Verstraete–Wolf and Wootters' formula.
 - **On paper, standard:** the conservation law in a quantum world. Total correlation is at most $\log D - S(\rho)$; unitaries conserve $S(\rho)$; the mutual informations of disjoint pairs add up to at most the total correlation, by subadditivity.
-- **Numerical** (`verification/emulators/quantum_price.py`, `budget.py`):
+- **Numerical** (`verification/emulators/quantum_price.py`, `multipartite_price.py`, `budget.py`):
   - the pure-state price holds on random states in $d = 2, 3, 4$, and is met with equality by two-qubit Schmidt states;
   - mixed two-qubit states undercut it by up to 2%.
 - **Open:** the quantum minimum over mixed states in general dimension.
@@ -25,6 +25,7 @@ The ingredients are known: Hall and Branciard's per-trial minima, the two-qubit 
 4. **The quantum price in any dimension, machine-checked.** The route goes through the geometric-measure ceiling, and as far as we know this is the first formalization.
 5. **Prices for the two kinds of world side by side,** in one currency (Section 3). Superdeterminism is 25–43 times cheaper at Tsirelson's bound and hundreds of times cheaper near $S = 2$, where the quantum price grows like $(S-2)\log\frac{1}{S-2}$ and the superdeterministic price like $(S-2)^2$.
 6. **Mixed states undercut pure ones (numerical).** Slightly mixed two-qubit states reach a given $S$ with up to 2.2% less mutual information than any pure state.
+7. **Superdeterministic prices are rate–distortion functions.** The minimum measurement dependence for any Bell inequality is the rate–distortion function of the setting source, where the distortion is the hidden strategy losing at that input. For CHSH this recovers Hall and Branciard's $I_R$. Section 5 uses it to price multipartite trials.
 
 ---
 
@@ -47,6 +48,9 @@ The total correlation of any partition of the world is at most $\Delta$. So the 
 Write $h$ for the binary entropy in bits and $p_{\min}(S) = (1 - \sqrt{2 - S^2/4})/2$.
 
 - **Superdeterministic, unrestricted start:** $I_R(S) = 2 - h\big(\tfrac{4-S}{8}\big) - \tfrac{4+S}{8}\log_2 3$. Hall and Branciard (arXiv:2007.11903, Eq. 29) prove this is the minimum for every $S$; they call it retrocausal, because it needs settings correlated with each other given the hidden variable.
+  - *As a rate–distortion function.* Coarse-grain the hidden variable to the 16 local deterministic strategies; this cannot raise the mutual information. The four setting pairs then form a uniform source, the strategy is the reconstruction, and the distortion is "the strategy loses at this input". Each strategy loses at one input or more.
+  - So $I_R(S) = R(D)$, with $D = (4 - S)/8$, for a uniform four-valued source under the distortion "the reconstruction equals the input".
+  - The same construction prices every Bell inequality, and Blahut–Arimoto computes it with a guarantee of the global minimum.
 - **Superdeterministic, settings independent given the hidden variable:** $I_C(S) = 2 - 2h\big(\sqrt{(4-S)/8}\big)$ for $S \le 3.62$ (their Eq. 41). A positive-temperature Gibbs start with local interactions has this property when the setting cells are far apart.
 - **Quantum, pure pair:** $I(A:B) = 2S(\rho_A) \ge 2h(p_{\min}(S))$ (Lean, any dimension).
   - *Proof.* The CHSH ceiling of `NOTE_ceiling_theorem.md` caps every Schmidt weight at $1 - p_{\min}(S)$. Every positive eigenvalue of $\rho_A$ is a product overlap, and a distribution whose weights are all at most $t \in [\frac12, 1]$ has entropy at least $h(t)$.
@@ -82,16 +86,41 @@ All entries are in bits per trial. Near $S = 2$ the two lists grow at different 
 - **Both worlds pay from the same low-entropy start.** A pure quantum world has the largest possible deficit, $\log D$, and so does any start concentrated on few configurations. Neither bound binds a world like ours; the comparison is per trial, in common units.
 - **What the comparison covers.** It compares two mechanisms for the same CHSH table. A quantum world also reproduces every other quantum prediction. Reproducing all singlet correlations costs a superdeterministic model about $1/15$ bit per trial (Hall, PRA 84, 022102 (2011)), still far below 2 bits.
 
-## 5. Open questions
+## 5. Multipartite prices
+
+- **Superdeterministic side.** Take settings uniform over the setting combinations with nonzero coefficients, and compute the rate–distortion function by Blahut–Arimoto.
+- **Quantum side, pure states above the biseparable threshold.** Theorem 1 of `NOTE_multipartite_ceiling.md` caps the largest eigenvalue of every single-party marginal at $1 - p_{\text{GME}}(B)$, where:
+  - for MABK, $p_{\text{GME}}(B) = (1 - \sqrt{2 - B^2/2^n})/2$;
+  - for Svetlichny, $p_{\text{GME}}(B) = (1 - \sqrt{2 - B^2/2^{n+1}})/2$.
+
+  So the total correlation is at least $\sum_i S(\rho_i) \ge n\,h(p_{\text{GME}}(B))$, which is $n$ bits at the quantum maximum and is attained by GHZ. For parties in the middle of the order this uses the permutation symmetry of the operators, which is on paper.
+
+(num., `multipartite_price.py`) Bits per trial at the quantum maximum:
+
+| inequality | setting combinations | quantum maximum | quantum price | superdeterministic $I_{\min}$ | ratio |
+|---|---|---|---|---|---|
+| CHSH | 4 | $2\sqrt2$ | 2 | 0.0463 | 43 |
+| Mermin, $n = 3$ | 4 | 4 | 3 | 0.415 | 7.2 |
+| MABK, $n = 4$ | 16 | $4\sqrt2$ | 4 | 0.185 | 21.6 |
+| MABK, $n = 5$ | 16 | 8 | 5 | 0.678 | 7.4 |
+| Svetlichny, $n = 3$ | 8 | $4\sqrt2$ | 3 | 0.0463 | 64.8 |
+| Svetlichny, $n = 4$ | 8 | 8 | 4 | 0.415 | 9.6 |
+
+- **Checks.** Blahut–Arimoto reproduces $I_R$ for CHSH to $2\times10^{-12}$.
+- **Shared loss structure.** Three-party Mermin, on its four setting combinations, gives exactly $I_R$ with $S \to M_3$, so $\log_2(4/3)$ at $M_3 = 4$, again to $2\times10^{-12}$. Every deterministic strategy loses at least one of the four inputs, as in CHSH. For the same reason, Svetlichny at $n = 3$ reproduces the CHSH numbers and at $n = 4$ the three-party Mermin numbers.
+- **The ratios.** Superdeterminism stays cheaper for every inequality here, by factors of 7 to 65 at the quantum maximum. The ratio does not fall monotonically with $n$: it depends on how often each game's best strategies lose.
+- **Two caveats.** The setting convention, uniform over the combinations that appear, is a choice. Below the biseparable threshold the quantum side would need the fully separable ceiling of Theorem 3 and Conjecture 4.
+
+## 6. Open questions
 
 1. **The quantum minimum for mixed states.** Is there a rigorous lower bound on $I(A:B)$ in terms of $S$ for mixed states in any dimension, and how far below $2h(p_{\min}(S))$ can it go?
 2. **The quantum conservation law in Lean.** It needs von Neumann entropy and its subadditivity (Klein's inequality), which Mathlib does not have.
 3. **A single-universe version.** For one configuration rather than a measure over starts, the natural currency is algorithmic information.
-4. **Multipartite prices.** The GME ceilings of `NOTE_multipartite_ceiling.md` give quantum prices for $n$-party violations; the superdeterministic $n$-party minima are not computed here.
+4. **Closed forms for multipartite prices.** Section 5 computes the superdeterministic minima numerically. Closed forms for MABK at $n \ge 4$, and quantum prices below the biseparable threshold, are open.
 
 ## Sources
 
-- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `EntanglementPrice.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`.
+- **In this repository:** `NOTE_ceiling_theorem.md`, `NOTE_emulators.md`, `PROOF_feasibility.md` (F1.4); Lean `CorrelationBudget.lean`, `EntanglementPrice.lean`; scripts `verification/emulators/budget.py`, `quantum_price.py`, `multipartite_price.py`.
 - **Literature:**
   - M. J. W. Hall and C. Branciard, arXiv:2007.11903 (2020);
   - M. J. W. Hall, PRL 105, 250404 (2010) and PRA 84, 022102 (2011);
