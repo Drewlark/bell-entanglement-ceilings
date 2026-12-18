@@ -55,7 +55,7 @@ For any state $\rho_{AB}$ in arbitrary finite dimension $\mathbb{C}^{d_A} \otime
 $$S \;\le\; 2\sqrt{1 + 4p(1 - p)}.$$
 Inverting yields a tight, device-independent lower bound on the convex-roof geometric measure of entanglement:
 $$E_G(\rho_{AB}) \;\ge\; \frac{1 - \sqrt{2 - S^2/4}}{2} \qquad (2 < S \le 2\sqrt{2}),$$
-improving the CHSH entries of Sun et al., *npj Quantum Inf.* **12**, 128 (2026) ([arXiv:2312.02588](https://arxiv.org/abs/2312.02588)) by **$8\times$** at Tsirelson's bound on their Jordan-tightened column and **$20\text{–}44\times$** on their generic column.
+improving the CHSH entries of Sun et al., *npj Quantum Inf.* **12**, 128 (2026) ([arXiv:2312.02588](https://arxiv.org/abs/2312.02588)) by **$8\times$** at Tsirelson's bound on their Jordan-tightened column and **$20\text{–}44\times$** on their generic column. For two qubits the bound follows from the concurrence bound $S \le 2\sqrt{1 + C^2}$ (Verstraete and Wolf 2002) and $E_G = (1 - \sqrt{1 - C^2})/2$ (Wei and Goldbart 2003), and the Jordan-lemma lift of Zhu, Zhang and Ma ([arXiv:2303.08407](https://arxiv.org/abs/2303.08407)) extends it to every dimension. We are not aware of a paper that states it; the proof here is self-contained and gives the fixed-product-state form.
 
 ### 2. Exact $n$-Party GME Ceilings for MABK & Svetlichny (`CHSHCeiling.lean`)
 Combining the recursive MABK complex splitting (Collins, Gisin, Popescu, Roberts, and Scarani, *PRL* **88**, 170405, 2002) across any bipartition $S|\bar{S}$ with our bipartite CHSH ceiling yields **exact, tight, arbitrary-dimension, device-independent** ceilings for genuine multipartite geometric entanglement $E_G^{\text{GME}}$ for every $n \ge 2$ (MABK) and $n \ge 3$ (Svetlichny):
@@ -105,7 +105,8 @@ For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
 │   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically
 └── verification/
-    └── verify_all.py                  # Standalone numerical verification of all theorems
+    ├── verify_all.py                  # Standalone numerical verification of all theorems
+    └── emulators/                     # Reproduction scripts for the numbers in NOTE_emulators.md
 ```
 
 ---
@@ -127,6 +128,8 @@ All files compile with zero `sorry`s and only standard Lean/Mathlib axioms (`pro
 ```bash
 python3 verification/verify_all.py
 ```
+
+The numbers in `notes/NOTE_emulators.md` that are marked with a script name are reproduced by the scripts in `verification/emulators/` (see its README; numpy and scipy only, seconds to a few minutes each).
 
 ## License
 

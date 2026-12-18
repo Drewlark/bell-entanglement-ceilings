@@ -8,7 +8,7 @@ This note puts the results of the other notes in this repository, and of the com
 
 - **The definitions** (Sections 1–2) are new here.
 - **Theorems** have the status given in their own notes: checked in Lean, or proved on paper.
-- **Figures marked (num.)** come from simulations in the companion experiments.
+- **Figures marked (num.)** come from simulations. Where a script is named, for example (num., `budget.py`), the figure is reproduced by that script in `verification/emulators/`; each runs in seconds to a few minutes on a laptop. The other (num.) figures come from the companion experiments, whose code is not in this repository.
 - **The summary in Section 4** describes the evidence; it is not a theorem.
 
 ---
@@ -21,6 +21,8 @@ No observers are assumed.
 - **Target.** A quantum process: a unitary rule $U$ on a chain (mostly the T6 automaton here), a state, and a set of observables with their Born-rule statistics.
 - **Emulator.** A world $(F, \mu)$ together with a readout $R$, a map from ontic configurations to outcomes. The readout statistics must match the target's to accuracy $\varepsilon$ (total variation, or fidelity where stated) up to a horizon $T$.
 
+**Correlation budget.** In a local world each outcome is a function of the initial data in its past light cone. Every way of writing the outcomes as $A = f(X, \Lambda)$, $B = g(Y, \Lambda)$ is a hidden-variable representation of the trial. The correlation budget is $I(XY; \Lambda)$; the lower bound $I \ge I_{\min}(S)$ in class B holds for every representation. Measurement independence means that some representation has $I = 0$.
+
 **Resources.** Every emulator is scored on the same list; these are the columns of the companion experiments' ledger of emulators.
 
 | Resource | Meaning |
@@ -29,7 +31,7 @@ No observers are assumed.
 | description | bytes needed to specify $F$ and $\mu$ |
 | work | operations per step, and per readout |
 | readout locality | the region $R$ reads to produce one site's outcome |
-| correlation budget $I$ | bits per trial of dependence between a trial's settings and the shared hidden variable. This is the Kullback–Leibler divergence of $\mu$ from a measure that is a product across the two wings' private regions |
+| correlation budget $I$ | the mutual information $I(XY; \Lambda)$, in bits per trial, between a trial's settings and a hidden variable $\Lambda$ that fixes each outcome together with that wing's own setting: $A = f(X, \Lambda)$, $B = g(Y, \Lambda)$ (defined below) |
 | order of the start | defect rate or noise in the initial slice that the emulator tolerates |
 | quantum pockets $k$, $p$ | largest entangled pocket, and its infidelity $p$ to a product across the cut between the measured regions |
 | accuracy $\varepsilon$, horizon $T$ | as above |
@@ -39,19 +41,19 @@ No observers are assumed.
 ## 2. Classes
 
 ### A. Local, measurement-independent
-$F$ is local, $\mu$ is a product across private regions, the readout is local, and there are no quantum pockets. Bell's theorem gives $S \le 2$ whatever the other resources are, so nothing can be traded. (num.) An emulator that draws its settings from an independent random stream gives $S = 1.997$–$2.006$.
+$F$ is local, the readout is local, and there are no quantum pockets. Each setting's source cells are independent of the other setting's source cells and of the rest of the two past light cones. Then some representation has $I = 0$. Take $\Lambda$ to be the rest of the two pasts together with, for each setting, the information in its source cells beyond the setting itself, chosen independent of the setting; the functional representation lemma allows this. Bell's theorem gives $S \le 2$ whatever the other resources are, so nothing can be traded. (num., `budget.py`) An emulator that draws its settings from an independent random stream gives $S = 1.997 \pm 0.004$, while the same emulator with settings that depend on $\lambda$ gives $2.826 \pm 0.003$.
 
 ### B. Local, superdeterministic
-This is class A, except that $\mu$ may correlate the private regions with the common past.
+This is class A, except that the setting sources may be correlated with each other or with the rest of the two pasts, so that every representation can have $I > 0$.
 - **Reach.** $S = 3$ with four channels at every dyadic gap. $S \to 4$, and an exact $\cos(a - b)$, with the telescoping rule (`NOTE_telescoping_bell.md`). Nothing in the class selects $2\sqrt2$.
 - **Correlation budget, settings from private data.**
   - The budget is $I \ge I_{\min}(S) = 2 - h(q) - q\log_2 3$ with $q = (4+S)/8$.
-  - This is proved minimal at $S = 2\sqrt2$, where it is $0.0463$ bits (data processing; Hall's model attains it). At other $S$ it is certified numerically.
+  - This is proved minimal at $S = 2\sqrt2$, where it is $0.0463$ bits (data processing; Hall's model attains it). At other $S$ it is certified numerically (num., `budget.py`).
   - Over $M$ trials the start must carry $H_0 \ge M\, I_{\min}(S)$ bits (`PROOF_feasibility.md`, F1.4).
 - **Settings from the common past only (a typical start).** The cost moves into the rule. A single evaluation of the rule must predict the setting function $h$ with accuracy at least $\frac12 + \frac{S-2}{4}$ (F2.2). For quadratic bent $h$ the number of channels must grow as $K/2$ (F2.1). Alternatively the start can precompute $h$. (num.) That makes it fragile: once the dynamics scrambles, one flipped bit destroys the correlation.
 - **Order of the start.**
-  - *Thermal formation.* On a thermally formed Newman–Moore start, $S$ decays as $\exp(-c\, d^{\log_2 3})$ with the distance $d$ (F1). (num.) The fitted exponent is 1.57–1.60.
-  - *Site flips after formation* cost a constant that does not depend on $d$, and a majority over a few copies removes it.
+  - *Thermal formation.* On a thermally formed Newman–Moore start, $S$ decays as $\exp(-c\, d^{\log_2 3})$ with the distance $d$ (F1). (num., `hot_start.py`) At $\eta = 0.99$ the simulated $S$ matches $\frac32\mu(1+\mu)$, $\mu = \eta^{3^{k+1}}$, to within 0.02 for $d = 6$ to 96; (num.) fits over several $\eta$ give exponents 1.57–1.60.
+  - *Site flips after formation* cost a constant that does not depend on $d$, and a majority over a few copies removes it (num., `hot_start.py`). A majority per cell, the decoder a uniform local rule can run, does not restore distance independence on a thermally formed start.
   - *Equilibrium starts* (num., Baxter–Wu) face a trilemma. Ordered states give distance-independent violations only across an ensemble of universes. Disordered states give them only within a correlation length. Critical states give neither at finite size.
   - *Zero-temperature Newman–Moore starts* escape the trilemma ($S = 4$ at every $d$), but settings that combine several noisy cells lose the violation fast. (num.) With site noise tuned so that single-cell settings give Tsirelson's value, settings of $m = 1, 2, 3, 5$ cells on both wings give $S = 3.32, 2.64, 2.28, 2.04$.
   - *Stretching a small ordered patch* gives distance independence. (num.) Trial independence is then capped by the patch's entropy, at about 2 bits per independent trial.
@@ -68,16 +70,16 @@ Quantum pockets hold at most $k$ parties. Their state has overlap at least $1 - 
 $F$ is a permutation of ontic states, with any number of ancillas. The target is $U$'s action on all states. The readout is an isometry $V$ into the Hilbert space, with $PV = VU$.
 - **Exact: impossible for T6.** It fails at every rational $\cos(\theta/2) \ne 0$ and every $N \ge 2$, for any number of ancillas and any global phase (Lean: `t6_no_finite_order_dilation`, `t6_no_phase_dilation`). It also fails at every fixed angle once $N$ is large (proof sketch).
 - **Approximate, with a nonlocal readout (the "cogwheel").**
-  - Round the eigenphases to multiples of $2\pi/L$. This gives a permutation on $D \cdot L$ states, which tracks $U$ to $\varepsilon$ for $T$ steps when $L \approx \pi T/\varepsilon$. (num.) $L = 313{,}500$ against $\pi \cdot 10^5$ for $T = 1000$, $\varepsilon = 0.01$, $N = 12$.
+  - Round the eigenphases to multiples of $2\pi/L$. This gives a permutation on $D \cdot L$ states, which tracks $U$ to $\varepsilon$ for $T$ steps when $L \approx \pi T/\varepsilon$. (num., `cogwheel.py`) For $T = 1000$, $\varepsilon = 0.01$, $N = 12$ and $\theta = \pi/2$: $L = 312{,}339$ (free) and $313{,}512$ (interacting, $\phi = 0.2$), against $\pi \cdot 10^5 = 314{,}159$.
   - Memory is cheap, $\log_2 D + \log_2(\pi T/\varepsilon)$ bits, and so is the description, a 587-byte program.
-  - But $V$ is $U$'s eigenbasis, spread over 12–27% of the basis states. A readout therefore costs about $D^2$ operations, after about $20D^3$ once. The exponential moves from memory into readout work. (num.) $L$ is the same for free and interacting rules, to within 0.5%.
+  - But $V$ is $U$'s eigenbasis, spread over 12–27% of the basis states for the interacting rules (num., `cogwheel.py` for one of them). A readout therefore costs about $D^2$ operations, after about $20D^3$ once. The exponential moves from memory into readout work. (num., `cogwheel.py`) $L$ is the same for free and interacting rules, to within 0.5%.
 - **Approximate, with a local readout: open.** (num.) At generic angles, local deterministic substrates lose a fixed fraction per site per step: 3–7% at large angles for $N = 6$–$12$. These substrates are shallow brickworks and local reversible automata, with up to two hidden ancilla bits per site.
   - Ancillas recover at most 0.2–0.9% per site.
   - The circuit depth needed to reach the spectral floor grows with $N$.
   - Near the classical point $\theta = \pi + \delta$, the error per site per step grows as $\delta^2$. Depth lowers the prefactor but not the power.
 
   The T6 theorems explain why a local route cannot become exact: no choice of the local gate angle gives finite order (Part 1 for rational cosines, Part 3 for large $N$).
-- **Near $\theta = \pi$ the $\theta = \pi$ rule itself is a good emulator.** (num.) It reproduces one wall for about $N^4$ steps at $c = 2/\pi$. Coarse observables (wall densities) last $10^7$ steps at $N = 512$.
+- **Near $\theta = \pi$ a cyclic shift is a good emulator.** Match the eigenphases of one wall's step to a single ladder of $N + 1$ levels. The resulting cyclic shift has states that sit almost entirely on single bonds, so it is essentially the $\theta = \pi$ rule. (num., `near_pi.py`) At $c = 2/\pi$ it reproduces one wall for $1.9\times10^4$, $6.1\times10^5$ and $1.0\times10^7$ steps at $N = 128, 256, 512$, a fitted exponent of 4.6, roughly $N^4$; at $c = 0.5$ the horizon grows about as $N^2$. (num.) Coarse observables (wall densities) last $10^7$ steps at $N = 512$.
 
 ---
 
