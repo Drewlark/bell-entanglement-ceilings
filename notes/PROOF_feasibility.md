@@ -8,11 +8,11 @@ Proofs: Neon. Numerical checks: the tensor-geometry project. Companion to `NOTE_
 | Part | Status |
 |---|---|
 | F1 (hot start) | Proofs on paper. Every numerical prediction tested agrees with simulation to sampling error, with two exceptions noted under "Checks of F1". Conjecture F1.2a is open; integer programming confirms it for $g \le 16$. |
-| F2 (complicated settings) | F2.2(1) is checked in Lean (`ComplicatedSettings.lean`). The rest is proved on paper. The numerical predictions have not been tested. |
+| F2 (complicated settings) | F2.2(1) and F2.2(3) are checked in Lean (`ComplicatedSettings.lean`). The rest is proved on paper. The numerical predictions have not been tested. |
 | F3 (large coherent systems) | The $F_{\text{XEB}}$ formula F3.2(2) is proved, and confirmed numerically. F3.1, F3.2(1) and F3.2(3) are sketches; F3.2(3) has no proof below. Conjecture F3.2a is open. |
 | F4 (selecting the cosine) | Proofs on paper; the numerical values are confirmed. |
 
-Theorem F2.2(1) is formalized in Lean (`lean/BellCeilings/ComplicatedSettings.lean`: `circuit_reduction`, `circuit_agreement`). The rest of this note is not.
+Theorem F2.2(1) and its noisy-access corollary F2.2(3) are formalized in Lean (`lean/BellCeilings/ComplicatedSettings.lean`: `circuit_reduction`, `circuit_agreement`, `noisy_access_chsh_le`). The rest of this note is not.
 
 **Standing setup and conditions.** Throughout, settings $X, Y$ are cell states (or deterministic functions of local regions), with no observers or choices assumed. Every construction and bound enforces:
 1. **Strict own-setting light-cone condition:** $X \in L^-(A)\setminus L^-(B)$ ($L_1(A, X) \le t < L_1(B, X)$, gap $g_B = L_1(B, X) - t \ge 1$, $e_X \in V_A$) and $Y \in L^-(B)\setminus L^-(A)$ ($L_1(B, Y) \le t < L_1(A, Y)$, gap $g_A = L_1(A, Y) - t \ge 1$, $e_Y \in V_B$), with $g := \min(g_A, g_B)$.
@@ -114,6 +114,9 @@ Let both settings be computed by a balanced Boolean function of $K$ cells outsid
    At $S = 2\sqrt{2}$, a single evaluation of $f$ must compute $h$ correctly on at least **$70.71\%$** of all $2^K$ inputs ($75\%$ at $S = 3$, $100\%$ at $S = 4$). Hence
    $$\operatorname{Size}(f) \;\ge\; \operatorname{Size}_{\text{avg}}\!\left(h,\; \tfrac{S-2}{4}\right), \qquad \operatorname{Depth}(f) \;\ge\; \operatorname{Depth}_{\text{avg}}\!\left(h,\; \tfrac{S-2}{4}\right).$$
 2. **Construction that avoids evaluating $h$ in the law (conservation of complexity):** Replacing the linear initial slice by a **nonlinear** initial slice that pre-computes $s_0^{\text{aux}} = h(\vec{y}) \oplus \sigma$ inside $A$'s past keeps $f$ at $O(1)$ (4 channels, $S = 3$), moving the entire description of $h$ into the initial condition — which then inherits the fragility of starts built backwards through chaotic dynamics: there, a single flipped bit destroys the correlation.
+3. **Noisy access (corollary of 1).** Let $Y$ be the XOR of $K$ source bits, and let $A$ see source $i$ only through a private binary channel that flips it with probability $\frac{1-\beta_i}{2}$, independently of everything else. Then
+   $$S \;\le\; 2 + 2\prod_{i=1}^K \beta_i ,$$
+   by the piling-up lemma (M. Matsui, *Linear cryptanalysis method for DES cipher*, EUROCRYPT '93, LNCS 765, 386 (1994)) applied to the reduction (Lean: `noisy_access_chsh_le`; with equal biases, $S \le 2 + 2\beta^K$). When both outcomes read the other side's sources through such channels, with total biases $\varepsilon_A, \varepsilon_B$, the exact maximum over local strategies is $2 + 2\max(\varepsilon_A, \varepsilon_B)$ (numerical: exhaustive over deterministic strategies on a $21 \times 21$ grid, `verification/emulators/two_sided_leakage.py`). Only sources generated outside the other wing's past count; a bit recorded before the trial can be read exactly. Storz et al. (Nature 617, 265 (2023)) XOR eight laser-phase sources per side and find $S = 2.0747 \pm 0.0033$, so in this class the law must predict each source with bias $\beta \ge 0.66$ ($0.65$ at $3\sigma$). At that $S$, $K = 128$ would force $\beta \ge 0.975$.
 
 ### F2 numerical predictions (not yet tested)
 - **Contiguous parity on row 0 ($K = 1, 2, 4, 8, 16$):** $S = 3.000$ at $m = 4$ for **every** $K = 2^r$ (since $(1+z)^{K-1}$ is one cell). Separated parity (spacing $\ge 2$) needs $m$ growing linearly with $K$ unless $A$'s light cone matches the polynomial sum.
@@ -242,6 +245,10 @@ $$S_\lambda \;=\; \underbrace{\mathbb{E}_{\vec{y}}\big[A_0(B_0 + B_1) + A_1(B_0 
 For any $B_0, B_1 \in \{\pm 1\}$, exactly one of $B_0 + B_1, B_0 - B_1$ equals $\pm 2$ and the other equals $0$. Thus $A_0(B_0 - B_1) + A_1(B_0 + B_1) = 2\sigma_\lambda A_{x_\lambda}(\vec{y}, \lambda)$ for a single choice $\sigma_\lambda \in \{\pm 1\}$ and $x_\lambda \in \{0, 1\}$. Taking the expectation over $\lambda$ and maximizing over $(\lambda, x_*)$ yields
 $$S - 2 \;\le\; 2\,\max_{\lambda, x_*}\Big|\mathbb{E}_{\vec{y}}\big[f(u_A(x_*, \vec{y}, \lambda))\,(-1)^{h(\vec{y})}\big]\Big|.$$
 Since $\Pr[g(\vec{y}) = (-1)^{h(\vec{y})}] = \frac{1}{2} + \frac{1}{2}\mathbb{E}[g(\vec{y})(-1)^{h(\vec{y})}]$, hard-wiring $(\lambda, x_*)$ (and optionally negating the output) turns one evaluation of $f$ into a circuit computing $h$ with success probability $\ge \frac{1}{2} + \frac{S-2}{4}$. $\blacksquare$
+
+**Proof of F2.2(3).** The near outcome is the noise average $A_x(\vec y) = \sum_{\vec n} P(\vec n)\, g_x(\vec y \oplus \vec n)$, with $|g_x| \le 1$. Substituting $\vec u = \vec y \oplus \vec n$ and using $(-1)^{\oplus(\vec u \oplus \vec n)} = (-1)^{\oplus \vec u}(-1)^{\oplus \vec n}$,
+$$\sum_{\vec y} A_x(\vec y)\,(-1)^{\oplus \vec y} = \Big(\sum_{\vec n} P(\vec n)(-1)^{\oplus \vec n}\Big)\sum_{\vec u} g_x(\vec u)(-1)^{\oplus \vec u} = \prod_i \beta_i \sum_{\vec u} g_x(\vec u)(-1)^{\oplus \vec u},$$
+since the noise is a product of independent flips, each with mean sign $\beta_i$. The last sum is at most $2^K$ in absolute value, so the right-hand side of F2.2(1) is at most $\prod_i \beta_i$, and $S \le 2 + 2\prod_i \beta_i$. $\blacksquare$
 
 ---
 

@@ -17,6 +17,9 @@ inputs (`circuit_agreement`): 70.7% at `S = 2√2`, 75% at `S = 3`, all of them 
 outcome, with `l` and `x` hard-wired, computes `h` with that accuracy, and any limit on what the near outcome can
 compute limits `S`. The proof works at a fixed hidden value: there `S_l ≤ 2 + 2 max_x |avg_ȳ A_x (-1)^h|`, because one
 of `B₀ ± B₁` is `±2` and the other `0` (`chshAt_excess`).
+
+When the far setting is the XOR of `K` source bits and the near outcome sees each source through a private noisy
+channel with bias `βᵢ`, the reduction and the piling-up lemma give `S ≤ 2 + 2 ∏ᵢ βᵢ` (`noisy_access_chsh_le`).
 -/
 import BellCeilings.CorrelationBudget
 
@@ -187,5 +190,154 @@ theorem circuit_agreement [Nonempty Yin] (w : Λ → ℝ) (hw : IsDist w) (h : Y
   nlinarith
 
 end CircuitReduction
+
+section NoisyAccess
+
+/-! ### Noisy access to the sources of an XOR setting
+
+The far setting is the XOR of `K` source bits. The near outcome sees the sources only through private binary
+channels: source `i` is flipped with probability `(1 - βᵢ)/2`, independently of everything else, so the near side
+predicts each source with bias `βᵢ`. Then `S ≤ 2 + 2 ∏ᵢ βᵢ` (`noisy_access_chsh_le`): the piling-up lemma, combined
+with the circuit-evaluation reduction. With equal biases, `S ≤ 2 + 2 β^K` (`noisy_access_chsh_le_pow`). -/
+
+variable {Λ : Type*} [Fintype Λ] {K : ℕ}
+
+/-- The XOR of `K` bits. -/
+def xorAll (y : Fin K → Bool) : Bool := decide ((univ.filter (fun i => y i = true)).card % 2 = 1)
+
+/-- Bitwise XOR of two `K`-bit strings. -/
+def xorVec (y n : Fin K → Bool) : Fin K → Bool := fun i => xor (y i) (n i)
+
+lemma bitSign_xor (a b : Bool) : bitSign (xor a b) = bitSign a * bitSign b := by
+  cases a <;> cases b <;> simp [bitSign]
+
+lemma bitSign_xorAll (y : Fin K → Bool) : bitSign (xorAll y) = ∏ i, bitSign (y i) := by
+  have hprod : ∏ i, bitSign (y i) = (-1 : ℝ) ^ (univ.filter (fun i => y i = true)).card := by
+    simp only [bitSign]
+    rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one]
+  rw [hprod, neg_one_pow_eq_pow_mod_two]
+  unfold xorAll
+  rcases Nat.mod_two_eq_zero_or_one (univ.filter (fun i => y i = true)).card with h | h <;>
+    simp [h, bitSign]
+
+lemma sum_bitSign_xorAll (hK : 0 < K) : ∑ y : Fin K → Bool, bitSign (xorAll y) = 0 := by
+  simp_rw [bitSign_xorAll]
+  rw [← Fintype.prod_sum (fun (_ : Fin K) (b : Bool) => bitSign b)]
+  have h0 : ∑ b : Bool, bitSign b = 0 := by simp [bitSign]
+  rw [Finset.prod_eq_zero (Finset.mem_univ (⟨0, hK⟩ : Fin K)) h0]
+
+lemma balanced_xorAll (hK : 0 < K) : Balanced (xorAll (K := K)) := by
+  have hsum := sum_bitSign_xorAll hK
+  simp only [bitSign] at hsum
+  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul] at hsum
+  simp only [Bool.not_eq_true] at hsum
+  unfold Balanced
+  have : ((univ.filter (fun y : Fin K → Bool => xorAll y = true)).card : ℝ) =
+      (univ.filter (fun y : Fin K → Bool => xorAll y = false)).card := by linarith
+  exact_mod_cast this
+
+/-- Law of the channel noise: bit `i` is flipped with probability `(1 - βᵢ)/2`. -/
+noncomputable def noiseProb (β : Fin K → ℝ) (n : Fin K → Bool) : ℝ :=
+  ∏ i, (if n i then (1 - β i) / 2 else (1 + β i) / 2)
+
+/-- The near outcome when it reads the sources through the noisy channels: the noise-average of `g`. -/
+noncomputable def noisyNear (β : Fin K → ℝ) (g : Bool → (Fin K → Bool) → Λ → ℝ) :
+    Bool → (Fin K → Bool) → Λ → ℝ :=
+  fun x y l => ∑ n, noiseProb β n * g x (xorVec y n) l
+
+lemma noiseProb_nonneg (β : Fin K → ℝ) (hβ : ∀ i, 0 ≤ β i ∧ β i ≤ 1) (n : Fin K → Bool) :
+    0 ≤ noiseProb β n :=
+  Finset.prod_nonneg (fun i _ => by
+    have := hβ i; split_ifs <;> linarith)
+
+lemma sum_noiseProb (β : Fin K → ℝ) : ∑ n, noiseProb β n = 1 := by
+  unfold noiseProb
+  rw [← Fintype.prod_sum (fun i (b : Bool) => if b then (1 - β i) / 2 else (1 + β i) / 2)]
+  exact Finset.prod_eq_one (fun i _ => by simp; ring)
+
+/-- Piling-up: the noise's average sign is `∏ᵢ βᵢ`. -/
+lemma sum_noiseProb_sign (β : Fin K → ℝ) : ∑ n, noiseProb β n * ∏ i, bitSign (n i) = ∏ i, β i := by
+  unfold noiseProb
+  simp_rw [← Finset.prod_mul_distrib]
+  rw [← Fintype.prod_sum (fun i (b : Bool) => (if b then (1 - β i) / 2 else (1 + β i) / 2) * bitSign b)]
+  exact Finset.prod_congr rfl (fun i _ => by simp [bitSign]; ring)
+
+lemma xorVec_xorVec (y n : Fin K → Bool) : xorVec (xorVec y n) n = y := by
+  funext i; simp [xorVec]
+
+/-- Shifting by the noise multiplies the XOR character by the noise's sign. -/
+lemma sum_shift (f : (Fin K → Bool) → ℝ) (n : Fin K → Bool) :
+    ∑ y, f (xorVec y n) * ∏ i, bitSign (y i) = (∏ i, bitSign (n i)) * ∑ u, f u * ∏ i, bitSign (u i) := by
+  let e : (Fin K → Bool) ≃ (Fin K → Bool) :=
+    ⟨fun y => xorVec y n, fun y => xorVec y n, fun y => xorVec_xorVec y n, fun y => xorVec_xorVec y n⟩
+  rw [Fintype.sum_equiv e (fun y => f (xorVec y n) * ∏ i, bitSign (y i))
+    (fun u => f u * ∏ i, bitSign (xorVec u n i)) (fun y => by simp [e, xorVec_xorVec])]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun u _ => ?_)
+  simp only [xorVec, bitSign_xor, Finset.prod_mul_distrib]
+  ring
+
+omit [Fintype Λ] in
+/-- The near outcome's correlation with the XOR is `∏ᵢ βᵢ` times that of the noiseless response `g`. -/
+lemma sum_noisyNear_sign (β : Fin K → ℝ) (g : Bool → (Fin K → Bool) → Λ → ℝ) (x : Bool) (l : Λ) :
+    ∑ y, noisyNear β g x y l * ∏ i, bitSign (y i) = (∏ i, β i) * ∑ u, g x u l * ∏ i, bitSign (u i) := by
+  unfold noisyNear
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp_rw [mul_assoc, ← Finset.mul_sum, sum_shift (fun u => g x u l)]
+  rw [← sum_noiseProb_sign β, Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun n _ => ?_)
+  ring
+
+/-- **Noisy access to an XOR setting.** If the far setting is the XOR of `K ≥ 1` uniform source bits, the far
+outcome reads them only through that XOR, and the near outcome sees each source through a private channel with bias
+`βᵢ ∈ [0, 1]`, then `S ≤ 2 + 2 ∏ᵢ βᵢ`. -/
+theorem noisy_access_chsh_le (hK : 0 < K) (w : Λ → ℝ) (hw : IsDist w) (β : Fin K → ℝ)
+    (hβ : ∀ i, 0 ≤ β i ∧ β i ≤ 1) (g : Bool → (Fin K → Bool) → Λ → ℝ) (hg : ∀ x u l, |g x u l| ≤ 1)
+    (B : Bool → Λ → ℝ) (hB : ∀ b l, B b l = 1 ∨ B b l = -1) :
+    fibreChsh w xorAll (noisyNear β g) B ≤ 2 + 2 * ∏ i, β i := by
+  have hA : ∀ x y l, |noisyNear β g x y l| ≤ 1 := by
+    intro x y l
+    calc |noisyNear β g x y l| ≤ ∑ n, |noiseProb β n * g x (xorVec y n) l| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ n, noiseProb β n := Finset.sum_le_sum (fun n _ => by
+          rw [abs_mul, abs_of_nonneg (noiseProb_nonneg β hβ n)]
+          exact mul_le_of_le_one_right (noiseProb_nonneg β hβ n) (hg x _ l))
+      _ = 1 := sum_noiseProb β
+  obtain ⟨l, x, σ, hσ, hred⟩ := circuit_reduction w hw xorAll (balanced_xorAll hK) (noisyNear β g) B hA hB
+  have hN : (0 : ℝ) < Fintype.card (Fin K → Bool) := by exact_mod_cast Fintype.card_pos
+  have hP : 0 ≤ ∏ i, β i := Finset.prod_nonneg (fun i _ => (hβ i).1)
+  set T := ∑ u, g x u l * ∏ i, bitSign (u i)
+  have hT : |T| ≤ Fintype.card (Fin K → Bool) := sum_abs_le_card _ (fun u => by
+    rw [← bitSign_xorAll, abs_mul]
+    have : |bitSign (xorAll u)| = 1 := by unfold bitSign; split_ifs <;> simp
+    rw [this, mul_one]; exact hg x u l)
+  have hsum : ∑ y, σ * noisyNear β g x y l * bitSign (xorAll y) = σ * ((∏ i, β i) * T) := by
+    simp_rw [bitSign_xorAll, mul_assoc, ← Finset.mul_sum, sum_noisyNear_sign]
+    rfl
+  rw [hsum] at hred
+  have hσT : σ * ((∏ i, β i) * T) ≤ (∏ i, β i) * Fintype.card (Fin K → Bool) := by
+    have h1 : σ * T ≤ |T| := by
+      rcases hσ with rfl | rfl
+      · simpa using le_abs_self T
+      · simpa using neg_le_abs T
+    calc σ * ((∏ i, β i) * T) = (∏ i, β i) * (σ * T) := by ring
+      _ ≤ (∏ i, β i) * |T| := mul_le_mul_of_nonneg_left h1 hP
+      _ ≤ _ := mul_le_mul_of_nonneg_left hT hP
+  have : (fibreChsh w xorAll (noisyNear β g) B - 2) / 2 ≤ ∏ i, β i := by
+    calc _ ≤ σ * ((∏ i, β i) * T) / Fintype.card (Fin K → Bool) := hred
+      _ ≤ (∏ i, β i) * Fintype.card (Fin K → Bool) / Fintype.card (Fin K → Bool) :=
+          div_le_div_of_nonneg_right hσT hN.le
+      _ = ∏ i, β i := by field_simp
+  linarith
+
+/-- **Equal biases**: `S ≤ 2 + 2 β^K`. So a CHSH value `S` forces `β ≥ ((S - 2)/2)^{1/K}`. -/
+theorem noisy_access_chsh_le_pow (hK : 0 < K) (w : Λ → ℝ) (hw : IsDist w) (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (g : Bool → (Fin K → Bool) → Λ → ℝ) (hg : ∀ x u l, |g x u l| ≤ 1)
+    (B : Bool → Λ → ℝ) (hB : ∀ b l, B b l = 1 ∨ B b l = -1) :
+    fibreChsh w xorAll (noisyNear (fun _ => β) g) B ≤ 2 + 2 * β ^ K := by
+  have h := noisy_access_chsh_le hK w hw (fun _ => β) (fun _ => ⟨hβ0, hβ1⟩) g hg B hB
+  simpa [Finset.prod_const] using h
+
+end NoisyAccess
 
 end CorrelationBudget

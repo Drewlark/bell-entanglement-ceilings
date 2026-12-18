@@ -152,3 +152,7 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.chshAt_excess
 #print axioms CorrelationBudget.circuit_reduction
 #print axioms CorrelationBudget.circuit_agreement
+#print axioms CorrelationBudget.balanced_xorAll
+#print axioms CorrelationBudget.sum_noisyNear_sign
+#print axioms CorrelationBudget.noisy_access_chsh_le
+#print axioms CorrelationBudget.noisy_access_chsh_le_pow
