@@ -2,3 +2,4 @@ import BellCeilings.T6ArithmeticNoGo
 import BellCeilings.FixedAngleMermin
 import BellCeilings.CHSHCeiling
 import BellCeilings.JordanLemma
+import BellCeilings.TwoQubitSchmidt
