@@ -89,3 +89,14 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.T6.pow_eq_smul_one_of_isometric_intertwining
 #print axioms BellCeilings.T6.t6_no_phase_finite_order
 #print axioms BellCeilings.T6.t6_no_phase_dilation
+
+-- Correlation budget: entropy deficit bounds the measurement dependence of Bell trials
+#print axioms CorrelationBudget.gibbs
+#print axioms CorrelationBudget.entropy_le_log_card
+#print axioms CorrelationBudget.entropy_comp_equiv
+#print axioms CorrelationBudget.entropy_le_bistochastic
+#print axioms CorrelationBudget.deficit_comp_equiv
+#print axioms CorrelationBudget.deficit_bistochastic_le
+#print axioms CorrelationBudget.entropy_add_le
+#print axioms CorrelationBudget.sum_mutualInfo_le_deficit
+#print axioms CorrelationBudget.bell_trials_le_deficit

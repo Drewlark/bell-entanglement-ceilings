@@ -2,12 +2,12 @@
 
 Draft, 18 December 2026.
 
-This note puts the results of the other notes in this repository, and of the companion experiments (16–18 December 2026, not included here), into one framework. It proves nothing new. It gives one definition of an emulator and one list of resources, and then says which result constrains which resource. The guiding question is how much it costs a classical or deterministic substrate to reproduce the observable statistics of quantum dynamics.
+This note puts the results of the other notes in this repository, and of the companion experiments (16–18 December 2026, not included here), into one framework. Apart from one bound (the entropy-deficit bound in Section 2, class B, checked in Lean) it proves nothing new. It gives one definition of an emulator and one list of resources, and then says which result constrains which resource. The guiding question is how much it costs a classical or deterministic substrate to reproduce the observable statistics of quantum dynamics.
 
 ## Status
 
 - **The definitions** (Sections 1–2) are new here.
-- **Theorems** have the status given in their own notes: checked in Lean, or proved on paper.
+- **Theorems** have the status given in their own notes: checked in Lean, or proved on paper. The entropy-deficit bound is new here and checked in Lean (`lean/BellCeilings/CorrelationBudget.lean`).
 - **Figures marked (num.)** come from simulations. Where a script is named, for example (num., `budget.py`), the figure is reproduced by that script in `verification/emulators/`; each runs in seconds to a few minutes on a laptop. The other (num.) figures come from the companion experiments, whose code is not in this repository.
 - **The summary in Section 4** describes the evidence; it is not a theorem.
 
@@ -47,9 +47,17 @@ $F$ is local, the readout is local, and there are no quantum pockets. Each setti
 This is class A, except that the setting sources may be correlated with each other or with the rest of the two pasts, so that every representation can have $I > 0$.
 - **Reach.** $S = 3$ with four channels at every dyadic gap. $S \to 4$, and an exact $\cos(a - b)$, with the telescoping rule (`NOTE_telescoping_bell.md`). Nothing in the class selects $2\sqrt2$.
 - **Correlation budget, settings from private data.**
-  - The budget is $I \ge I_{\min}(S) = 2 - h(q) - q\log_2 3$ with $q = (4+S)/8$.
-  - This is proved minimal at $S = 2\sqrt2$, where it is $0.0463$ bits (data processing; Hall's model attains it). At other $S$ it is certified numerically (num., `budget.py`).
-  - Over $M$ trials the start must carry $H_0 \ge M\, I_{\min}(S)$ bits (`PROOF_feasibility.md`, F1.4).
+  - With uniform settings, a trial at CHSH value $S$ needs $I \ge I_{\min}(S) = 2 - h(q) - q\log_2 3$, $q = (4+S)/8$: $0.0463$ bits at $2\sqrt2$. Hall and Branciard (arXiv:2007.11903, Eq. 29) prove this is the minimum for every $S$ and call it the retrocausal minimum, because it needs settings that are correlated with each other given the hidden variable. (num., `budget.py`) A certified convex minimization reproduces it at nine values of $S$.
+  - If a trial's two settings are independent given the hidden variable, the minimum is larger: $I_C(S) = 2 - 2h\big(\sqrt{(4-S)/8}\big)$ for $S \le 3.62$, about $0.080$ bits at $2\sqrt2$ (their causal case, Eq. 41). A start that is a Gibbs state of a local interaction at positive temperature has this property when the two setting cells are far apart, so natural starts pay the larger price.
+  - **The budget is paid from the entropy deficit (Lean).** Take a world with finitely many configurations $\Omega$ and a distribution $p$ on them. Suppose each trial's outcomes depend only on that trial's own settings $Z_m$ and on the rest $W$ of the world, not on other trials' settings. Then the budgets of all trials together are at most the entropy deficit: $\sum_m I(Z_m; W) \le \log|\Omega| - H(p)$ (`CorrelationBudget.sum_mutualInfo_le_deficit`).
+    - A reversible rule conserves the deficit, and doubly stochastic noise only lowers it (`deficit_comp_equiv`, `deficit_bistochastic_le`).
+    - So a reversible world whose start falls $\Delta H$ bits short of maximum entropy can run at most $\Delta H / I_{\min}(S)$ trials at CHSH value $S$ (`bell_trials_le_deficit`, with the per-trial minimum as a hypothesis). That is 21.6 trials per bit of deficit at Tsirelson's bound, or 12.5 when the setting cells are independent given the rest.
+    - No independence between trials is needed. The restriction that no outcome reads another trial's settings is needed: with two independent settings and $W = X_1 \oplus X_2$, both trials look fully measurement-dependent on one bit of correlation.
+    - This is the reversible-world form of F1.4 in `PROOF_feasibility.md`.
+  - **Consequences.**
+    - A world that starts at maximum entropy supports no Bell violation at all: the uniform distribution is invariant under a reversible rule, so every cell stays independent of every other.
+    - The correlations a superdeterministic world uses come from the same low-entropy start as its arrow of time.
+    - For a universe like ours the deficit is astronomically large, so the bound is a conservation law, not a no-go.
 - **Settings from the common past only (a typical start).** The cost moves into the rule. A single evaluation of the rule must predict the setting function $h$ with accuracy at least $\frac12 + \frac{S-2}{4}$ (F2.2). For quadratic bent $h$ the number of channels must grow as $K/2$ (F2.1). Alternatively the start can precompute $h$. (num.) That makes it fragile: once the dynamics scrambles, one flipped bit destroys the correlation.
 - **Order of the start.**
   - *Thermal formation.* On a thermally formed Newman–Moore start, $S$ decays as $\exp(-c\, d^{\log_2 3})$ with the distance $d$ (F1). (num., `hot_start.py`) At $\eta = 0.99$ the simulated $S$ matches $\frac32\mu(1+\mu)$, $\mu = \eta^{3^{k+1}}$, to within 0.02 for $d = 6$ to 96; (num.) fits over several $\eta$ give exponents 1.57–1.60.
@@ -85,20 +93,20 @@ $F$ is a permutation of ontic states, with any number of ancillas. The target is
 
 ## 3. Two prices for the same violation
 
-To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Class B, with settings from private data, pays in correlation budget, $I_{\min}(S)$ bits per trial.
+To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Class B, with settings from private data, pays in correlation budget: $I_{\min}(S)$ bits per trial for an unrestricted start, and $I_C(S)$ when the two settings are independent given the hidden variable.
 
-| $S$ | $p_{\min}(S)$ (class C) | $I_{\min}(S)$, bits per trial (class B) |
-|---|---|---|
-| 2.05 | 0.013 | 0.00015 |
-| 2.1 | 0.026 | 0.0006 |
-| 2.2 | 0.056 | 0.0025 |
-| 2.4 | 0.126 | 0.0101 |
-| 2.6 | 0.222 | 0.0234 |
-| 2.8 | 0.400 | 0.0429 |
-| $2\sqrt2$ | 0.500 | 0.0463 |
-| 3 | not reachable | 0.0696 |
-| 3.5 | not reachable | 0.177 |
-| 4 | not reachable | 0.415 |
+| $S$ | $p_{\min}(S)$ (class C) | $I_{\min}(S)$, bits per trial (class B) | $I_C(S)$, bits per trial (class B, causal) |
+|---|---|---|---|
+| 2.05 | 0.013 | 0.00015 | 0.00023 |
+| 2.1 | 0.026 | 0.0006 | 0.0009 |
+| 2.2 | 0.056 | 0.0025 | 0.0038 |
+| 2.4 | 0.126 | 0.0101 | 0.0161 |
+| 2.6 | 0.222 | 0.0234 | 0.0387 |
+| 2.8 | 0.400 | 0.0429 | 0.0739 |
+| $2\sqrt2$ | 0.500 | 0.0463 | 0.0802 |
+| 3 | not reachable | 0.0696 | 0.126 |
+| 3.5 | not reachable | 0.177 | 0.377 |
+| 4 | not reachable | 0.415 | (Eq. 42 of Hall and Branciard) |
 
 - **Near $S = 2$:** $p_{\min} \approx (S-2)/4$ grows linearly, while $I_{\min} \approx 0.06\,(S-2)^2$ grows quadratically.
 - **Not interchangeable:** the two numbers measure different things, an infidelity and bits per trial.
@@ -129,7 +137,7 @@ To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Cla
 1. **Local readout for T6 (class D).** Can a local deterministic rule track T6 at a generic angle to accuracy $\varepsilon$ for $T$ steps, with a local readout and $\operatorname{polylog}(T/\varepsilon)$ bits per site? Searches say no at $N \le 12$ and depth $\le 6$, but no lower bound is proved. A proof would need to turn the per-site loss into a bound that grows with $N$.
 2. **Typical start, short rule (class B).** Suppose the settings are hard functions of common-past data. Must the rule then be long, the start special, or only the computation long? F2 gives the accuracy a single evaluation needs; it does not say which resource pays.
 3. **Conjecture F1.2a.** Is the decay exponent exactly $\log_2 3$ for every finite filling? It is confirmed for gaps $g \le 16$.
-4. **$I_{\min}(S)$ for all $S$.** The closed form is proved minimal at $2\sqrt2$. At every other $S$ tried (2.07–2.83, 2.5, 3, 3.5) it matches a certified numerical minimum.
+4. **How much of the deficit is usable.** The deficit bound is reached only if the whole deficit sits in correlations between settings and hidden variables. How much of a natural start's deficit (a Newman–Moore ground state, an inflated patch) can be spent on Bell trials is open.
 5. **A natural start.** Is there a start with an $O(1)$ description that gives distance-independent violations with fair, independent settings inside one universe? Equilibrium Baxter–Wu starts do not. Zero-temperature Newman–Moore starts do, but they are fragile to settings that combine several cells.
 
 ## Sources
@@ -144,5 +152,6 @@ To reach a CHSH value $S$, class C pays in pocket infidelity, $p_{\min}(S)$. Cla
 - **Literature:**
   - M. J. W. Hall, PRA 84, 022102 (2011);
   - J. Barrett and N. Gisin, PRL 106, 100406 (2011);
+  - M. J. W. Hall and C. Branciard, "Measurement-dependence cost for Bell nonlocality: causal versus retrocausal models", arXiv:2007.11903 (2020);
   - W. van Dam, R. D. Gill and P. D. Grünwald, IEEE Trans. Inf. Theory 51 (2005);
   - M. Nagata, M. Koashi and N. Imoto, PRL 89, 260401 (2002).
