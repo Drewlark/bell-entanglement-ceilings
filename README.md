@@ -55,14 +55,14 @@ All 10 Lean 4 modules (72 audited theorems) compile with **zero `sorry`s** and *
 
 ## Headline Results
 
-### 1. Bipartite CHSH Ceiling (`CHSHCeiling.lean`)
+### 1. Bipartite CHSH Ceiling (`CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`, `MixedStateCHSH.lean`)
 For any state $\rho_{AB}$ in arbitrary finite dimension $\mathbb{C}^{d_A} \otimes \mathbb{C}^{d_B}$ with overlap $\langle u \otimes v | \rho_{AB} | u \otimes v \rangle = 1 - p$ ($0 \le p \le \frac{1}{2}$) to a product state (or fidelity $\ge 1 - p$ to a mixed product state $\sigma_A \otimes \sigma_B$), every pair of $\pm 1$-valued observables obeys the **tight** bound:
 $$S \;\le\; 2\sqrt{1 + 4p(1 - p)}.$$
 Inverting yields a tight, device-independent lower bound on the convex-roof geometric measure of entanglement:
 $$E_G(\rho_{AB}) \;\ge\; \frac{1 - \sqrt{2 - S^2/4}}{2} \qquad (2 < S \le 2\sqrt{2}),$$
 improving the CHSH entries of Sun et al., *npj Quantum Inf.* **12**, 128 (2026) ([arXiv:2312.02588](https://arxiv.org/abs/2312.02588)) by **$8\times$** at Tsirelson's bound on their Jordan-tightened column and **$20\text{–}44\times$** on their generic column. For two qubits the bound follows from the concurrence bound $S \le 2\sqrt{1 + C^2}$ (Verstraete and Wolf 2002) and $E_G = (1 - \sqrt{1 - C^2})/2$ (Wei and Goldbart 2003), and the Jordan-lemma lift of Zhu, Zhang and Ma ([arXiv:2303.08407](https://arxiv.org/abs/2303.08407)) extends it to every dimension. We are not aware of a paper that states it; the proof here is self-contained and gives the fixed-product-state form.
 
-### 2. Exact $n$-Party GME Ceilings for MABK & Svetlichny (`CHSHCeiling.lean`)
+### 2. Exact $n$-Party GME Ceilings for MABK & Svetlichny (`CHSHCeiling.lean`, `MultipartiteMABK.lean`, `MixedStateCHSH.lean`)
 Combining the recursive MABK complex splitting (Collins, Gisin, Popescu, Roberts, and Scarani, *PRL* **88**, 170405, 2002) across any bipartition $S|\bar{S}$ with our bipartite CHSH ceiling yields **exact, tight, arbitrary-dimension, device-independent** ceilings for genuine multipartite geometric entanglement $E_G^{\text{GME}}$ for every $n \ge 2$ (MABK) and $n \ge 3$ (Svetlichny):
 $$M_n(\rho) \;\le\; 2^{n/2}\sqrt{1 + 4\,E_G^{\text{GME}}(\rho)\big(1 - E_G^{\text{GME}}(\rho)\big)} \quad (n \ge 2), \qquad S_n(\rho) \;\le\; 2^{(n+1)/2}\sqrt{1 + 4\,E_G^{\text{GME}}(\rho)\big(1 - E_G^{\text{GME}}(\rho)\big)} \quad (n \ge 3).$$
 *(Since $\mathcal{S}_{\text{full}} \subseteq \mathcal{S}_{\text{bisep}}$, Theorem 1 also immediately yields a proved, device-independent lower bound on $E_G^{\text{full}}(\rho)$ above the biseparable threshold—8× ($n = 3$) and 3.6× ($n = 5$) stronger than Sun et al. (2026) on odd-$n$ MABK trace distance, and 2.8–4.8× stronger on 3-party Mermin concurrence.)*
@@ -73,11 +73,16 @@ For every $n \ge 3$ and every $n$-qubit state $|\psi\rangle$ with $E_G^{\text{fu
 $$M_n \;\le\; f_{n,1}(p) \;=\; \begin{cases} 2 + (2^n - 2)\,p, & 0 \le p \le \dfrac{1}{2^{n-1}+1}, \\[6pt] 2^{(n+3)/2}\sqrt{p(1-p)}, & \dfrac{1}{2^{n-1}+1} \le p \le \dfrac{1}{2}. \end{cases}$$
 Proved via Legendre duality, the rank-2 secular equation, and the exact binomial AM–GM bound $1 - x^{2n} - y^{2n} \ge (2^n - 2)x^n y^n$. Conjecture 4 extends the ceiling to arbitrary measurement angles; numerical tests for $M_3$, $S_3$, $M_4$, $M_5$ and three qutrits find no counterexample.
 
-### 4. T6 QCA Arithmetic No-Go (`T6ArithmeticNoGo.lean`)
+### 4. T6 QCA Arithmetic No-Go (`T6ArithmeticNoGo.lean`, `T6FiniteOrder.lean`)
 For the single-wall brickwork matrix $W = G_{\text{odd}} G_{\text{even}} \in SO(N+1)$ of the 1D free T6 brickwork quantum cellular automaton with $c = \cos(\theta/2) \in (-1, 1) \setminus \{0\}$:
 - **Exact elimination identity ($N \ge 2$):** $T_2 + 2 T_1 = c^2(3 T_1 + 4 - 2c - 2c^2)$, where $T_1 = (N-1)c^2 + 2c$ and $T_2 = (3N-5)c^4 + 4c^3 - (2N-6)c^2 - 4c$.
-- **Part 1 (Rational cosines):** For every rational $c = a/d$ ($\gcd(a, d) = 1, d \ge 2$) and every $N \ge 2$, at least one of $T_1, T_2$ is non-integral, ruling out any same-dimension similarity of $W$ to an integer (in particular permutation or signed-permutation) matrix, and (since $W^m = 1$ would make both traces algebraic integers) any finite order of $W$. Hence $W$ is not the restriction of any permutation or signed permutation, with any number of ancillas, to an invariant subspace.
+- **Part 1 (Rational cosines):** For every rational $c = a/d$ ($\gcd(a, d) = 1, d \ge 2$) and every $N \ge 2$, at least one of $T_1, T_2$ is non-integral, ruling out any same-dimension similarity of $W$ to an integer (in particular permutation or signed-permutation) matrix, and (since $W^m = 1$ would make both traces algebraic integers) any finite order of $W$. Hence $W$ is not the restriction of any permutation or signed permutation, with any number of ancillas, to an invariant subspace, even up to a global phase $e^{i\alpha}$.
 - **Part 2 (Algebraic-integer cosines):** Any algebraic-integer cosine with Galois conjugate $|\tilde{c}| > 1$ obeys the explicit system-size cap $N \le \frac{|\tilde{c}| + 1}{|\tilde{c}| - 1}$ (proving $N = 2$ is the unique exception for $c = \sqrt{2} - 1$).
+
+### 5. Bell Trials Are Paid from the Entropy Deficit (`CorrelationBudget.lean`)
+Take a world with finitely many configurations $\Omega$, a distribution $p$ on them, and $M$ Bell trials whose outcomes depend only on their own settings $Z_m$ and on the rest $W$ of the world. Then the measurement dependence of all trials together is bounded by the entropy deficit of the state:
+$$\sum_{m} I(Z_m; W) \;\le\; \log|\Omega| - H(p).$$
+A reversible rule conserves the deficit, and noise can only lower it. Each trial at CHSH value $S$ needs at least $I_{\min}(S)$ of measurement dependence: $0.0463$ bits at Tsirelson's bound, or $0.080$ bits if the two settings are independent given the hidden variable (Hall and Branciard, [arXiv:2007.11903](https://arxiv.org/abs/2007.11903)). So a reversible world whose start is $\Delta H$ bits below maximum entropy can run at most $\Delta H / I_{\min}(S)$ such trials, 21.6 per bit of deficit (12.5 in the independent case), and a start at maximum entropy supports none. The per-trial minimum enters the Lean statement as a hypothesis.
 
 ---
 
