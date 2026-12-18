@@ -321,6 +321,51 @@ theorem mixed_contraction_chsh_bound
   rw [hsplit]
   exact chsh_mixed_state_lift Finset.univ hH.eigenvalues pk Sk p hlam_nn hpk_nn hlam_sum hpk_sum hpure
 
+/-- `Tr(|w⟩⟨w| M) = ⟨w| M |w⟩`. -/
+lemma trace_rank_one_mul (w : Fin dA × Fin dB → ℂ) (M : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+    Matrix.trace (Matrix.vecMulVec w (star w) * M) = star w ⬝ᵥ (M *ᵥ w) := by
+  rw [Matrix.trace_mul_comm, quad_eq_trace]
+
+/-- **Ensemble (convex-roof) form.** For any decomposition `ρ = ∑ₖ rₖ |wₖ⟩⟨wₖ|` into unit vectors,
+each with its own unit product state `uₖ ⊗ vₖ` at infidelity `pₖ`,
+`|Tr(ρ · CHSH)| ≤ chshCeil (∑ₖ rₖ pₖ)`. With `pₖ = E_G(wₖ)` (best product state per component),
+minimising over decompositions gives the bound in terms of the convex-roof geometric measure. -/
+theorem ensemble_contraction_chsh_bound {κ : Type*} (s : Finset κ)
+    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) (r : κ → ℝ) (w : κ → Fin dA × Fin dB → ℂ)
+    (hr : ∀ k ∈ s, 0 ≤ r k) (hrsum : ∑ k ∈ s, r k = 1)
+    (hρ : ρ = ∑ k ∈ s, (r k : ℂ) • Matrix.vecMulVec (w k) (star (w k)))
+    (hw : ∀ k ∈ s, ∑ x, ‖w k x‖ ^ 2 = 1)
+    (A₀ A₁ : Matrix (Fin dA) (Fin dA) ℂ) (B₀ B₁ : Matrix (Fin dB) (Fin dB) ℂ)
+    (hA₀H : A₀.IsHermitian) (hA₀e : ∀ i, -1 ≤ hA₀H.eigenvalues i ∧ hA₀H.eigenvalues i ≤ 1)
+    (hA₁H : A₁.IsHermitian) (hA₁e : ∀ i, -1 ≤ hA₁H.eigenvalues i ∧ hA₁H.eigenvalues i ≤ 1)
+    (hB₀H : B₀.IsHermitian) (hB₀e : ∀ j, -1 ≤ hB₀H.eigenvalues j ∧ hB₀H.eigenvalues j ≤ 1)
+    (hB₁H : B₁.IsHermitian) (hB₁e : ∀ j, -1 ≤ hB₁H.eigenvalues j ∧ hB₁H.eigenvalues j ≤ 1)
+    (u : κ → Fin dA → ℂ) (v : κ → Fin dB → ℂ)
+    (hu : ∀ k ∈ s, ∑ i : Fin dA, ‖u k i‖ ^ 2 = 1) (hv : ∀ k ∈ s, ∑ j : Fin dB, ‖v k j‖ ^ 2 = 1)
+    (p : κ → ℝ) (hp : ∀ k ∈ s, 0 ≤ p k)
+    (hov : ∀ k ∈ s, 1 - p k ≤ ‖star (prodVec (u k) (v k)) ⬝ᵥ w k‖ ^ 2) :
+    |mixedChsh ρ A₀ A₁ B₀ B₁| ≤ chshCeil (∑ k ∈ s, r k * p k) := by
+  let Sk : κ → ℝ := fun k => chshExpect (toMat (w k)) A₀ A₁ B₀ B₁
+  have hterm : ∀ (A : Matrix (Fin dA) (Fin dA) ℂ) (B : Matrix (Fin dB) (Fin dB) ℂ),
+      expectρ ρ (A ⊗ₖ B) = ∑ k ∈ s, r k * bipExpect (toMat (w k)) A B := by
+    intro A B
+    unfold expectρ
+    rw [hρ, Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, trace_rank_one_mul, Complex.re_ofReal_mul,
+      bipExpect_toMat]
+  have hsplit : mixedChsh ρ A₀ A₁ B₀ B₁ = ∑ k ∈ s, r k * Sk k := by
+    unfold mixedChsh
+    rw [hterm, hterm, hterm, hterm]
+    simp only [Sk, chshExpect, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have hpure : ∀ k ∈ s, |Sk k| ≤ chshCeil (p k) := fun k hk => by
+    refine arbitrary_dim_contraction_chsh_bound (toMat (w k)) ?_ A₀ A₁ B₀ B₁
+      hA₀H hA₀e hA₁H hA₁e hB₀H hB₀e hB₁H hB₁e (p k) (hp k hk) (u k) (v k) (hu k hk) (hv k hk) ?_
+    · rw [frobSq_toMat]; exact hw k hk
+    · rw [overlap_toMat]; exact hov k hk
+  rw [hsplit]
+  exact chsh_mixed_state_lift s r p Sk _ hr hp hrsum le_rfl hpure
+
 section Multipartite
 
 open BellCeilings.Multipartite

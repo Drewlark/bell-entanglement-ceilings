@@ -120,4 +120,58 @@ theorem t6_no_finite_order_dilation (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℂ)
   fun hP => t6_no_finite_order N hN c s hc_lo hc_hi hc_ne hcs m hm
     (pow_eq_one_of_isometric_intertwining P V _ hV hPV m hP)
 
+/-- **Dilation lemma with a global phase.** If `P V = V W` with `Vᴴ V = 1` and `P ^ m = λ • 1`,
+then `W ^ m = λ • 1`. -/
+theorem pow_eq_smul_one_of_isometric_intertwining {k n : Type*} [Fintype k] [Fintype n]
+    [DecidableEq k] [DecidableEq n] (P : Matrix k k ℂ) (V : Matrix k n ℂ) (Wm : Matrix n n ℂ)
+    (hV : Vᴴ * V = 1) (hPV : P * V = V * Wm) (m : ℕ) (lam : ℂ) (hP : P ^ m = lam • 1) :
+    Wm ^ m = lam • 1 := by
+  have key : ∀ j : ℕ, P ^ j * V = V * Wm ^ j := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih => rw [pow_succ, pow_succ, Matrix.mul_assoc, hPV, ← Matrix.mul_assoc, ih, Matrix.mul_assoc]
+  have hVW : V * Wm ^ m = lam • V := by rw [← key m, hP, Matrix.smul_mul, Matrix.one_mul]
+  calc Wm ^ m = (Vᴴ * V) * Wm ^ m := by rw [hV, Matrix.one_mul]
+    _ = Vᴴ * (V * Wm ^ m) := Matrix.mul_assoc _ _ _
+    _ = lam • (Vᴴ * V) := by rw [hVW, Matrix.mul_smul]
+    _ = lam • 1 := by rw [hV]
+
+/-- **No finite order up to a global phase.** For `N ≥ 2`, rational `c ∈ (-1, 1) \ {0}` and real `s`
+with `c² + s² = 1`, no power `W^m` (`m ≥ 1`) equals `λ • 1` with `‖λ‖ = 1`. The entries of `W` are
+real, so `λ` would be real, hence `±1`, and then `W^(2m) = 1`. This covers `W` similar to `e^{iα} P`
+for a (signed) permutation `P` and any phase `α`. -/
+theorem t6_no_phase_finite_order (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
+    (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0)
+    (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1) (m : ℕ) (hm : 0 < m) (lam : ℂ) (hlam : ‖lam‖ = 1) :
+    (W N (c : ℂ) (s : ℂ)) ^ m ≠ lam • 1 := by
+  intro hWm
+  have hcsC : (c : ℂ) ^ 2 + (s : ℂ) ^ 2 = 1 := by exact_mod_cast hcs
+  have hmap : W N (c : ℂ) (s : ℂ) = (W N (c : ℝ) s).map Complex.ofRealHom := by
+    rw [W_map]; simp
+  have hpow : (W N (c : ℂ) (s : ℂ)) ^ m = ((W N (c : ℝ) s) ^ m).map Complex.ofRealHom := by
+    rw [hmap, ← Complex.ofRealHom.mapMatrix_apply, ← Complex.ofRealHom.mapMatrix_apply, map_pow]
+  have h00 := congrFun (congrFun hWm 0) 0
+  rw [hpow, Matrix.map_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h00
+  set r : ℝ := ((W N (c : ℝ) s) ^ m) 0 0
+  have hlam_r : lam = (r : ℂ) := h00.symm
+  have hr : r ^ 2 = 1 := by
+    have h1 : |r| = 1 := by
+      have h := hlam; rw [hlam_r, Complex.norm_real, Real.norm_eq_abs] at h; exact h
+    have h2 : r ^ 2 = |r| ^ 2 := (sq_abs r).symm
+    rw [h2, h1, one_pow]
+  apply t6_no_finite_order N hN c (s : ℂ) hc_lo hc_hi hc_ne hcsC (m * 2) (by omega)
+  rw [pow_mul, hWm, smul_pow, one_pow, hlam_r, ← Complex.ofReal_pow, hr, Complex.ofReal_one, one_smul]
+
+/-- **No phase-finite-order dilation.** No matrix `P` on any number of dimensions with `P ^ m = λ • 1`,
+`‖λ‖ = 1` (for example `e^{iα}` times a permutation or signed permutation with ancillas, any `α`)
+restricts to the real T6 matrix `W` on an isometrically embedded invariant subspace. -/
+theorem t6_no_phase_dilation (N : ℕ) (hN : 2 ≤ N) (c : ℚ) (s : ℝ)
+    (hc_lo : -1 < c) (hc_hi : c < 1) (hc_ne : c ≠ 0) (hcs : (c : ℝ) ^ 2 + s ^ 2 = 1)
+    {k : Type*} [Fintype k] [DecidableEq k] (P : Matrix k k ℂ) (V : Matrix k (Fin (N + 1)) ℂ)
+    (hV : Vᴴ * V = 1) (hPV : P * V = V * W N (c : ℂ) (s : ℂ)) (m : ℕ) (hm : 0 < m)
+    (lam : ℂ) (hlam : ‖lam‖ = 1) : P ^ m ≠ lam • 1 :=
+  fun hP => t6_no_phase_finite_order N hN c s hc_lo hc_hi hc_ne hcs m hm lam hlam
+    (pow_eq_smul_one_of_isometric_intertwining P V _ hV hPV m lam hP)
+
 end BellCeilings.T6

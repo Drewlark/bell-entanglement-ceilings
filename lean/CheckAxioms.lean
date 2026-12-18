@@ -85,3 +85,7 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.T6.t6_no_finite_order_real
 #print axioms BellCeilings.T6.pow_eq_one_of_isometric_intertwining
 #print axioms BellCeilings.T6.t6_no_finite_order_dilation
+#print axioms BellCeilings.Mixed.ensemble_contraction_chsh_bound
+#print axioms BellCeilings.T6.pow_eq_smul_one_of_isometric_intertwining
+#print axioms BellCeilings.T6.t6_no_phase_finite_order
+#print axioms BellCeilings.T6.t6_no_phase_dilation
