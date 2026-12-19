@@ -1,29 +1,53 @@
 # Tight Bell–Entanglement Ceilings & Arithmetic No-Go Theorems
 
-## Headline: a falsifiable prediction
+This project asks whether our universe could be **superdeterministic**, with the Bell correlations produced by a shared past rather than by anything travelling faster than light, and what that would cost. It also asks whether the quantum pattern (the cosine law, the ceiling at 2√2) comes out naturally or has to be put in by hand. The results are machine-checked in Lean 4 where possible, with notes and scripts for the rest. Background for non-specialists is [below](#background-the-question).
+
+## Main results, most important first
+
+### 1. The quantum pattern can come from structure, but the start must already have the shape of a quantum state
+
+Ordinary local models obey Bell's limit S ≤ 2. Quantum mechanics reaches 2√2 ≈ 2.83 and no further, and its correlations follow a cosine law. A superdeterministic law with positive weights can reach any value up to the logical maximum of 4 (`NOTE_spacetime_action.md`), so why would nature stop at 2√2? For one natural family of laws there is an answer. Take an all-at-once law with positive weights that is mirror-symmetric about the source, and whose setting frequencies are flat, as observed. Then the coupling across the source decides the ceiling:
+
+| Coupling across the source | Ceiling |
+|---|---|
+| completely positive (a mixture of mirror-symmetric independent pairs) | 2, Bell's limit |
+| reflection positive (positive semidefinite) | 2√2, Tsirelson's bound, and reached |
+| non-negative only | 4 |
+
+If rotations also act through their smallest faithful representation, the correlations are exactly the cosine. So the quantum pattern does not have to be written into the law as numbers. But in an exact law (all weights 0 or 1) this structure cannot sit in the dynamics. It has to sit in the initial state at the source, whose correlations across the mirror must be positive semidefinite but not completely positive: the shape of a quantum state. Why a start would look like that is now the main open question.
+
+**Status.** Lean for the 2√2 ceiling (`reflection_positive_chsh_le`) and for the first row (`chsh_le_all_pairs`); computed for reaching each ceiling; on paper for the cosine and for exact laws. Details: `notes/NOTE_reflection_positivity.md`.
+
+### 2. A falsifiable prediction
 
 > In a loophole-free Bell test where both labs draw uniformly from the same four angles, with a maximally entangled pair in every trial, quantum mechanics predicts the two labs' settings are statistically independent. Symmetric positive superdeterministic laws, with settings sampled by the global measure, predict they fail that independence test through excess coincidences. The fraction of trials in which both labs choose the same angle exceeds the product of the measured marginals by at least 0.28% at S ≈ 2.4 and 1.38% at Tsirelson's bound, provided the marginals are within 0.1% of uniform. The setting-pair frequencies also differ by at least 2.2% and 9.2% max to min. All bounds are certified in exact arithmetic. About 10⁶ trials resolve the S ≈ 2.4 case. No current experiment combines loophole-free operation, S ≳ 2.4 and that trial count.
 
-**In plain terms.** The laws in question fix the whole history at once with ordinary positive probabilities, treat the two labs alike, and let the same probability rule decide how often each setting is chosen. To beat Bell's limit such a law must make some setting pairs more frequent than others, and every such law makes the two labs choose the same angle slightly too often. A law that tried to hide the excess would have to make each lab's own choices uneven, and the experiment measures those too. Quantum mechanics predicts no excess, so the test tells the two apart. "Treat the two labs alike" has a precise physical form: the law is mirror-symmetric about a plane between the labs, and once the state on that plane is fixed, the two sides are independent. The excess also survives if the two labs' weights differ by up to about 20% at S ≈ 2.4. Laws that differ by more, and forward-in-time laws, are outside its reach (see *What it cannot test* in the proposal).
+**In plain terms.** The laws in question fix the whole history at once with ordinary positive probabilities, treat the two labs alike, and let the same probability rule decide how often each setting is chosen. To beat Bell's limit such a law must make some setting pairs more frequent than others, and every such law makes the two labs choose the same angle slightly too often. A law that tried to hide the excess would have to make each lab's own choices uneven, and the experiment measures those too. Quantum mechanics predicts no excess, so the test tells the two apart. "Treat the two labs alike" has a precise physical form: the law is mirror-symmetric about a plane between the labs, and once the state on that plane is fixed, the two sides are independent. The excess also survives if the two labs' weights differ by up to about 20% at S ≈ 2.4. Laws that differ by more, forward-in-time laws, and the reflection-positive laws of result 1 are outside its reach (see *What it cannot test* in the proposal).
 
 **Status.** The class is an assumption. The bounds are dual certificates of semidefinite programs, checked in exact rational arithmetic (`verification/spacetime_action/allpairs_certificate.py`). A weaker analytic form, $S \le 2 + 4\delta(\Delta Z)$, is in Lean (`chsh_le_all_pairs`). Design, trial counts and scope: `notes/PROPOSAL_common_angle_bell_test.md`; derivation: `notes/NOTE_bell_experiments.md`, Section 3.
 
----
+### 3. Where superdeterminism's costs sit, and what experiments already rule out
 
-Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Python verification scripts for a series of exact results on:
+Costs are counted in **bits** of correlation (mutual information): roughly, how many yes/no answers' worth of information two things share.
 
-1. **Tight Device-Independent CHSH–Geometric-Entanglement Ceiling** (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`, `JordanLemma.lean`, `TwoQubitSchmidt.lean`, `QuantumStrategyCHSH.lean`)
-2. **Exact $n$-Party Genuine Multipartite Entanglement (GME) Ceilings for MABK and Svetlichny Inequalities** (`NOTE_multipartite_ceiling.md`, `CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`)
-3. **Fixed-Angle $n \ge 3$ Fully-Separable Mermin Ceilings & $r$-Pocket Reduction** (`NOTE_multipartite_ceiling.md`, `FixedAngleMermin.lean`)
-4. **Arithmetic No-Go for Exact Determinism in the Free T6 Quantum Cellular Automaton** (`NOTE_t6_arithmetic_nogo.md`, `T6ArithmeticNoGo.lean`)
-5. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
-6. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
-7. **A Falsifiable Prediction: Excess Setting Coincidences in a Common-Angle Bell Test** (`PROPOSAL_common_angle_bell_test.md`, `NOTE_bell_experiments.md`, `MeasurementDependence.lean`, `allpairs_certificate.py`)
-8. **Reflection Positivity Gives Tsirelson's Bound for Mirror-Symmetric Positive Laws** (`NOTE_reflection_positivity.md`, `ReflectionPositivity.lean`, `crossing_cones.py`)
+| Result | Status |
+|---|---|
+| **The correlation itself is cheap.** At S = 2√2 the hidden state needs only about 0.046 bits of correlation with the settings per trial, or 0.080 bits if the two settings come from separate sources. A start one bit below maximum entropy pays for about 20 such trials, and the early universe was very far below maximum entropy. | Lean (0.046, and the budget); published (0.080, Hall and Branciard) |
+| **Compared like for like, quantum mechanics is the expensive option.** Across the same divide, between the two labs, an entangled pair at S = 2√2 carries 2 bits, while a local superdeterministic model needs only the 0.399 bits that the outcomes visibly share: 4–5 times less over the whole range of S. | Lean (both prices at 2√2); numerical (the local minimum at other S) |
+| **Exactness is required.** Any small error per step along the path that carries the correlation compounds with distance, so the error a law can tolerate shrinks in proportion to the distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as reversible (permutation) cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
+| **A shared past isn't enough by itself.** In chaotic reversible toy universes, correlation from a shared past survives in conserved quantities, like total energy, but disappears within a few steps from microscopic variables, the kind a Bell test uses. What survives is set once by the start, not renewed for each trial. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
+| **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`NOTE_bell_experiments.md`) |
+| **Complicated settings cost computation, for some kinds of law.** If each setting is computed from many independent random sources, a forward-in-time superdeterministic law must in effect predict that computation. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`, `PROOF_feasibility.md`) |
+| **Entanglement ceilings.** Exact limits on how much Bell violation a quantum state can produce, given how entangled it is, for two particles (CHSH) and for many (MABK, Svetlichny). They hold in any dimension, and give entanglement certificates that don't require trusting the measuring devices. | Lean |
+| **No exact classical shortcut for a simple quantum automaton.** For every rational gate cosine, the one-step matrix of the free T6 quantum cellular automaton has no finite order and is similar to no integer matrix (in particular no permutation), even with ancillas. So no exact classical bijection reproduces it: a classical emulation is approximate, or moves the cost into readout work or a finite horizon. | Lean (Part 1 and the ancilla form); on paper (Part 2) (`NOTE_t6_arithmetic_nogo.md`) |
 
-## What this project is about
+## What we have *not* shown
 
-### The question
+- We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
+- The quantum pattern does not have to be written into the law as numbers, but it does have to be present in the start as structure (`NOTE_reflection_positivity.md`). We have not explained why a start would have that structure: correlations across the source that are positive semidefinite but not completely positive. That is now the main open problem, and it is the question a superdeterministic theory would have to answer.
+- The prediction (result 2) covers a single class of law: positive all-at-once laws that are mirror-symmetric through a plane of sites between the labs (more generally, whose coupling across the mirror is completely positive), or within about 20% of that (`NOTE_bell_experiments.md`, Section 3). Laws whose two labs differ by more, mirror laws whose coupling across the mirror is not completely positive (`NOTE_reflection_positivity.md`), laws whose settings are fixed from outside rather than sampled by the law's own measure, and forward-in-time laws all escape it (`PROPOSAL_common_angle_bell_test.md`). An exclusion plot, in the style of tests of collapse models, shows which classes existing experiments already rule out (`NOTE_bell_experiments.md`). For forward-in-time laws the test that would cut further is settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
+
+## Background: the question
 
 Two particles prepared together are sent to two distant labs. In each lab an experimenter chooses one of two measurements (the *setting*) and records an outcome of +1 or −1. Bell's theorem says: if the outcomes were fixed by some ordinary instructions the particles carry with them (the *hidden state*), and the settings were chosen independently of those instructions, then a particular combination of the correlations, the CHSH value **S**, could never exceed 2. Quantum mechanics predicts values up to 2√2 ≈ 2.83, and experiments find them. These include "loophole-free" tests and "cosmic" tests whose settings were chosen by the colour of quasar light emitted billions of years ago.
 
@@ -36,29 +60,6 @@ This project treats superdeterminism as a live hypothesis and asks concretely: *
 - **Prove bounds**, and check them in Lean 4, a proof assistant that verifies every step mechanically, so the results don't depend on trusting us.
 - **Simulate toy universes**: grid worlds with simple local update rules (cellular automata), and "all-at-once" models that fix a whole history at once rather than step by step, as retrocausal proposals do. They show what a superdeterministic rule or starting state actually has to look like.
 - **Compare against real experiments**, to find which kinds of superdeterministic law are already ruled out and which new test would cut into what is left.
-
-Costs are counted in **bits** of correlation (mutual information): roughly, how many yes/no answers' worth of information two things share.
-
-### Main findings so far
-
-| Finding | Status |
-|---|---|
-| **The correlation itself is cheap.** At S = 2√2 the hidden state needs only about 0.046 bits of correlation with the settings per trial, or 0.080 bits if the two settings come from separate sources. A start one bit below maximum entropy pays for about 20 such trials, and the early universe was very far below maximum entropy. | Lean (0.046, and the budget); published (0.080, Hall and Branciard) |
-| **Compared like for like, quantum mechanics is the expensive option.** Across the same divide, between the two labs, an entangled pair at S = 2√2 carries 2 bits, while a local superdeterministic model needs only the 0.399 bits that the outcomes visibly share: 4–5 times less over the whole range of S. | Lean (both prices at 2√2); numerical (the local minimum at other S) |
-| **Entanglement ceilings.** Exact limits on how much Bell violation a quantum state can produce, given how entangled it is, for two particles (CHSH) and for many (MABK, Svetlichny). They hold in any dimension, and give entanglement certificates that don't require trusting the measuring devices. | Lean |
-| **No built-in ceiling.** Laws with positive (classical) weights can reach S = 4, the logical maximum, as easily as 2√2. They can reproduce the quantum statistics, but nothing in them singles out 2√2. In these models the cosine law and the 2√2 ceiling come only from inner-product (quantum-like) structure. | On paper + numerical (`NOTE_spacetime_action.md`) |
-| **The quantum pattern from structure.** Take a positive law that is mirror-symmetric about the source, whose coupling across the source is reflection positive (a positive semidefinite kernel), and whose setting frequencies are flat, as observed. Such a law cannot exceed 2√2, and some reach it. If rotations also act on the boundary through their smallest faithful representation, the correlations are exactly the cosine. In an exact law this structure must sit in the start: the source's initial correlations across the mirror must be positive semidefinite but not completely positive, the shape of a quantum state. | Lean (the ceiling); on paper (the cosine, exact laws); computed (reaching the ceiling) (`NOTE_reflection_positivity.md`) |
-| **Exactness is required.** Any small error per step along the path that carries the correlation compounds with distance, so the error a law can tolerate shrinks in proportion to the distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as reversible (permutation) cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
-| **A shared past isn't enough by itself.** In chaotic reversible toy universes, correlation from a shared past survives in conserved quantities, like total energy, but disappears within a few steps from microscopic variables, the kind a Bell test uses. What survives is set once by the start, not renewed for each trial. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
-| **Complicated settings cost computation, for some kinds of law.** If each setting is computed from many independent random sources, a forward-in-time superdeterministic law must in effect predict that computation. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`, `PROOF_feasibility.md`) |
-| **A falsifiable prediction.** For all-at-once laws with positive weights shared by both labs, a Bell test in which both labs choose from the same four angles must show them picking the same angle more often than independent choices allow: by at least 0.28% of trials at S ≈ 2.4 (headline above). Quantum mechanics predicts no excess. | Numerical, certified in exact arithmetic; Lean (a weaker analytic bound); assumption (the class) |
-| **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`NOTE_bell_experiments.md`) |
-
-### What we have *not* shown
-
-- We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
-- The quantum pattern does not have to be written into the law as numbers, but it does have to be present in the start as structure (`NOTE_reflection_positivity.md`). We have not explained why a start would have that structure: correlations across the source that are positive semidefinite but not completely positive. That is now the main open problem, and it is the question a superdeterministic theory would have to answer.
-- The one prediction (headline) covers a single class of law: positive all-at-once laws that are mirror-symmetric through a plane of sites between the labs (more generally, whose coupling across the mirror is completely positive), or within about 20% of that (`NOTE_bell_experiments.md`, Section 3). Laws whose two labs differ by more, mirror laws whose coupling across the mirror is not completely positive (`NOTE_reflection_positivity.md`), laws whose settings are fixed from outside rather than sampled by the law's own measure, and forward-in-time laws all escape it (`PROPOSAL_common_angle_bell_test.md`). An exclusion plot, in the style of tests of collapse models, shows which classes existing experiments already rule out (`NOTE_bell_experiments.md`). For forward-in-time laws the test that would cut further is settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
 
 ### Why it matters
 
@@ -75,6 +76,19 @@ Every result here prices the same thing: what a world must spend to show quantum
 - **Deterministic dynamics** cannot run the quantum price list exactly. The T6 no-go rules out finite-order dynamics, so a classical bijection reproduces the automaton only approximately, with the cost moved into readout work or a finite horizon.
 
 `NOTE_emulators.md` gives the definitions, and `NOTE_bell_trial_prices.md` gives the price tables.
+
+## Formal results and where they live
+
+Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Python verification scripts for a series of exact results on:
+
+1. **Reflection Positivity Gives Tsirelson's Bound for Mirror-Symmetric Positive Laws** (`NOTE_reflection_positivity.md`, `ReflectionPositivity.lean`, `crossing_cones.py`)
+2. **A Falsifiable Prediction: Excess Setting Coincidences in a Common-Angle Bell Test** (`PROPOSAL_common_angle_bell_test.md`, `NOTE_bell_experiments.md`, `MeasurementDependence.lean`, `allpairs_certificate.py`)
+3. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
+4. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
+5. **Tight Device-Independent CHSH–Geometric-Entanglement Ceiling** (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`, `JordanLemma.lean`, `TwoQubitSchmidt.lean`, `QuantumStrategyCHSH.lean`)
+6. **Exact $n$-Party Genuine Multipartite Entanglement (GME) Ceilings for MABK and Svetlichny Inequalities** (`NOTE_multipartite_ceiling.md`, `CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`)
+7. **Fixed-Angle $n \ge 3$ Fully-Separable Mermin Ceilings & $r$-Pocket Reduction** (`NOTE_multipartite_ceiling.md`, `FixedAngleMermin.lean`)
+8. **Arithmetic No-Go for Exact Determinism in the Free T6 Quantum Cellular Automaton** (`NOTE_t6_arithmetic_nogo.md`, `T6ArithmeticNoGo.lean`)
 
 ---
 
@@ -152,7 +166,7 @@ All 19 Lean 4 modules (136 audited theorems) compile with **zero `sorry`s** and 
 
 ---
 
-## Headline Results
+## The mathematical results in detail
 
 ### 1. Bipartite CHSH Ceiling (`CHSHCeiling.lean`, `QuantumStrategyCHSH.lean`, `MixedStateCHSH.lean`)
 For any state $\rho_{AB}$ in arbitrary finite dimension $\mathbb{C}^{d_A} \otimes \mathbb{C}^{d_B}$ with overlap $\langle u \otimes v | \rho_{AB} | u \otimes v \rangle = 1 - p$ ($0 \le p \le \frac{1}{2}$) to a product state (or fidelity $\ge 1 - p$ to a mixed product state $\sigma_A \otimes \sigma_B$), every pair of $\pm 1$-valued observables obeys the **tight** bound:
