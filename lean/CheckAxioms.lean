@@ -171,3 +171,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.isoTable_chsh
 #print axioms CorrelationBudget.isotropic_same_cut_price
 #print axioms CorrelationBudget.tsirelson_same_cut_price
+
+-- Two-sided noisy access (diamond bound) and attainment of the game price
+#print axioms CorrelationBudget.diamond_chsh_le
+#print axioms CorrelationBudget.two_sided_noisy_access_le
+#print axioms CorrelationBudget.game_price_attained
+#print axioms CorrelationBudget.chsh_price_attained

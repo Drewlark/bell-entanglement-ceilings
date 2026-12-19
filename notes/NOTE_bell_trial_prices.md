@@ -54,7 +54,7 @@ The total correlation of any partition of the world is at most $\Delta$. So the 
 
 Write $h$ for the binary entropy in bits and $p_{\min}(S) = (1 - \sqrt{2 - S^2/4})/2$.
 
-- **Superdeterministic, unrestricted start:** $I_R(S) = 2 - h\big(\tfrac{4-S}{8}\big) - \tfrac{4+S}{8}\log_2 3$. Hall and Branciard (arXiv:2007.11903, Eq. 29) prove this is the minimum for every $S$; they call it retrocausal, because it needs settings correlated with each other given the hidden variable.
+- **Superdeterministic, unrestricted start:** $I_R(S) = 2 - h\big(\tfrac{4-S}{8}\big) - \tfrac{4+S}{8}\log_2 3$. Hall and Branciard (arXiv:2007.11903, Eq. 29) prove this is the minimum for every $S$, and both directions are checked in Lean: the lower bound (`trial_price`) and a model attaining $D\big(\tfrac{4+S}{8} \,\|\, \tfrac34\big) = I_R(S)$ (`chsh_price_attained`); they call it retrocausal, because it needs settings correlated with each other given the hidden variable.
   - *As a rate–distortion function.* Coarse-grain the hidden variable to the 16 local deterministic strategies; this cannot raise the mutual information. The four setting pairs then form a uniform source, the strategy is the reconstruction, and the distortion is "the strategy loses at this input". Each strategy loses at one input or more.
   - So $I_R(S) = R(D)$, with $D = (4 - S)/8$, for a uniform four-valued source under the distortion "the reconstruction equals the input".
   - The same construction prices every Bell inequality, and Blahut–Arimoto computes it with a guarantee of the global minimum.

@@ -340,4 +340,207 @@ theorem noisy_access_chsh_le_pow (hK : 0 < K) (w : Λ → ℝ) (hw : IsDist w) (
 
 end NoisyAccess
 
+section TwoSided
+
+/-! ### Two-sided noisy access
+
+Both settings are XORs of sources, and each outcome reads its own setting and the other side's sources through
+private channels. Averaged over sources and noise, each side's outcome has the form `u + ε σ v` with `|u| + |v| ≤ 1`
+(the diamond), and the CHSH value of any such pair is at most `2 + 2 max(ε_A, ε_B)` (`diamond_chsh_le`). With
+`ε = ∏ βᵢ` this gives `two_sided_noisy_access_le`; it is exact for one source per side. -/
+
+/-- The CHSH sign on bits: `-1` at `(true, true)`. -/
+def chshB (x y : Bool) : ℝ := if x && y then -1 else 1
+
+lemma abs_add_abs_sub_le_two {a b : ℝ} (ha : |a| ≤ 1) (hb : |b| ≤ 1) : |a + b| + |a - b| ≤ 2 := by
+  rcases abs_le.mp ha with ⟨ha1, ha2⟩
+  rcases abs_le.mp hb with ⟨hb1, hb2⟩
+  rcases abs_cases (a + b) with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rcases abs_cases (a - b) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
+    linarith
+
+lemma bracket_le (u v X Y e : ℝ) (huv : |u| + |v| ≤ 1) (he : 0 ≤ e) :
+    u * X + e * v * Y ≤ max |X| (e * |Y|) := by
+  set M := max |X| (e * |Y|)
+  have hM : 0 ≤ M := le_max_of_le_left (abs_nonneg X)
+  have h1 : u * X ≤ |u| * M :=
+    calc u * X ≤ |u * X| := le_abs_self _
+      _ = |u| * |X| := abs_mul _ _
+      _ ≤ |u| * M := mul_le_mul_of_nonneg_left (le_max_left _ _) (abs_nonneg u)
+  have h2 : e * v * Y ≤ |v| * M :=
+    calc e * v * Y ≤ |e * v * Y| := le_abs_self _
+      _ = |v| * (e * |Y|) := by rw [abs_mul, abs_mul, abs_of_nonneg he]; ring
+      _ ≤ |v| * M := mul_le_mul_of_nonneg_left (le_max_right _ _) (abs_nonneg v)
+  have h3 : (|u| + |v|) * M ≤ M := mul_le_of_le_one_left hM huv
+  nlinarith
+
+/-- **The diamond bound.** If Alice's averaged outcome is `u_x + ε_A σ_y v_x` and Bob's is `p_y + ε_B σ_x q_y`, with
+`|u_x| + |v_x| ≤ 1` and `|p_y| + |q_y| ≤ 1`, the CHSH value is at most `2 + 2 max(ε_A, ε_B)`. -/
+theorem diamond_chsh_le (eA eB : ℝ) (hA0 : 0 ≤ eA) (hA1 : eA ≤ 1) (hB0 : 0 ≤ eB) (hB1 : eB ≤ 1)
+    (u v p q : Bool → ℝ) (huv : ∀ x, |u x| + |v x| ≤ 1) (hpq : ∀ y, |p y| + |q y| ≤ 1) :
+    ∑ x, ∑ y, chshB x y * ((u x + eA * bitSign y * v x) * (p y + eB * bitSign x * q y)) ≤
+      2 + 2 * max eA eB := by
+  -- group by Alice's setting
+  set Pp := p false + p true; set Pm := p false - p true
+  set Qp := q false + q true; set Qm := q false - q true
+  have hS : ∑ x, ∑ y, chshB x y * ((u x + eA * bitSign y * v x) * (p y + eB * bitSign x * q y)) =
+      (u false * (Pp + eB * Qp) + eA * v false * (Pm + eB * Qm)) +
+      (u true * (Pm - eB * Qm) + eA * v true * (Pp - eB * Qp)) := by
+    simp only [Fintype.sum_bool, chshB, bitSign, Bool.and_self, Bool.and_false, Bool.false_and, Pp, Pm, Qp, Qm]
+    norm_num; ring
+  rw [hS]
+  have b0 := bracket_le (u false) (v false) (Pp + eB * Qp) (Pm + eB * Qm) eA (huv false) hA0
+  have b1 := bracket_le (u true) (v true) (Pm - eB * Qm) (Pp - eB * Qp) eA (huv true) hA0
+  -- bounds on the pieces
+  have hp0 : |p false| ≤ 1 := by linarith [abs_nonneg (q false), hpq false]
+  have hp1 : |p true| ≤ 1 := by linarith [abs_nonneg (q true), hpq true]
+  have hq0 : |q false| ≤ 1 := by linarith [abs_nonneg (p false), hpq false]
+  have hq1 : |q true| ≤ 1 := by linarith [abs_nonneg (p true), hpq true]
+  have hPP : |Pp| + |Pm| ≤ 2 := abs_add_abs_sub_le_two hp0 hp1
+  have hQQ : |Qp| + |Qm| ≤ 2 := abs_add_abs_sub_le_two hq0 hq1
+  have hPQp : |Pp| + |Qp| ≤ 2 := by
+    have h1 : |Pp| ≤ |p false| + |p true| := abs_add_le _ _
+    have h2 : |Qp| ≤ |q false| + |q true| := abs_add_le _ _
+    linarith [hpq false, hpq true]
+  have hPQm : |Pm| + |Qm| ≤ 2 := by
+    have h1 : |Pm| ≤ |p false| + |p true| := abs_sub _ _
+    have h2 : |Qm| ≤ |q false| + |q true| := abs_sub _ _
+    linarith [hpq false, hpq true]
+  have t1 : |Pp + eB * Qp| ≤ |Pp| + eB * |Qp| := by
+    have := abs_add_le Pp (eB * Qp); rwa [abs_mul, abs_of_nonneg hB0] at this
+  have t2 : |Pm + eB * Qm| ≤ |Pm| + eB * |Qm| := by
+    have := abs_add_le Pm (eB * Qm); rwa [abs_mul, abs_of_nonneg hB0] at this
+  have t3 : |Pm - eB * Qm| ≤ |Pm| + eB * |Qm| := by
+    have := abs_sub Pm (eB * Qm); rwa [abs_mul, abs_of_nonneg hB0] at this
+  have t4 : |Pp - eB * Qp| ≤ |Pp| + eB * |Qp| := by
+    have := abs_sub Pp (eB * Qp); rwa [abs_mul, abs_of_nonneg hB0] at this
+  have hQp1 : eB * |Qp| ≤ |Qp| := mul_le_of_le_one_left (abs_nonneg _) hB1
+  have hQm1 : eB * |Qm| ≤ |Qm| := mul_le_of_le_one_left (abs_nonneg _) hB1
+  have hQsum : eB * (|Qp| + |Qm|) ≤ 2 * eB := by nlinarith
+  have hmaxA : eA ≤ max eA eB := le_max_left _ _
+  have hmaxB : eB ≤ max eA eB := le_max_right _ _
+  have hAB : eA * eB ≤ 1 := by nlinarith
+  -- the four ways the two maxima can resolve
+  have c1 : |Pp + eB * Qp| + |Pm - eB * Qm| ≤ 2 + 2 * max eA eB := by nlinarith
+  have c2 : eA * |Pm + eB * Qm| + eA * |Pp - eB * Qp| ≤ 2 + 2 * max eA eB := by
+    have : |Pm + eB * Qm| + |Pp - eB * Qp| ≤ 2 + 2 * eB := by nlinarith
+    have h' : eA * (|Pm + eB * Qm| + |Pp - eB * Qp|) ≤ eA * (2 + 2 * eB) :=
+      mul_le_mul_of_nonneg_left this hA0
+    nlinarith
+  have c3 : |Pp + eB * Qp| + eA * |Pp - eB * Qp| ≤ 2 + 2 * max eA eB := by
+    have hs : |Pp| + eB * |Qp| ≤ 2 := by linarith
+    have h' : eA * |Pp - eB * Qp| ≤ eA * (|Pp| + eB * |Qp|) := mul_le_mul_of_nonneg_left t4 hA0
+    have h'' : eA * (|Pp| + eB * |Qp|) ≤ eA * 2 := mul_le_mul_of_nonneg_left hs hA0
+    linarith
+  have c4 : eA * |Pm + eB * Qm| + |Pm - eB * Qm| ≤ 2 + 2 * max eA eB := by
+    have hs : |Pm| + eB * |Qm| ≤ 2 := by linarith
+    have h' : eA * |Pm + eB * Qm| ≤ eA * (|Pm| + eB * |Qm|) := mul_le_mul_of_nonneg_left t2 hA0
+    have h'' : eA * (|Pm| + eB * |Qm|) ≤ eA * 2 := mul_le_mul_of_nonneg_left hs hA0
+    linarith
+  rcases le_total |Pp + eB * Qp| (eA * |Pm + eB * Qm|) with h | h <;>
+    rcases le_total |Pm - eB * Qm| (eA * |Pp - eB * Qp|) with h' | h' <;>
+    simp only [max_eq_left, max_eq_right, h, h'] at b0 b1 <;> linarith
+
+variable {K K' : ℕ}
+
+/-- Average of `f` over the source strings whose XOR is `y`. -/
+noncomputable def fibreAvg (y : Bool) (f : (Fin K → Bool) → ℝ) : ℝ :=
+  (∑ s ∈ univ.filter (fun s => xorAll s = y), f s) / (univ.filter (fun s : Fin K → Bool => xorAll s = y)).card
+
+lemma fibreAvg_eq (hK : 0 < K) (y : Bool) (f : (Fin K → Bool) → ℝ) :
+    fibreAvg y f = (∑ s, f s) / 2 ^ K + bitSign y * ((∑ s, f s * ∏ i, bitSign (s i)) / 2 ^ K) := by
+  unfold fibreAvg
+  have hcard : ((univ.filter (fun s : Fin K → Bool => xorAll s = y)).card : ℝ) = 2 ^ K / 2 := by
+    rw [balanced_card _ (balanced_xorAll hK) y]; simp [Fintype.card_bool, Fintype.card_fin]
+  have hind : ∀ s : Fin K → Bool, (if xorAll s = y then f s else 0) =
+      (f s + bitSign y * (f s * ∏ i, bitSign (s i))) / 2 := by
+    intro s
+    rw [← bitSign_xorAll]
+    cases y <;> cases xorAll s <;> simp [bitSign]
+  rw [Finset.sum_filter, Finset.sum_congr rfl (fun s _ => hind s), ← Finset.sum_div, Finset.sum_add_distrib,
+    ← Finset.mul_sum, hcard]
+  field_simp
+
+/-- A response bounded by `1` has `|E f| + |E f χ| ≤ 1`, with `χ` the XOR sign: the diamond. -/
+lemma diamond_of_bounded (hK : 0 < K) (f : (Fin K → Bool) → ℝ) (hf : ∀ s, |f s| ≤ 1) :
+    |(∑ s, f s) / 2 ^ K| + |(∑ s, f s * ∏ i, bitSign (s i)) / 2 ^ K| ≤ 1 := by
+  have hN : (0 : ℝ) < 2 ^ K := by positivity
+  have hchi : ∀ s : Fin K → Bool, ∏ i, bitSign (s i) = 1 ∨ ∏ i, bitSign (s i) = -1 := by
+    intro s; rw [← bitSign_xorAll]; cases xorAll s <;> simp [bitSign]
+  have hsum0 : ∑ s : Fin K → Bool, ∏ i, bitSign (s i) = 0 := by
+    simp_rw [← bitSign_xorAll]; exact sum_bitSign_xorAll hK
+  have hcount : ∑ _s : Fin K → Bool, (1 : ℝ) = 2 ^ K := by
+    simp [Fintype.card_bool, Fintype.card_fin]
+  -- |E f(1 ± χ)| ≤ E (1 ± χ) = 1
+  have hplus : |(∑ s, f s) + (∑ s, f s * ∏ i, bitSign (s i))| ≤ 2 ^ K := by
+    rw [← Finset.sum_add_distrib]
+    calc |∑ s, (f s + f s * ∏ i, bitSign (s i))| ≤ ∑ s, |f s + f s * ∏ i, bitSign (s i)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ s : Fin K → Bool, (1 + ∏ i, bitSign (s i)) := Finset.sum_le_sum (fun s _ => by
+          rcases hchi s with h | h <;> rw [h]
+          · have := hf s; rw [show f s + f s * 1 = 2 * f s by ring, abs_mul]; norm_num; linarith
+          · simp)
+      _ = 2 ^ K := by rw [Finset.sum_add_distrib, hsum0, hcount, add_zero]
+  have hminus : |(∑ s, f s) - (∑ s, f s * ∏ i, bitSign (s i))| ≤ 2 ^ K := by
+    rw [← Finset.sum_sub_distrib]
+    calc |∑ s, (f s - f s * ∏ i, bitSign (s i))| ≤ ∑ s, |f s - f s * ∏ i, bitSign (s i)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ s : Fin K → Bool, (1 - ∏ i, bitSign (s i)) := Finset.sum_le_sum (fun s _ => by
+          rcases hchi s with h | h <;> rw [h]
+          · simp
+          · have := hf s; rw [show f s - f s * -1 = 2 * f s by ring, abs_mul]; norm_num; linarith)
+      _ = 2 ^ K := by rw [Finset.sum_sub_distrib, hsum0, hcount, sub_zero]
+  set a := (∑ s, f s); set b := (∑ s, f s * ∏ i, bitSign (s i))
+  rw [abs_div, abs_div, abs_of_pos hN, ← add_div, div_le_one hN]
+  rcases abs_cases a with ⟨ha, _⟩ | ⟨ha, _⟩ <;> rcases abs_cases b with ⟨hb, _⟩ | ⟨hb, _⟩ <;>
+    rcases abs_cases (a + b) with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rcases abs_cases (a - b) with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
+    linarith
+
+/-- Alice's outcome averaged over Bob's sources (given his setting `y`) and her channel noise. -/
+noncomputable def sideAvg (β : Fin K → ℝ) (g : (Fin K → Bool) → ℝ) (y : Bool) : ℝ :=
+  fibreAvg y (fun s => ∑ n, noiseProb β n * g (xorVec s n))
+
+lemma sideAvg_eq (hK : 0 < K) (β : Fin K → ℝ) (g : (Fin K → Bool) → ℝ) (y : Bool) :
+    sideAvg β g y = (∑ u, g u) / 2 ^ K + (∏ i, β i) * bitSign y * ((∑ u, g u * ∏ i, bitSign (u i)) / 2 ^ K) := by
+  unfold sideAvg
+  rw [fibreAvg_eq hK]
+  have h1 : ∑ s : Fin K → Bool, ∑ n, noiseProb β n * g (xorVec s n) = ∑ u, g u := by
+    rw [Finset.sum_comm]
+    have : ∀ n, ∑ s : Fin K → Bool, noiseProb β n * g (xorVec s n) = noiseProb β n * ∑ u, g u := by
+      intro n
+      rw [← Finset.mul_sum]
+      congr 1
+      exact Fintype.sum_equiv ⟨fun s => xorVec s n, fun s => xorVec s n, fun s => xorVec_xorVec s n,
+        fun s => xorVec_xorVec s n⟩ _ _ (fun s => rfl)
+    simp_rw [this, ← Finset.sum_mul, sum_noiseProb, one_mul]
+  have h2 : ∑ s : Fin K → Bool, (∑ n, noiseProb β n * g (xorVec s n)) * ∏ i, bitSign (s i) =
+      (∏ i, β i) * ∑ u, g u * ∏ i, bitSign (u i) := by
+    have := sum_noisyNear_sign (Λ := Unit) β (fun _ u _ => g u) true ()
+    simpa [noisyNear] using this
+  rw [h1, h2]; ring
+
+/-- **Two-sided noisy access to XOR settings.** Alice's setting is the XOR of her `K` uniform sources and Bob's of
+his `K'`; Alice's outcome `a x (Bob's sources, seen through her channels)` and Bob's `b y (Alice's sources, seen
+through his)` lie in `[-1, 1]`; the channels have biases `βA`, `βB` and private, independent noise. Given the
+settings, the two outcomes are independent, so `E(x, y)` is the product of the two averages, and
+`S ≤ 2 + 2 max(∏ βA, ∏ βB)`. Shared randomness only mixes such models, so the bound holds with it too. -/
+theorem two_sided_noisy_access_le (hK : 0 < K) (hK' : 0 < K') (βA : Fin K' → ℝ) (βB : Fin K → ℝ)
+    (hβA : ∀ i, 0 ≤ βA i ∧ βA i ≤ 1) (hβB : ∀ i, 0 ≤ βB i ∧ βB i ≤ 1)
+    (a : Bool → (Fin K' → Bool) → ℝ) (b : Bool → (Fin K → Bool) → ℝ)
+    (ha : ∀ x u, |a x u| ≤ 1) (hb : ∀ y u, |b y u| ≤ 1) :
+    ∑ x, ∑ y, chshB x y * (sideAvg βA (a x) y * sideAvg βB (b y) x) ≤
+      2 + 2 * max (∏ i, βA i) (∏ i, βB i) := by
+  have hεA0 : 0 ≤ ∏ i, βA i := Finset.prod_nonneg (fun i _ => (hβA i).1)
+  have hεA1 : ∏ i, βA i ≤ 1 := Finset.prod_le_one₀ (fun i _ => (hβA i).1) (fun i _ => (hβA i).2)
+  have hεB0 : 0 ≤ ∏ i, βB i := Finset.prod_nonneg (fun i _ => (hβB i).1)
+  have hεB1 : ∏ i, βB i ≤ 1 := Finset.prod_le_one₀ (fun i _ => (hβB i).1) (fun i _ => (hβB i).2)
+  have h := diamond_chsh_le (∏ i, βA i) (∏ i, βB i) hεA0 hεA1 hεB0 hεB1
+    (fun x => (∑ u, a x u) / 2 ^ K') (fun x => (∑ u, a x u * ∏ i, bitSign (u i)) / 2 ^ K')
+    (fun y => (∑ u, b y u) / 2 ^ K) (fun y => (∑ u, b y u * ∏ i, bitSign (u i)) / 2 ^ K)
+    (fun x => diamond_of_bounded hK' (a x) (ha x)) (fun y => diamond_of_bounded hK (b y) (hb y))
+  refine le_trans (le_of_eq ?_) h
+  refine Finset.sum_congr rfl (fun x _ => Finset.sum_congr rfl (fun y _ => ?_))
+  rw [sideAvg_eq hK', sideAvg_eq hK]
+
+end TwoSided
+
 end CorrelationBudget

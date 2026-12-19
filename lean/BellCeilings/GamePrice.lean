@@ -349,3 +349,151 @@ theorem ghz_trials_le_macrostate (Γ : Finset (β × (Fin M → Fin 4))) (hΓ : 
 end GHZMacrostate
 
 end CorrelationBudget
+
+namespace CorrelationBudget
+
+open Real Finset
+
+section Attained
+
+/-! ### The game price is attained
+
+Suppose every strategy in a family wins exactly a fraction `p_loc` of the settings, and every setting is won by
+exactly a fraction `p_loc` of the strategies (a balanced cover: group symmetry gives one). Draw the strategy
+uniformly; given it, put total probability `p` evenly on the settings it wins and `1 - p` on the rest. Then the
+settings are uniform, the game is won with probability `p`, and the measurement dependence is exactly
+`D(p ‖ p_loc)` (`game_price_attained`). With `game_price_kl`, `D(p ‖ p_loc)` is the exact minimum for
+`p_loc ≤ p < 1`. For CHSH, four strategies that each lose at a different setting pair form such a cover
+(`chsh_price_attained`). -/
+
+variable {β α : Type*} [Fintype β] [Fintype α]
+
+/-- The model attaining the game price. -/
+noncomputable def priceModel (f : β → α → ℝ) (ploc p : ℝ) (y : β × α) : ℝ :=
+  (1 / Fintype.card β) * ((1 - p) / ((1 - ploc) * Fintype.card α) +
+    (p / (ploc * Fintype.card α) - (1 - p) / ((1 - ploc) * Fintype.card α)) * f y.1 y.2)
+
+lemma neg_mul_log_split (t c N : ℝ) (hc : c ≠ 0) (hN : N ≠ 0) :
+    -(t * log (t / (c * N))) = -(t * log (t / c)) + t * log N := by
+  by_cases ht : t = 0
+  · simp [ht]
+  · rw [show t / (c * N) = (t / c) / N by field_simp, Real.log_div (div_ne_zero ht hc) hN]; ring
+
+/-- **The game price is attained** by a balanced cover of strategies. -/
+theorem game_price_attained [Nonempty β] [Nonempty α] (f : β → α → ℝ) (hf : IsBit f) (ploc : ℝ)
+    (h0 : 0 < ploc) (h1 : ploc < 1) (hrow : ∀ w, ∑ x, f w x = ploc * Fintype.card α)
+    (hcol : ∀ x, ∑ w, f w x = ploc * Fintype.card β) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsDist (priceModel f ploc p) ∧ (∀ x, ∑ w, priceModel f ploc p (w, x) = 1 / Fintype.card α) ∧
+      winProb (priceModel f ploc p) f = p ∧
+      log (Fintype.card α) + entropy (hmarg (priceModel f ploc p)) - entropy (priceModel f ploc p) =
+        binKL p ploc := by
+  have hJ : (0 : ℝ) < Fintype.card β := by exact_mod_cast Fintype.card_pos
+  have hN : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
+  set J : ℝ := (Fintype.card β : ℝ)
+  set N : ℝ := (Fintype.card α : ℝ)
+  set c0 := (1 - p) / ((1 - ploc) * N) with hc0
+  set c1 := p / (ploc * N) with hc1
+  have hc0n : 0 ≤ c0 := div_nonneg (by linarith) (by nlinarith)
+  have hc1n : 0 ≤ c1 := div_nonneg hp0 (by positivity)
+  -- the conditional law of the settings given the strategy
+  set r : β → α → ℝ := fun w x => c0 + (c1 - c0) * f w x with hr
+  have hP : ∀ y, priceModel f ploc p y = (1 / J) * r y.1 y.2 := fun y => rfl
+  have hrbit : ∀ w x, (r w x = c1 ∧ f w x = 1) ∨ (r w x = c0 ∧ f w x = 0) := by
+    intro w x; rcases hf w x with h | h
+    · right; simp [hr, h]
+    · left; simp [hr, h]
+  have hr0 : ∀ w x, 0 ≤ r w x := fun w x => by rcases hrbit w x with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> assumption
+  have hrow1 : ∀ w, ∑ x, r w x = 1 := by
+    intro w
+    simp only [hr, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum,
+      hrow]
+    rw [hc0, hc1]; field_simp; ring
+  have hmargw : ∀ w, hmarg (priceModel f ploc p) w = 1 / J := by
+    intro w; unfold hmarg; simp only [hP]; rw [← Finset.mul_sum, hrow1, mul_one]
+  have hdist : IsDist (priceModel f ploc p) := by
+    refine ⟨fun y => by rw [hP]; exact mul_nonneg (by positivity) (hr0 _ _), ?_⟩
+    rw [Fintype.sum_prod_type]
+    simp only [hP, ← Finset.mul_sum, hrow1, mul_one, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    field_simp
+    rfl
+  refine ⟨hdist, ?_, ?_, ?_⟩
+  · intro x
+    simp only [hP, ← Finset.mul_sum, hr, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul, ← Finset.mul_sum, hcol]
+    rw [hc0, hc1]; field_simp; ring
+  · unfold winProb
+    rw [Fintype.sum_prod_type]
+    have hrf : ∀ w x, r w x * f w x = c1 * f w x := fun w x => by
+      rcases hrbit w x with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp [h, h']
+    simp only [hP, mul_assoc, hrf, ← Finset.mul_sum, hrow, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    rw [hc1]; field_simp
+    simp only [J]; ring
+  · have hHm : entropy (hmarg (priceModel f ploc p)) = log J := entropy_uniform _ hmargw Fintype.card_pos
+    have hneg : ∀ w x, negMulLog (r w x) = f w x * negMulLog c1 + (1 - f w x) * negMulLog c0 := by
+      intro w x; rcases hrbit w x with ⟨h, h'⟩ | ⟨h, h'⟩ <;> rw [h, h'] <;> ring
+    have hHr : ∀ w, ∑ x, negMulLog (r w x) = log N - binKL p ploc := by
+      intro w
+      simp only [hneg, Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_const,
+        Finset.card_univ, nsmul_eq_mul, mul_one, hrow]
+      have e1 : ploc * N * negMulLog c1 = -(p * log (p / (ploc * N))) := by
+        rw [hc1]; unfold negMulLog; field_simp
+      have e0 : (N - ploc * N) * negMulLog c0 = -((1 - p) * log ((1 - p) / ((1 - ploc) * N))) := by
+        rw [hc0]; unfold negMulLog
+        have : (1 - ploc) * N ≠ 0 := by nlinarith
+        field_simp
+      rw [e1, e0, neg_mul_log_split p ploc N h0.ne' hN.ne',
+        neg_mul_log_split (1 - p) (1 - ploc) N (by linarith) hN.ne']
+      unfold binKL; ring
+    have hH : entropy (priceModel f ploc p) = log J + (log N - binKL p ploc) := by
+      unfold entropy
+      rw [Fintype.sum_prod_type]
+      simp only [hP, negMulLog_mul, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hrow1, hHr]
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      unfold negMulLog
+      rw [one_div, Real.log_inv]
+      field_simp
+      ring
+    rw [hHm, hH]; ring
+
+/-- Four local deterministic CHSH strategies: strategy `j` loses exactly at the `j`-th setting pair
+`(0,0), (0,1), (1,0), (1,1)`. -/
+def coverA : Fin 2 → Fin 4 → ℝ := fun s j => (![![1, -1], ![1, 1], ![1, -1], ![1, 1]] : Fin 4 → Fin 2 → ℝ) j s
+def coverB : Fin 2 → Fin 4 → ℝ := fun s j => (![![-1, 1], ![1, -1], ![1, 1], ![1, 1]] : Fin 4 → Fin 2 → ℝ) j s
+
+/-- The win bit of the cover strategies. -/
+noncomputable def coverWin (j : Fin 4) (z : Fin 2 × Fin 2) : ℝ := (1 + win coverA coverB j z) / 2
+
+lemma coverWin_isBit : IsBit coverWin := by
+  intro j z; obtain ⟨x, y⟩ := z
+  fin_cases j <;> fin_cases x <;> fin_cases y <;> simp [coverWin, win, coverA, coverB, chshSign]
+
+lemma coverWin_row (j : Fin 4) : ∑ z, coverWin j z = 3 / 4 * Fintype.card (Fin 2 × Fin 2) := by
+  fin_cases j <;> simp [coverWin, win, coverA, coverB, chshSign, Fintype.sum_prod_type, Fin.sum_univ_two] <;>
+    norm_num
+
+lemma coverWin_col (z : Fin 2 × Fin 2) : ∑ j, coverWin j z = 3 / 4 * Fintype.card (Fin 4) := by
+  obtain ⟨x, y⟩ := z
+  fin_cases x <;> fin_cases y <;> simp [coverWin, win, coverA, coverB, chshSign, Fin.sum_univ_four] <;> norm_num
+
+/-- **The CHSH price is attained.** For every `2 ≤ S ≤ 4` there is a local deterministic model with uniform
+settings, CHSH value `S`, and measurement dependence exactly `D((4 + S)/8 ‖ 3/4)`; by `game_price_kl` no model does
+better for `S < 4`. -/
+theorem chsh_price_attained (S : ℝ) (hS2 : 2 ≤ S) (hS4 : S ≤ 4) :
+    ∃ P : Fin 4 × (Fin 2 × Fin 2) → ℝ, IsDist P ∧ (∀ z, ∑ j, P (j, z) = 1 / 4) ∧
+      chshValue P coverA coverB = S ∧
+      log 4 + entropy (hmarg P) - entropy P = binKL ((4 + S) / 8) (3 / 4) := by
+  obtain ⟨hd, hu, hw, hI⟩ := game_price_attained coverWin coverWin_isBit (3 / 4) (by norm_num) (by norm_num)
+    coverWin_row coverWin_col ((4 + S) / 8) (by linarith) (by linarith)
+  refine ⟨priceModel coverWin (3 / 4) ((4 + S) / 8), hd, fun z => by simpa using hu z, ?_, by simpa using hI⟩
+  have hwin : ∀ y : Fin 4 × (Fin 2 × Fin 2), win coverA coverB y.1 y.2 = 2 * coverWin y.1 y.2 - 1 := fun y => by
+    unfold coverWin; ring
+  unfold chshValue
+  simp only [hwin, mul_sub, mul_one, Finset.sum_sub_distrib]
+  have h1 : ∑ y : Fin 4 × (Fin 2 × Fin 2), priceModel coverWin (3 / 4) ((4 + S) / 8) y * (2 * coverWin y.1 y.2) =
+      2 * winProb (priceModel coverWin (3 / 4) ((4 + S) / 8)) coverWin := by
+    unfold winProb; rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun y _ => by ring)
+  rw [h1, hw, hd.2]; ring
+
+end Attained
+
+end CorrelationBudget
