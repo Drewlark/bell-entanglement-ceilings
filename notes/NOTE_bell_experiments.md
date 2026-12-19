@@ -4,7 +4,7 @@
 
 A superdeterministic law reproduces Bell correlations by correlating the measurement settings with the hidden state. Such laws come in classes, and each class has a dial: how well the law must predict the sources of the settings, how much it may bias the setting frequencies, or how much error it may accumulate per light-year. Each experiment rules out the dial settings that cannot reproduce what it observed. Collecting these limits gives an exclusion plot, in the style of the plots used for collapse models: which classes the published experiments already rule out, and which new experiment would cut into what is left.
 
-This note supplies the data for that plot. It tabulates ten bipartite Bell tests and seven multipartite (GHZ-type) tests, each number read in the primary source, and derives three limits:
+This note supplies the data for that plot. It tabulates ten bipartite Bell tests and seven multipartite (GHZ-type) tests, each number read in the primary source, and derives limits for three classes:
 
 - **noisy access** (the bias $\beta$ with which a law must predict each fresh source of a setting);
 - **varying normaliser** (how much the normaliser $Z(x, y)$ may vary across setting pairs);
@@ -89,30 +89,26 @@ No bound comes from Giustina 2015 ($K = 4$), Shalm 2015 ($K = 6$) or Li 2018, wh
 
 ## 3. Varying normaliser ($\Delta Z$)
 
-**Class (assumption).** An all-at-once law with positive weights has a normaliser $Z(x, y)$ for each setting pair. If the global measure also samples the settings, then the setting-pair frequencies are proportional to $Z(x, y)$, and observed frequencies bound how much $Z$ can vary.
+**Class (assumption).** An all-at-once law with positive weights has a normaliser $Z(x, y)$ for each setting pair. If the global measure also samples the settings, then the setting-pair frequencies are proportional to $Z(x, y)$, and observed frequencies bound how much $Z$ can vary across the pairs an experiment measures.
 
-**What such laws need (numerical, `notes/NOTE_spacetime_action.md`, Section 4).** Symmetric positive-weight laws that reproduce the cosine on a 16-angle grid have $Z_{\min}/Z_{\max} \le 0.891$, an 11% variation. Applying this to a two-setting experiment assumes the law reproduces the full cosine, not only the four CHSH correlators (assumption).
+**What such laws need (numerical, `notes/NOTE_spacetime_action.md`, Section 4).** Symmetric positive-weight laws that reproduce the cosine on a 16-angle grid have $Z_{\min}/Z_{\max} \le 0.891$, an 11% variation. That floor is taken over continuous angles, not over the four pairs a Bell test measures.
 
-**What the experiments allow** (computed (script)). "Allowed variation" is $1 - Z_{\min}/Z_{\max}$ at the 3σ lower end of the observed ratio of the rarest to the most common setting pair; "margin" is $0.109$ divided by it.
+**What a setting log can see.** In the rotor class, $Z(x, y) = \sum_\theta w(\theta - x)\,w(\theta - y)$ with $w(\theta + \pi) = w(\theta)$ (the flip symmetry of the measurement weights). So $Z$ depends only on $\Delta = x - y$ (the rotor, or Bloch-sphere, angle, which is twice the polariser angle), is even, and has period $\pi$. At canonical CHSH angles the four measured pairs have $\vert\Delta\vert \in \{\pi/4, 3\pi/4\}$, and $Z(3\pi/4) = Z(-\pi/4) = Z(\pi/4)$: $Z$ is identical across the four pairs, and the setting log cannot see it at all. The argument that a flat normaliser limits symmetric positive weights to $S \le 2$ needs $Z$ flat across every pair of settings, including pairs from the same side, which no Bell test measures.
 
-| Experiment and trial set | Trials | Largest $\vert f - 1/4 \vert$ | Allowed variation (3σ) | Margin |
+Each row folds the four measured $\vert\Delta\vert$ into $[0°, 90°]$ (computed (script) from angles verified from source). "Log allows" is the largest variation of $Z$ across the measured pairs that the setting-pair frequencies permit at three standard deviations (computed (script)).
+
+| Experiment | Angles and state | Folded $\vert\Delta\vert$ for the four pairs | Visible to the log | Log allows |
 |---|---|---|---|---|
-| Giustina 2015, all trials | 3,502,784,150 | $5.3\times10^{-5}$ | $5.6\times10^{-4}$ | 195× |
-| Shalm 2015, all trials (run XOR 3) | 177,358,351 | $5.3\times10^{-5}$ | $1.0\times10^{-3}$ | 107× |
-| Hensen 2015, all recorded settings | 19,762,613 | $9.1\times10^{-5}$ | $2.6\times10^{-3}$ | 42× |
-| Li 2018, all trials | 31,448,708 | $7.4\times10^{-4}$ | $7.0\times10^{-3}$ | 16× |
-| Storz 2023, all trials | 1,048,576 | $4.2\times10^{-4}$ | $1.1\times10^{-2}$ | **10×** |
-| Hensen 2015, Bell trials | 245 | $7.2\times10^{-2}$ | 0.70 | not excluded |
-| BIG Bell Test, NIST, human bits | 40,559,990 | $2.4\times10^{-2}$ | 0.17 | not excluded |
-| Rauch 2018 pair 1, coincidences | 17,633 | 0.12 | 0.63 | not excluded |
-| Handsteiner 2017 run 1, coincidences | 136,332 | 0.23 | 0.83 | not excluded |
+| Storz 2023 | canonical CHSH, fixed offset angle $\theta = -\pi/4$; maximally entangled | 45°, 45°, 45°, 45° | no | $1.1\times10^{-2}$ |
+| Rosenfeld 2017 | $\alpha = 0°, 90°$; $\beta = -45°, 45°$; maximally entangled | 45°, 45°, 45°, 45° | no | not reported per pair |
+| Giustina 2015 | polariser $a = 94.4°, 62.4°$; $b = -6.5°, 25.5°$; state with $r \approx -2.9$ (maximal is $r = -1$) | 21.8°, 42.2°, 42.2°, 73.8° | yes, but see below | $5.6\times10^{-4}$ |
+| Li 2018 | polariser $A = -83.5°, -119.38°$; $B = 6.5°, -29.38°$; state $\cos(22.05°)\vert HV\rangle + \sin(22.05°)\vert VH\rangle$ | 0°, 71.8°, 71.8°, 0° | yes, but see below | $7.0\times10^{-3}$ |
+| Shalm 2015 | angles not extracted; pump state $\cos(16°)\vert H\rangle + \sin(16°)\vert V\rangle$ | – | – | $1.0\times10^{-3}$ |
+| Hensen 2015 | angles not extracted | – | – | $2.6\times10^{-3}$ (all recorded settings) |
 
-The verdict depends on which trials the normaliser lives on (assumption):
+**Verdict: no current exclusion.** The canonical-angle tests (Storz, Rosenfeld) cannot see a rotor-class normaliser. The Eberhard-type photonic tests (Giustina, Li, Shalm) measure pairs with distinct $\vert\Delta\vert$, but they use non-maximally entangled states, whose correlations depend on more than $\Delta$. The rotor class was built to reproduce $\cos\Delta$ for a maximally entangled pair, and its predicted $Z$ at these angles and states is not computed here. The logs are precise enough to matter: Giustina's frequencies allow $Z$ to vary across its measured pairs by at most $5.6\times10^{-4}$. Computing the class's prediction for that experiment is the open step.
 
-- **(a) $Z$ varies on every trial.** Then the large-$N$ photonic tests exclude the symmetric varying-$Z$ class by a factor of about 200 (Giustina) and 100 (Shalm).
-- **(b) $Z$ varies only on trials that carry an entangled pair.** In the photonic tests most trials carry none: Giustina's source creates about 3,500 pairs per second at a 1 MHz trial rate, a fraction $f \approx 3.5\times10^{-3}$ (verified from source). The allowed variation on pair-carrying trials is then $5.6\times10^{-4}/f = 0.16$, which does not exclude 0.109 (computed (script)). Storz 2023 creates an entangled pair in every trial, so its 10× margin holds in both readings. The event-ready tests (Hensen, Rosenfeld) also have a pair in every Bell trial but too few trials to constrain $Z$.
-
-Cosmic and human-choice tests constrain nothing here: their setting frequencies are far from uniform for ordinary reasons (stellar spectra, human habits). Laws with a flat normaliser (asymmetric weights, or a transport chain) are untouched by this test, as is a reading in which the settings are clamped rather than sampled.
+Two further conditions apply to any future exclusion (assumption). If $Z$ varies only on trials that carry an entangled pair, the allowed variation is diluted by the fraction of such trials: about $3.5\times10^{-3}$ in Giustina's experiment (verified from source), which turns $5.6\times10^{-4}$ into $0.16$. Laws with a flat normaliser (asymmetric weights, or a transport chain) are untouched, as is a reading in which the settings are clamped rather than sampled. Cosmic and human-choice tests constrain nothing here: their setting frequencies are far from uniform for ordinary reasons (stellar spectra, human habits).
 
 ## 4. Transport decay ($\varepsilon$)
 
@@ -129,10 +125,10 @@ $S$ and $d$ are verified from source; $\varepsilon$ is computed (script). The Ra
 ## 5. What existing experiments exclude
 
 - **Noisy access.** At three standard deviations: laws that predict each fresh source with bias below 0.651 (Storz, $K = 8$; 0.609 with general channels). At two standard deviations, and counting raw bits as sources: bias below 0.913 at $K = 32$ (Hensen 2015 + 2016). Single-source tests exclude bias below 0.29 (Rauch, i.i.d. error) or 0.061 (Rosenfeld). All computed (script) from the Lean bound.
-- **Varying normaliser.** Symmetric positive-weight laws whose normaliser varies on every trial are excluded about 200-fold (Giustina). If it varies only on pair-carrying trials, Storz excludes them 10-fold. Computed (script), under the stated assumptions.
+- **Varying normaliser.** Nothing yet. At canonical CHSH angles a rotor-class normaliser is identical across the four measured pairs (it depends only on $\vert\Delta\vert$ modulo $\pi$), so those setting logs cannot see it. The Eberhard-type tests measure distinct pairs, but with non-maximally entangled states for which the class's prediction is not computed.
 - **Transport decay.** Laws that lose more than $8.6\times10^{-12}$ of the correlation per light-year are excluded (Rauch pair 1). Computed (script).
 
-Outside these classes nothing is excluded: laws with correlated prediction errors across sources, flat-normaliser laws, and any law whose starting state already encodes every setting.
+Outside these classes nothing is excluded: laws with correlated prediction errors across sources, varying-normaliser laws at the angles tested so far, flat-normaliser laws, and any law whose starting state already encodes every setting.
 
 ## 6. Experiments that would cut further
 

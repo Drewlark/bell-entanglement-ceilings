@@ -7,7 +7,8 @@ Recomputes every number in notes/NOTE_bell_experiments.md that is marked "comput
      (Lean: noisy_access_chsh_le, two_sided_noisy_access_le), and the general-channel
      variant from 2 + 4e(1-e) = S (symmetric erasure channels, checked here by brute force).
   3. Projections: what a test at Storz's S and at S = 2 sqrt 2 would force for K up to 256.
-  4. Delta Z: setting-pair frequency ratios and the bound they put on Z_min/Z_max.
+  4. Delta Z: setting-pair frequency ratios (how much Z may vary across the measured pairs), and whether the rotor
+     class can vary Z across the four pairs at each experiment's own angles.
   5. Epsilon: per-light-year decay allowed by the cosmic tests, S(d) = 2 sqrt2 (1 - eps)^d.
   6. The figure exclusion_noisy_access.png.
 
@@ -181,10 +182,10 @@ def pair_counts(e):
 
 
 hr("4. Delta Z: setting-pair frequencies (assumption: P(x, y) proportional to Z(x, y))")
-print(f"Needed by symmetric positive-weight models: Z_min/Z_max <= {Z_FLOOR} "
-      f"(variation 1 - ratio >= {1 - Z_FLOOR:.4f})\n")
+print(f"Symmetric positive-weight models on a 16-angle grid need Z_min/Z_max <= {Z_FLOOR}; that floor is over\n"
+      f"continuous angles, not over the four pairs an experiment measures (see the angle check below).\n")
 print(f"{'experiment / trial set':<44}{'N':>15}{'max|f-1/4|':>12}{'ratio':>9}{'3s low':>9}"
-      f"{'1-ratio(3s)':>12}{'margin':>9}")
+      f"{'1-ratio(3s)':>12}")
 dz = {}
 def dz_row(label, c):
     vals = np.array([c[p] for p in PAIRS], dtype=float)
@@ -194,10 +195,8 @@ def dz_row(label, c):
     sig = r * math.sqrt(1 / vals.min() + 1 / vals.max())
     low = r - 3 * sig
     var3 = 1 - low
-    margin = (1 - Z_FLOOR) / var3
-    dz[label] = dict(N=N, dev=np.abs(fr - 0.25).max(), r=r, low=low, var3=var3, margin=margin)
-    print(f"{label:<44}{int(N):>15,}{np.abs(fr - 0.25).max():>12.2e}{r:>9.5f}{low:>9.5f}{var3:>12.2e}"
-          f"{margin:>8.1f}x")
+    dz[label] = dict(N=N, dev=np.abs(fr - 0.25).max(), r=r, low=low, var3=var3)
+    print(f"{label:<44}{int(N):>15,}{np.abs(fr - 0.25).max():>12.2e}{r:>9.5f}{low:>9.5f}{var3:>12.2e}")
 
 for eid in ["giustina2015", "shalm2015", "storz2023", "li2018", "hensen2015", "hensen2016", "bigbell2018"]:
     c = pair_counts(EXP[eid])
@@ -207,15 +206,33 @@ for eid in ["giustina2015", "shalm2015", "storz2023", "li2018", "hensen2015", "h
         dz_row(f"{EXP[eid]['label']} (all recorded settings)", allrec)
 for eid, run in [("rauch2018", "pair 1"), ("handsteiner2017", "run 1")]:
     dz_row(f"{EXP[eid]['label']} {run} (coincidences)", S_TABLE[(eid, run)][2])
-print("\nmargin = (1 - Z floor) / (largest Z variation allowed at 3 sigma); margin > 1 means excluded.")
-g = dz["Giustina 2015 (trials)"]
-fpair = EXP["giustina2015"]["setting_pair_counts"]["pairs_per_trial"]
-print(f"\nReading (b), Z varies only on trials that carry an entangled pair: Giustina's allowed variation is "
-      f"diluted by f = {fpair}: {g['var3']:.2e} / {fpair} = {g['var3'] / fpair:.3f} "
-      f"(needed {1 - Z_FLOOR:.3f}) -> {'excluded' if g['var3'] / fpair < 1 - Z_FLOOR else 'not excluded'}.")
-st = dz["Storz 2023 (trials)"]
-print(f"Storz has an entangled pair in every trial, so its bound holds in both readings: "
-      f"1 - Z_min/Z_max <= {st['var3']:.2e} at 3 sigma, margin {st['margin']:.1f}x.")
+print("\n1-ratio(3s): the largest variation of Z across the measured pairs that the log allows at 3 sigma.")
+
+# In the rotor class Z(x, y) = sum_theta w(theta - x) w(theta - y) with w(theta + pi) = w(theta): Z depends only on
+# Delta = x - y (rotor, i.e. Bloch-sphere, angle), is even, and has period pi. Fold each measured pair's Delta into
+# [0, 90] degrees; if the four folded values coincide, Z is identical across the pairs and the log cannot see it.
+# Angles are verified from the sources (polariser angles are doubled to rotor angles).
+ANGLES = {
+    "Storz 2023": dict(kind="rotor", a=[0.0, 90.0], b=[-45.0, 45.0],
+                       src="SI: final Bell test at fixed offset angle theta = -pi/4 (canonical CHSH)"),
+    "Rosenfeld 2017": dict(kind="rotor", a=[0.0, 90.0], b=[-45.0, 45.0],
+                           src="main text: alpha = 0, alpha' = 90, beta = -45, beta' = 45 degrees"),
+    "Giustina 2015": dict(kind="polariser", a=[94.4, 62.4], b=[-6.5, 25.5],
+                          src="main text: a1 = 94.4, a2 = 62.4, b1 = -6.5, b2 = 25.5 degrees; non-maximally entangled"),
+    "Li 2018": dict(kind="polariser", a=[-83.5, -119.38], b=[6.5, -29.38],
+                    src="supplement: A1 = -83.5, A2 = -119.38, B1 = 6.5, B2 = -29.38 degrees; non-maximally entangled"),
+}
+def folded(d):
+    d = d % 180.0
+    return min(d, 180.0 - d)
+print("\nRotor-class check at each experiment's own angles (folded |Delta| in degrees for the four pairs):")
+for lab, a in ANGLES.items():
+    k = 2.0 if a["kind"] == "polariser" else 1.0
+    fold = [round(folded(k * (x - y)), 2) for x in a["a"] for y in a["b"]]
+    blind = len(set(fold)) == 1
+    print(f"  {lab:<16} {fold}  ->  {'identical: Z invisible in the setting log' if blind else 'distinct'}   ({a['src']})")
+print("Distinct values occur only in the Eberhard-type tests, which use non-maximally entangled states; the rotor class\n"
+      "targets cos(Delta) for a maximally entangled pair, so its Z prediction at those angles and states is not computed.")
 
 
 # ---------------------------------------------------------------- 5. epsilon
