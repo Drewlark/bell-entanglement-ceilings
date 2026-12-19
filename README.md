@@ -38,13 +38,13 @@ Costs are counted in **bits** of correlation (mutual information): roughly, how 
 | **Exactness is required.** Any small error per step along the path that carries the correlation compounds with distance, so the error a law can tolerate shrinks in proportion to the distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as reversible (permutation) cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
 | **A shared past isn't enough by itself.** In chaotic reversible toy universes, correlation from a shared past survives in conserved quantities, like total energy, but disappears within a few steps from microscopic variables, the kind a Bell test uses. What survives is set once by the start, not renewed for each trial. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
 | **Complicated settings cost computation, for some kinds of law.** If each setting is computed from many independent random sources, a forward-in-time superdeterministic law must in effect predict that computation. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`, `PROOF_feasibility.md`) |
-| **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`PROOF_feasibility.md`, F2.2(3)) |
+| **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`NOTE_bell_experiments.md`) |
 
 ### What we have *not* shown
 
 - We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
 - We haven't found a simple law or simple starting state from which the quantum pattern emerges. That is the main open problem.
-- We have made no new prediction about nature yet. The next goal is an exclusion plot, in the style of tests of collapse models: which classes of superdeterministic law existing experiments already rule out, and which new Bell test would test the rest. One candidate: settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
+- We have made no new prediction about nature yet. A first exclusion plot, in the style of tests of collapse models, now shows which classes of superdeterministic law existing experiments already rule out (`NOTE_bell_experiments.md`); the next step is a new Bell test that cuts into what is left. One candidate: settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
 
 ### Why it matters
 
@@ -209,12 +209,14 @@ In both classical and quantum worlds, the correlations Bell trials use are paid 
 │   ├── NOTE_mixed_quantum_price.md    # Mixed-state quantum price in any dimension, closed-form multipartite minima, single-universe bound
 │   ├── NOTE_spacetime_action.md       # Local spacetime actions (all-at-once): flat-Z equivalence, positive vs signed bounds, Hall S1/S2 checks, Spec C x F2
 │   ├── NOTE_scrambling_and_emitters.md # 2D Q2R shared-past scrambling, chaotic emitters -> ballistic channel, backward-cone precision law
+│   ├── NOTE_bell_experiments.md       # Verified table of cosmic, loophole-free and multipartite Bell tests; exclusion limits per class of law
 │   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
 │   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically
 └── verification/
     ├── verify_all.py                  # Standalone numerical verification of all theorems
     ├── emulators/                     # Reproduction scripts for NOTE_emulators.md & NOTE_scrambling_and_emitters.md (numpy/scipy only)
+    ├── experiments/                   # Verified Bell-experiment data, bounds and the exclusion figure for NOTE_bell_experiments.md
     └── spacetime_action/              # Reproduction scripts for NOTE_spacetime_action.md (numpy/scipy/torch CPU)
 ```
 

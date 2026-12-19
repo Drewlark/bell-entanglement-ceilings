@@ -1,0 +1,459 @@
+{
+  "meta": {
+    "description": "Bell experiments used for the exclusion plot of superdeterministic law classes. Every value under 'verified' fields was read in the primary source (arXiv full text, journal page or supplementary material) on 2026-12-18. Counts are copied from the source tables; sums, ratios and error estimates are computed by exclusion.py and are not stored here.",
+    "fresh_rule": "A setting source counts as fresh only if it is generated inside the space-like window, outside the past light cone of the other wing's measurement. A predetermined file, or a bit recorded before the trial, lies in both pasts and does not count.",
+    "K_fresh_definition": "K_fresh counts the independent random events combined into one setting bit that are fresh: for laser phase-diffusion RNGs, the raw bits from separate laser pulses that the experimenters themselves count as space-like separated (each pulse phase is randomised independently by spontaneous emission). K_fresh_devices counts distinct physical entropy-source devices instead; it is the stricter reading for a law whose prediction errors may be correlated across pulses of one device.",
+    "setting_pair_keys": "a1b1, a1b2, a2b1, a2b2 = (Alice setting, Bob setting) = (0,0), (0,1), (1,0), (1,1) in the paper's own labels",
+    "coincidence_table_keys": "per setting pair: [N++, N+-, N-+, N--] (outcome Alice, outcome Bob); E = (N++ + N-- - N+- - N-+)/N"
+  },
+  "bipartite": [
+    {
+      "id": "handsteiner2017",
+      "label": "Handsteiner 2017",
+      "citation": {
+        "authors": "J. Handsteiner, A. S. Friedman, D. Rauch, J. Gallicchio, B. Liu, et al.",
+        "title": "Cosmic Bell Test: Measurement Settings from Milky Way Stars",
+        "journal": "Phys. Rev. Lett.", "volume": "118", "pages": "060401", "year": 2017,
+        "arxiv": "1611.06985", "doi": "10.1103/PhysRevLett.118.060401"
+      },
+      "urls": ["https://arxiv.org/abs/1611.06985", "https://doi.org/10.1103/PhysRevLett.118.060401"],
+      "platform": "polarisation-entangled photons, free space, Vienna",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [
+          {"label": "run 1", "value": 2.425, "sigma": null, "n": 136332},
+          {"label": "run 2", "value": 2.502, "sigma": null, "n": 88779}
+        ],
+        "sigma_note": "no statistical uncertainty on S reported; p-values (<= 1.8e-13, <= 4.0e-33) come from a conservative model that lets noise photons set settings",
+        "quote": "S exp = 2.425, while for run 2, we observe S exp = 2.502"
+      },
+      "coincidences": {
+        "run 1": {"a1b1": [2495, 6406, 7840, 2234], "a1b2": [6545, 24073, 30223, 4615], "a2b1": [1184, 4537, 5113, 959], "a2b2": [18451, 3512, 3949, 14196]},
+        "run 2": {"a1b1": [3703, 10980, 14087, 2756], "a1b2": [3253, 12213, 15210, 2899], "a2b1": [1084, 4105, 5442, 932], "a2b2": [5359, 1012, 1249, 4495]},
+        "chsh_sign": "S = |E11 + E12 + E21 - E22|",
+        "source": "Supplemental Material Eqs. (11), (12)"
+      },
+      "settings": {
+        "description": "colour (dichroic red/blue port) of one photon from a Milky Way star per setting",
+        "combiner": "none (single source)",
+        "K_fresh": 1, "K_fresh_devices": 1,
+        "fresh_note": "stellar emission events lie outside the other wing's past at measurement; most recent emission 604 +- 35 yr (run 1) and 577 +- 40 yr (run 2) before the experiment",
+        "lookback_years": {"run 1": [604, 1930], "run 2": [577, 3624]}
+      },
+      "setting_stats": {
+        "marginals": {"run 1": {"p_a1": 0.6193, "p_b1": 0.2257}, "run 2": {"p_a1": 0.7333, "p_b1": 0.4854}},
+        "independence_chi2_p": {"run 1": 0.287, "run 2": 0.282},
+        "quote": "p(a1) = 0.6193, p(a2) = 0.3807, p(b1) = 0.2257, p(b2) = 0.7743 ... a purely statistical chance of 0.287"
+      }
+    },
+    {
+      "id": "rauch2018",
+      "label": "Rauch 2018",
+      "citation": {
+        "authors": "D. Rauch, J. Handsteiner, A. Hochrainer, J. Gallicchio, A. S. Friedman, et al.",
+        "title": "Cosmic Bell Test using Random Measurement Settings from High-Redshift Quasars",
+        "journal": "Phys. Rev. Lett.", "volume": "121", "pages": "080403", "year": 2018,
+        "arxiv": "1808.05966", "doi": "10.1103/PhysRevLett.121.080403"
+      },
+      "urls": ["https://arxiv.org/abs/1808.05966", "https://doi.org/10.1103/PhysRevLett.121.080403"],
+      "platform": "polarisation-entangled photons, free space, La Palma",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [
+          {"label": "pair 1", "value": 2.6457, "sigma": null, "n": 17633},
+          {"label": "pair 2", "value": 2.6281, "sigma": null, "n": 12420}
+        ],
+        "sigma_note": "no statistical uncertainty on S reported (main text rounds to 2.65, 2.63; SM Table IV gives 2.6457, 2.6281)",
+        "quote": "the measured Sexp values are 2.65 and 2.63 for pairs 1 and 2"
+      },
+      "coincidences": {
+        "pair 1": {"a1b1": [145, 956, 1229, 291], "a1b2": [487, 1618, 2417, 370], "a2b1": [440, 1514, 1399, 206], "a2b2": [3229, 418, 593, 2321]},
+        "pair 2": {"a1b1": [71, 1007, 1102, 168], "a1b2": [654, 1394, 1975, 494], "a2b1": [315, 771, 702, 186], "a2b2": [1975, 108, 165, 1333]},
+        "chsh_sign": "S = |E11 + E12 + E21 - E22|",
+        "source": "Supplemental Material Eqs. (37), (38)"
+      },
+      "settings": {
+        "description": "colour of one quasar photon per setting",
+        "combiner": "none (single source)",
+        "K_fresh": 1, "K_fresh_devices": 1,
+        "lookback_gyr": {"pair 1": {"A": 7.78, "B": 12.21}, "pair 2": {"A": 3.22, "B": 12.21}},
+        "quote": "restricted to have acted no more recently than tA lb = 7.78 Gyr or 3.22 Gyr ago for pairs 1 and 2"
+      },
+      "setting_stats": {
+        "joint_fractions_q": {"pair 1": [0.1486, 0.2774, 0.2018, 0.3721], "pair 2": [0.1890, 0.3637, 0.1589, 0.2883]},
+        "independence_chi2_p": {"pair 1": 0.698, "pair 2": 0.121},
+        "quote": "For pair 1, we find chi2 = 0.1504 ... p = 0.698 ... For pair 2, we find chi2 = 2.405, corresponding to a statistical chance p = 0.121"
+      }
+    },
+    {
+      "id": "li2018",
+      "label": "Li 2018",
+      "citation": {
+        "authors": "M.-H. Li, C. Wu, Y. Zhang, W.-Z. Liu, B. Bai, et al.",
+        "title": "Test of Local Realism into the Past without Detection and Locality Loopholes",
+        "journal": "Phys. Rev. Lett.", "volume": "121", "pages": "080404", "year": 2018,
+        "arxiv": "1808.07653", "doi": "10.1103/PhysRevLett.121.080404"
+      },
+      "urls": ["https://arxiv.org/abs/1808.07653", "https://doi.org/10.1103/PhysRevLett.121.080404"],
+      "platform": "polarisation-entangled photons, fibre, Shanghai (detection and locality loopholes closed)",
+      "statistic": {
+        "type": "CH J",
+        "values": [{"label": "all runs", "value": -1.405e-4, "sigma": null, "n": 31448708}],
+        "no_S": true,
+        "p_value_upper_bound": 7.873e-4,
+        "quote": "the obtained J-value is -1.405 x 10-4"
+      },
+      "settings": {
+        "description": "arrival-time bin (first or second 66.6 ns of a 133.2 ns window) of one photon from a star",
+        "combiner": "none (single source)",
+        "K_fresh": 1, "K_fresh_devices": 1,
+        "quote": "outputs a random bit 0 if the photon-detection signal appears in the first 66.6 ns, while if the photon-detection signal appears in the second 66.6 ns window, the FPGA outputs a random bit 1"
+      },
+      "setting_pair_counts": {
+        "trial_definition": "experimental trials (both cosmic RNGs produced a bit), Table VI row sums",
+        "outcome_table_rows": {
+          "a1b1": [7810453, 18769, 18220, 27895],
+          "a2b1": [7732172, 61175, 11156, 34477],
+          "a1b2": [7773073, 12491, 62832, 34234],
+          "a2b2": [7662717, 92254, 93824, 2966]
+        },
+        "source": "Supplemental Table VI (columns ab = 00, 10, 01, 11)"
+      },
+      "setting_stats": {"per_star_bias_range": [0.00217, 0.00666]}
+    },
+    {
+      "id": "hensen2015",
+      "label": "Hensen 2015",
+      "citation": {
+        "authors": "B. Hensen, H. Bernien, A. E. Dreau, A. Reiserer, N. Kalb, et al.",
+        "title": "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres",
+        "journal": "Nature", "volume": "526", "pages": "682-686", "year": 2015,
+        "arxiv": "1508.05949", "doi": "10.1038/nature15759"
+      },
+      "urls": ["https://arxiv.org/abs/1508.05949", "https://doi.org/10.1038/nature15759",
+               "https://static-content.springer.com/esm/art%3A10.1038%2Fnature15759/MediaObjects/41586_2015_BFnature15759_MOESM113_ESM.pdf"],
+      "platform": "NV electron spins, event-ready, 1.3 km",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [{"label": "run 1", "value": 2.42, "sigma": 0.20, "n": 245}],
+        "quote": "We perform 245 trials testing the CHSH-Bell inequality S <= 2 and find S = 2.42 +- 0.20"
+      },
+      "settings": {
+        "description": "one laser phase-diffusion QRNG per side (ICFO design, 200 MHz raw bits, running parity)",
+        "combiner": "XOR (running parity of raw bits)",
+        "K_fresh": 32, "K_fresh_devices": 1,
+        "quote": "the window for generation of space-like separated raw bits is 160 ns, and thus k = 32",
+        "quote_source": "Supplementary Information, section I (Random number generation)"
+      },
+      "setting_pair_counts": {
+        "trial_definition": "Bell trials (heralded events)",
+        "counts": {"a1b1": 53, "a1b2": 79, "a2b1": 62, "a2b2": 51},
+        "all_recorded": {"a1b1": 4938847, "a1b2": 4942101, "a2b1": 4939328, "a2b2": 4942337},
+        "all_recorded_definition": "all settings recorded around potential heralding events (about 5000 per event), mostly without an entangled pair",
+        "source": "Hensen et al., Sci. Rep. 6, 30289 (2016), Table 1"
+      }
+    },
+    {
+      "id": "hensen2016",
+      "label": "Hensen 2016",
+      "citation": {
+        "authors": "B. Hensen, N. Kalb, M. S. Blok, A. E. Dreau, A. Reiserer, et al.",
+        "title": "Loophole-free Bell test using electron spins in diamond: second experiment and additional analysis",
+        "journal": "Sci. Rep.", "volume": "6", "pages": "30289", "year": 2016,
+        "arxiv": "1603.05705", "doi": "10.1038/srep30289"
+      },
+      "urls": ["https://arxiv.org/abs/1603.05705", "https://doi.org/10.1038/srep30289"],
+      "platform": "NV electron spins, event-ready, 1.3 km",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [
+          {"label": "run 2", "value": 2.35, "sigma": 0.18, "n": 300},
+          {"label": "runs 1+2 combined", "value": 2.38, "sigma": 0.136, "n": 545}
+        ],
+        "quote": "we find S2 = 2.35 +- 0.18 ... Scombined = 2.38 +- 0.136"
+      },
+      "settings": {
+        "description": "QRNG bit (as in run 1) XOR 8 bits derived from Twitter messages",
+        "combiner": "XOR",
+        "K_fresh": 32, "K_fresh_devices": 1,
+        "fresh_note": "Twitter bits predate the trial and do not count; the QRNG bit is 'generated as previously' with unchanged locality conditions, so k = 32 carries over from run 1",
+        "quote": "strictly speaking only the quantum-RNG is providing fresh random bits",
+        "quote_xor": "the 8 Twitter bits and 1 quantum random bit are combined by subsequent XOR operations"
+      },
+      "setting_pair_counts": {
+        "trial_definition": "Bell trials (heralded events), run 2",
+        "counts": {"a1b1": 69, "a1b2": 69, "a2b1": 78, "a2b2": 84},
+        "all_recorded": {"a1b1": 4529615, "a1b2": 4530943, "a2b1": 4528295, "a2b2": 4526440},
+        "source": "Table 1"
+      },
+      "setting_stats": {"twitter_parity_bias": {"A": 0.0044, "B": 0.0095}}
+    },
+    {
+      "id": "giustina2015",
+      "label": "Giustina 2015",
+      "citation": {
+        "authors": "M. Giustina, M. A. M. Versteegh, S. Wengerowsky, J. Handsteiner, A. Hochrainer, et al.",
+        "title": "Significant-Loophole-Free Test of Bell's Theorem with Entangled Photons",
+        "journal": "Phys. Rev. Lett.", "volume": "115", "pages": "250401", "year": 2015,
+        "arxiv": "1511.03190", "doi": "10.1103/PhysRevLett.115.250401"
+      },
+      "urls": ["https://arxiv.org/abs/1511.03190", "https://arxiv.org/src/1511.03190v2/anc/supplemental_material_Vienna_20151220.pdf"],
+      "platform": "polarisation-entangled photons, TES detectors, Vienna",
+      "statistic": {
+        "type": "CH-Eberhard J",
+        "values": [{"label": "block 2", "value": 7.27e-6, "sigma": null, "n": 3502784150}],
+        "no_S": true,
+        "p_value": 3.74e-31,
+        "quote": "corresponding to a J-value of 7.27 x 10-6"
+      },
+      "settings": {
+        "description": "one laser phase-diffusion RNG per side (ICFO design), parity of the 4 most recent raw bits",
+        "combiner": "XOR (running parity)",
+        "K_fresh": 4, "K_fresh_devices": 1,
+        "rng_excess_predictability": 2.4e-4,
+        "quote": "We allow approximately 26 ns for the RNG to produce and deliver a setting choice by generating four raw bits and computing their parity",
+        "quote_sm": "only the most recent k raw bits will still be space-like separated from the distant measurement station ... and thus k = 4"
+      },
+      "setting_pair_counts": {
+        "trial_definition": "valid trials (pump pulses at 1 MHz), SM Eqs. (S2)-(S6)",
+        "counts": {"a1b1": 875683790, "a1b2": 875518074, "a2b1": 875882007, "a2b2": 875700279},
+        "pairs_per_trial": 0.0035,
+        "pairs_per_trial_source": "SM: 'Every second, about 3 500 pairs are created in the crystal'; trials at 1 MHz",
+        "independence_chi2_p": 0.787
+      }
+    },
+    {
+      "id": "shalm2015",
+      "label": "Shalm 2015",
+      "citation": {
+        "authors": "L. K. Shalm, E. Meyer-Scott, B. G. Christensen, P. Bierhorst, M. A. Wayne, et al.",
+        "title": "Strong Loophole-Free Test of Local Realism",
+        "journal": "Phys. Rev. Lett.", "volume": "115", "pages": "250402", "year": 2015,
+        "arxiv": "1511.03189", "doi": "10.1103/PhysRevLett.115.250402"
+      },
+      "urls": ["https://arxiv.org/abs/1511.03189", "https://arxiv.org/src/1511.03189v2/anc/LHFSupplementary.pdf"],
+      "platform": "polarisation-entangled photons, SNSPDs, Boulder",
+      "statistic": {
+        "type": "CH-Eberhard (p-values)",
+        "values": [],
+        "no_S": true,
+        "p_value_smallest": 5.9e-9,
+        "quote": "we compute p-values as small as 5.9x10-9 for our Bell violation"
+      },
+      "settings": {
+        "description": "phase-diffusion RNG (running parity) XOR photon-sampling RNG XOR predetermined file (movies, TV, digits of pi)",
+        "combiner": "XOR",
+        "K_fresh": 6, "K_fresh_devices": 2,
+        "fresh_note": "phase-diffusion RNG contributes k = 5 fresh raw bits; photon-sampling RNG 1 fresh bit; the file predates the trial and does not count",
+        "quote": "Alice and Bob each have three different sources of random bits that they XOR together to produce their random measurement decisions",
+        "quote_sm": "Satisfying the spacelike separation constraints when seven pulses are aggregated in each trial allows for k = 5",
+        "rng_raw_bit_excess_predictability_max": 0.12
+      },
+      "setting_pair_counts": {
+        "trial_definition": "trials of data set XOR 3 with 5 aggregate pulses, SM Table S-II row sums",
+        "outcome_table_rows": {
+          "a1b1": [6378, 3289, 3147, 44336240],
+          "a1b2": [6794, 2825, 23230, 44311018],
+          "a2b1": [6486, 21358, 2818, 44302570],
+          "a2b2": [106, 27562, 30000, 44274530]
+        },
+        "columns": "++, +0, 0+, 00"
+      },
+      "setting_stats": {
+        "pdrng_bias": 1.08e-4,
+        "alice_setting_frequency_range": [0.500059, 0.500138],
+        "independence_p_values_6_runs": [0.67, 0.04, 0.27, 0.37, 0.52, 0.68]
+      }
+    },
+    {
+      "id": "rosenfeld2017",
+      "label": "Rosenfeld 2017",
+      "citation": {
+        "authors": "W. Rosenfeld, D. Burchardt, R. Garthoff, K. Redeker, N. Ortegel, M. Rau, H. Weinfurter",
+        "title": "Event-Ready Bell Test Using Entangled Atoms Simultaneously Closing Detection and Locality Loopholes",
+        "journal": "Phys. Rev. Lett.", "volume": "119", "pages": "010402", "year": 2017,
+        "arxiv": "1611.04604", "doi": "10.1103/PhysRevLett.119.010402"
+      },
+      "urls": ["https://arxiv.org/abs/1611.04604", "https://doi.org/10.1103/PhysRevLett.119.010402"],
+      "platform": "87Rb atoms, event-ready, 398 m",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [{"label": "run of Apr. 15, 2016", "value": 2.221, "sigma": 0.033, "n": 10000}],
+        "quote": "We obtain a violation with S = 2.221 +- 0.033"
+      },
+      "settings": {
+        "description": "parity of the photon count of one LED/photomultiplier QRNG in a 20 ns bin",
+        "combiner": "none (photon-number parity of one bin; no XOR of several bits)",
+        "K_fresh": 1, "K_fresh_devices": 1,
+        "quote": "The parity of the registered photon number finally constitutes the random bit",
+        "quote_budget": "In our experiment the time budget allows for combining at least 13 bits"
+      },
+      "setting_stats": {"max_observed_bias_all_runs": 8.74e-6, "paranoid_predictability": 6.3e-4}
+    },
+    {
+      "id": "bigbell2018",
+      "label": "BIG Bell Test 2018 (ETHZ)",
+      "citation": {
+        "authors": "The BIG Bell Test Collaboration (C. Abellan, A. Acin, A. Alarcon, et al.)",
+        "title": "Challenging local realism with human choices",
+        "journal": "Nature", "volume": "557", "pages": "212-216", "year": 2018,
+        "arxiv": "1805.04431", "doi": "10.1038/s41586-018-0085-3"
+      },
+      "urls": ["https://arxiv.org/abs/1805.04431", "https://doi.org/10.1038/s41586-018-0085-3"],
+      "platform": "ETHZ: two transmon qubits about 1 mm apart (13 experiments in total)",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [{"label": "ETHZ", "value": 2.3066, "sigma": 0.0012, "n": null}],
+        "quote": "ETHZ Zurich, CH transmon qubit 3 kbps |S| <= 2 S = 2.3066 +- 0.0012"
+      },
+      "settings": {
+        "description": "one human keypress per setting, relayed over the internet",
+        "combiner": "none",
+        "K_fresh": 0, "K_fresh_devices": 0,
+        "fresh_note": "human bits are produced milliseconds to seconds before the trial and lie in both wings' past; the paper states the choices are not space-like separated from the measurements",
+        "quote": "The Earth is only 43 light-ms in diameter, so human choices are too slow to be space-like separated from the measurements"
+      },
+      "setting_pair_counts": {
+        "trial_definition": "NIST experiment (13), trials per setting pair with human bits, SI Table III",
+        "counts": {"a1b1": 11126350, "a2b2": 9202147, "a2b1": 10125716, "a1b2": 10105777}
+      },
+      "setting_stats": {
+        "human_P0": 0.5237,
+        "ethz_note": "BBT participants tended to input (1, 0) and (0, 1) pairs twice more often than (1, 1)"
+      }
+    },
+    {
+      "id": "storz2023",
+      "label": "Storz 2023",
+      "citation": {
+        "authors": "S. Storz, J. Schär, A. Kulikov, P. Magnard, P. Kurpiers, et al.",
+        "title": "Loophole-free Bell inequality violation with superconducting circuits",
+        "journal": "Nature", "volume": "617", "pages": "265-270", "year": 2023,
+        "arxiv": null, "doi": "10.1038/s41586-023-05885-0"
+      },
+      "urls": ["https://doi.org/10.1038/s41586-023-05885-0",
+               "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-023-05885-0/MediaObjects/41586_2023_5885_MOESM1_ESM.pdf"],
+      "platform": "transmon qubits linked by a 30 m cryogenic waveguide",
+      "statistic": {
+        "type": "CHSH S",
+        "values": [{"label": "single angle, n = 2^20", "value": 2.0747, "sigma": 0.0033, "n": 1048576}],
+        "quote": "we find an average S value of 2.0747 +- 0.0033"
+      },
+      "coincidences": {
+        "final": {"a1b1": [100529, 31780, 29926, 99965], "a1b2": [30638, 101342, 96592, 33131], "a2b1": [94661, 30018, 35565, 102060], "a2b2": [96291, 29186, 32104, 104788]},
+        "chsh_sign": "S = E(0,0) - E(0,1) + E(1,0) + E(1,1)",
+        "source": "SI Table SV"
+      },
+      "settings": {
+        "description": "XOR of the simultaneously generated raw bits of eight laser phase-diffusion entropy sources (QES) per side",
+        "combiner": "XOR",
+        "K_fresh": 8, "K_fresh_devices": 8,
+        "fresh_note": "one fresh raw bit per QES: the experiment's time margin (2.08 ns) is shorter than the 2.5 ns pulse period",
+        "quote": "Within each RNG, fast logic computes the XOR, and thus the parity, of the simultaneously-generated raw bits from the eight QESs",
+        "qes_excess_predictability": {
+          "A": [0.174, 0.283, 0.240, 0.165, 0.232, 0.232, 0.202, 0.200],
+          "B": [0.206, 0.198, 0.238, 0.223, 0.210, 0.213, 0.243, 0.219],
+          "stated_products": {"A": 4.283e-6, "B": 5.243e-6}
+        }
+      },
+      "setting_pair_counts": {"trial_definition": "all trials (deterministic entanglement in every trial), row sums of SI Table SV", "from": "coincidences.final"}
+    }
+  ],
+  "multipartite": [
+    {
+      "id": "lavoie2009", "label": "Lavoie 2009",
+      "citation": {"authors": "J. Lavoie, R. Kaltenbaek, K. J. Resch", "title": "Experimental violation of Svetlichny's inequality",
+                   "journal": "New J. Phys.", "volume": "11", "pages": "073051", "year": 2009, "arxiv": "0909.0789", "doi": "10.1088/1367-2630/11/7/073051"},
+      "url": "https://arxiv.org/abs/0909.0789",
+      "platform": "photons", "n": 3,
+      "tests": [{"inequality": "Svetlichny", "value": 4.51, "sigma": 0.14, "local_bound": 4, "quantum_max": 5.656854}],
+      "fidelity": {"value": 0.84, "sigma": 0.01, "method": "full tomography (overcomplete set, maximum likelihood)"},
+      "density_matrix_shown": true, "locality_closed": false,
+      "quotes": ["Sv = 4.51 +- 0.14", "a fidelity of (84+-1)%"]
+    },
+    {
+      "id": "erven2014", "label": "Erven 2014",
+      "citation": {"authors": "C. Erven, E. Meyer-Scott, K. Fisher, et al.", "title": "Experimental three-photon quantum nonlocality under strict locality conditions",
+                   "journal": "Nat. Photon.", "volume": "8", "pages": "292-296", "year": 2014, "arxiv": "1309.1379", "doi": "10.1038/nphoton.2014.50"},
+      "url": "https://arxiv.org/abs/1309.1379",
+      "platform": "photons, three stations up to about 0.8 km from the source", "n": 3,
+      "tests": [{"inequality": "Mermin", "value": 2.77, "sigma": 0.08, "local_bound": 2, "quantum_max": 4}],
+      "fidelity": {"value": 0.829, "sigma": 0.003, "method": "full tomography at the source, before distribution"},
+      "density_matrix_shown": true, "locality_closed": true,
+      "settings": "one QRNG per party; locality and freedom-of-choice loopholes closed, fair sampling assumed",
+      "quotes": ["yielding a Mermin parameter of 2.77 +- 0.08", "our source fidelity was (82.9 +- 0.3)% with the target GHZ state"]
+    },
+    {
+      "id": "hamel2014", "label": "Hamel 2014",
+      "citation": {"authors": "D. R. Hamel, L. K. Shalm, H. Hübel, et al.", "title": "Direct generation of three-photon polarization entanglement",
+                   "journal": "Nat. Photon.", "volume": "8", "pages": "801-807", "year": 2014, "arxiv": "1404.7131", "doi": "10.1038/nphoton.2014.218"},
+      "url": "https://arxiv.org/abs/1404.7131",
+      "platform": "photons (cascaded down-conversion)", "n": 3,
+      "tests": [{"inequality": "Mermin", "value": 3.04, "sigma": 0.10, "local_bound": 2, "quantum_max": 4},
+                {"inequality": "Svetlichny", "value": 4.88, "sigma": 0.16, "local_bound": 4, "quantum_max": 5.656854}],
+      "fidelity": {"value": 0.862, "sigma": null, "method": "full tomography (purity 0.776)"},
+      "density_matrix_shown": true, "locality_closed": false,
+      "quotes": ["<SMermin> = 3.04 +- 0.10", "<SSvet> = 4.88 +- 0.16", "F = <GHZ-|rho|GHZ-> = 86.2%"],
+      "notes": "Mermin value uses part of the tomography data; Svetlichny value is from a separate run"
+    },
+    {
+      "id": "zhao2003", "label": "Zhao 2003",
+      "citation": {"authors": "Z. Zhao, T. Yang, Y.-A. Chen, et al.", "title": "Experimental Violation of Local Realism by Four-Photon Greenberger-Horne-Zeilinger Entanglement",
+                   "journal": "Phys. Rev. Lett.", "volume": "91", "pages": "180401", "year": 2003, "arxiv": "quant-ph/0302137", "doi": "10.1103/PhysRevLett.91.180401"},
+      "url": "https://arxiv.org/abs/quant-ph/0302137",
+      "platform": "photons", "n": 4,
+      "tests": [{"inequality": "MABK (four-party)", "value": 4.433, "sigma": 0.032, "local_bound": 2, "quantum_max": 5.656854}],
+      "fidelity": {"value": 0.840, "sigma": 0.007, "method": "populations plus a coherence derived from the Bell value (not independent of it)"},
+      "density_matrix_shown": false, "locality_closed": false,
+      "quotes": ["|<A>| = 4.433 +- 0.032", "F(rho) = 0.840 +- 0.007"]
+    },
+    {
+      "id": "dicarlo2010", "label": "DiCarlo 2010",
+      "citation": {"authors": "L. DiCarlo, M. D. Reed, L. Sun, et al.", "title": "Preparation and measurement of three-qubit entanglement in a superconducting circuit",
+                   "journal": "Nature", "volume": "467", "pages": "574-578", "year": 2010, "arxiv": "1004.4324", "doi": "10.1038/nature09416"},
+      "url": "https://arxiv.org/abs/1004.4324",
+      "platform": "superconducting transmons", "n": 3,
+      "tests": [{"inequality": "Mermin", "value": 3.4, "sigma": 0.1, "local_bound": 2, "quantum_max": 4, "note": "largest |MS| over a phase sweep"}],
+      "fidelity": {"value": 0.87, "sigma": 0.01, "method": "full tomography with calibrated joint readout, same phase sweep"},
+      "density_matrix_shown": true, "locality_closed": false,
+      "quotes": ["maximal absolute value measured, 3.4 +- 0.1", "The fidelity to |GHZphi> is 87 +- 1% throughout"]
+    },
+    {
+      "id": "neeley2010", "label": "Neeley 2010",
+      "citation": {"authors": "M. Neeley, R. C. Bialczak, M. Lenander, et al.", "title": "Generation of three-qubit entangled states using superconducting phase qubits",
+                   "journal": "Nature", "volume": "467", "pages": "570-573", "year": 2010, "arxiv": "1004.4246", "doi": "10.1038/nature09418"},
+      "url": "https://arxiv.org/abs/1004.4246",
+      "platform": "superconducting phase qubits", "n": 3,
+      "tests": [{"inequality": "Mermin", "value": 2.076, "sigma": null, "local_bound": 2, "quantum_max": 4, "note": "evaluated on the reconstructed state"}],
+      "fidelity": {"value": 0.62, "sigma": null, "method": "maximum-likelihood tomography"},
+      "density_matrix_shown": true, "locality_closed": false,
+      "quotes": ["Experimentally we find G_rhoGHZ = 2.076", "F_GHZ = <GHZ|rho_GHZ|GHZ> = 0.62"]
+    },
+    {
+      "id": "barreiro2013", "label": "Barreiro 2013",
+      "citation": {"authors": "J. T. Barreiro, J.-D. Bancal, P. Schindler, et al.", "title": "Demonstration of genuine multipartite entanglement with device-independent witnesses",
+                   "journal": "Nat. Phys.", "volume": "9", "pages": "559-562", "year": 2013, "arxiv": "1303.2433", "doi": "10.1038/nphys2705"},
+      "url": "https://arxiv.org/abs/1303.2433",
+      "platform": "trapped 40Ca+ ions, one trap", "n": 6,
+      "tests": [{"inequality": "two-setting device-independent witness (equivalent to Svetlichny), n = 3", "n": 3, "value": 4.78, "sigma": 0.06, "local_bound": 4, "quantum_max": 5.656854},
+                {"inequality": "same, n = 4", "n": 4, "value": 10.42, "sigma": 0.06, "local_bound": 8, "quantum_max": 11.313708},
+                {"inequality": "same, n = 6", "n": 6, "value": 40, "sigma": 1, "local_bound": 32, "quantum_max": 45.254834}],
+      "crosstalk_adjusted_bounds": {"3": 4.070, "4": 8.43, "6": 34.0},
+      "fidelity": {"value": 0.919, "sigma": 0.003, "method": "full tomography of the six-qubit state (n = 6 only)"},
+      "density_matrix_shown": true, "locality_closed": false,
+      "quotes": ["6 2 32 34.0(5) 40(1) 5 32sqrt2 0.88(3)", "The reconstructed state has a fidelity of 91.9(3)% with the target state"]
+    }
+  ],
+  "rng_reference": {
+    "citation": "C. Abellan, W. Amaya, D. Mitrani, V. Pruneri, M. W. Mitchell, Generation of Fresh and Pure Random Numbers for Loophole-Free Bell Tests, Phys. Rev. Lett. 115, 250403 (2015), arXiv:1506.02712",
+    "url": "https://arxiv.org/abs/1506.02712",
+    "quote": "When a bit xi+k = xi + di+1 + ... + di+k is used for a basis setting, xi contributes no spacelike separated randomness",
+    "note": "RNG design used by Hensen 2015/2016, Giustina 2015 and Shalm 2015; the phase is 'independent from one pulse to the next'"
+  },
+  "model_inputs": {
+    "Z_ratio_floor_symmetric": 0.89104,
+    "Z_ratio_floor_source": "notes/NOTE_spacetime_action.md, section 4 (symmetric weights reproducing cos on an N = 16 angle grid)",
+    "planck_length_m": 1.616255e-35,
+    "light_year_m": 9.4607304725808e15
+  }
+}
