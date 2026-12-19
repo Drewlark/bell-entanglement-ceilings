@@ -20,16 +20,24 @@ Every existing test uses two settings per side and logs four pairs. The class ca
 | $S$ | $2\sqrt2$ | 2.602 | 2.404 | 2.206 | 2.0747 |
 |---|---|---|---|---|---|
 | $V$ | 1 | 0.92 | 0.85 | 0.78 | 0.7335 |
-| least $\Delta Z$ | 9.17% (exact) | 4.93% | 2.20% | 0.56% | 0.071% |
-| trials needed, $N = 4$ | $9.5\times10^4$ | $3.3\times10^5$ | $1.7\times10^6$ | $2.6\times10^7$ | $1.6\times10^9$ |
+| least spread $\Delta Z$ (max to min) | 9.17% (exact) | 4.93% | 2.20% | 0.56% | 0.071% |
+| least equal-angle fraction (QM: 25%) | 26.38% | 25.67% | 25.28% | 25.07% | – |
+| trials, contrast test | $4.9\times10^4$ | $2.0\times10^5$ | $1.1\times10^6$ | $1.9\times10^7$ | – |
+| trials, spread test | $2.4\times10^5$ | $8.4\times10^5$ | $4.2\times10^6$ | $6.6\times10^7$ | $4.0\times10^9$ |
 
-"Trials needed" is for a 5σ separation of the rarest and most common pair, $N_{\text{trials}} \gtrsim 50\,N^2/\Delta Z^2$ (computed). The prediction has a shape as well as a size: at $V = 1$ the least-varying law makes every equal-angle pair about 10% more frequent than every unequal pair. With eight shared angles the least variation at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
+Both kinds of bound are certified in exact arithmetic. The spread says the frequencies must vary by at least $\Delta Z$; a second certificate fixes the direction, that every law in the class over-represents equal-angle pairs on average. The least-varying law puts all its excess there: every equal-angle pair about 10% more frequent than every unequal one at $V = 1$. Other laws in the class may vary more, in other patterns, but none under-represents equal-angle pairs on average.
+
+Two pre-registered tests follow (computed):
+- **Contrast test.** The fraction of trials in which both labs chose the same angle, against 25%. This is one statistic, so there is no look-elsewhere correction. One-sided 5σ with 97.7% power needs $N \gtrsim 261/D^2$.
+- **Spread test.** The max-to-min spread across all 16 cells. Including the look-elsewhere correction (a union bound over the 240 ordered pairs of cells at 5σ) and the same power needs $N \gtrsim 2032/\Delta Z^2$.
+
+With eight shared angles the least spread at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
 
 If only the CHSH value is used, not the full table, a weaker bound holds for any table: $\Delta Z \ge 1.73\%$ at $2\sqrt2$, about $(S - 2)^2/32$ for small violations (Lean, `chsh_le_all_pairs`; `NOTE_bell_experiments.md`, Section 3).
 
 ## Feasibility
 
-The test needs three things at once: a loophole-free experiment, a CHSH value of about 2.4 or more, and of order $10^6$ trials ($1.7\times10^6$ at $S = 2.404$; $3.3\times10^5$ at $S = 2.602$). No existing experiment combines them. Storz et al. (2023) ran about $10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. The event-ready atom and NV tests (Rosenfeld 2017, Hensen 2015) reach $S$ = 2.2–2.4, but with $10^2$–$10^4$ trials. So the test is a requirement that no current platform meets, not a small upgrade of one. Drawing the settings from a common angle set costs nothing extra once such a platform exists. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
+The test needs three things at once: a loophole-free experiment, a CHSH value of about 2.4 or more, and of order $10^6$ trials ($1.1\times10^6$ for the contrast test at $S = 2.404$; $2.0\times10^5$ at $S = 2.602$). No existing experiment combines them. Storz et al. (2023) ran about $10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. The event-ready atom and NV tests (Rosenfeld 2017, Hensen 2015) reach $S$ = 2.2–2.4, but with $10^2$–$10^4$ trials. So the test is a requirement that no current platform meets, not a small upgrade of one. Drawing the settings from a common angle set costs nothing extra once such a platform exists. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
 
 The setting logs of high-rate photonic tests are already precise enough ($5.6\times10^{-4}$ across pairs in Giustina et al. 2015), but those tests use two settings per side, non-maximally entangled states and about one pair per 300 trials, so the prediction does not apply to them.
 
