@@ -368,6 +368,116 @@ def run_chaotic_emitters():
     return fluct_out, temp_out, {"S_planted": S_planted, "t_prop": t_prop, "rows": bp_rows}
 
 
+def run_within_universe_tests():
+    """Single-universe (within-run) time-series statistics calibrated to each universe's own
+    within-run median, replacing across-universe ensemble MI:
+      (4a) Temperature sweep p in {0.06, 0.10, 0.14, 0.18, 0.22, 0.30} (L=16, W_run=512, Nu=120)
+           with exact autocorrelation-preserving cross-universe null (A[u] vs B[(u+1)%Nu]).
+      (4b) Emitter size L in {8, 16, 24, 32, 48, 64} vs fixed calibration window W_run=256 (Nu=80)
+           for a centered k=1 energy dipole (tau(L) ~ L^2 sweeping from tau << W to tau > W)."""
+    def h2(p):
+        return 0.0 if p <= 0.0 or p >= 1.0 else -(p * math.log2(p) + (1.0 - p) * math.log2(1.0 - p))
+
+    # 4a. Single-universe temperature sweep (verifies p = 0.06's 0.333-bit ensemble MI vanishes within a run!)
+    Le, Nu1, W1 = 16, 120, 512
+    rng1 = np.random.default_rng(2026)
+    temp_rows = []
+    for p in (0.06, 0.10, 0.14, 0.18, 0.22, 0.30):
+        p_hi, p_lo = min(0.50, p + 0.18), max(0.01, p - 0.18)
+        theta = rng1.integers(0, 2, size=Nu1)
+        m0 = theta == 0; m1 = ~m0
+        pA = np.full((Nu1, Le, Le), p); pB = np.full((Nu1, Le, Le), p)
+        pA[m0, 0:4, 0:4] = p_hi; pA[m0, 8:12, 8:12] = p_lo
+        pA[m1, 0:4, 0:4] = p_lo; pA[m1, 8:12, 8:12] = p_hi
+        pB[m0, 0:4, 0:4] = p_hi; pB[m0, 8:12, 8:12] = p_lo
+        pB[m1, 0:4, 0:4] = p_lo; pB[m1, 8:12, 8:12] = p_hi
+        eA = (rng1.random((Nu1, Le, Le)) < pA).astype(np.uint8)
+        eB = (rng1.random((Nu1, Le, Le)) < pB).astype(np.uint8)
+
+        EA1 = np.empty((Nu1, W1)); EB1 = np.empty((Nu1, W1))
+        for t in range(2 * W1):
+            if t >= W1:
+                EA1[:, t - W1] = local_bond_energy(eA, 0, 0, w=4)
+                EB1[:, t - W1] = local_bond_energy(eB, 0, 0, w=4)
+            eA = q2r_step(eA); eB = q2r_step(eB)
+
+        XA = np.empty((Nu1, W1), dtype=np.uint8); XB = np.empty((Nu1, W1), dtype=np.uint8)
+        for u in range(Nu1):
+            a = EA1[u] + rng1.uniform(-1e-6, 1e-6, size=W1)
+            b = EB1[u] + rng1.uniform(-1e-6, 1e-6, size=W1)
+            XA[u] = (a > np.median(a)).astype(np.uint8)
+            XB[u] = (b > np.median(b)).astype(np.uint8)
+        same_mi, cross_mi, rs = [], [], []
+        for u in range(Nu1):
+            v = (u + 1) % Nu1
+            ms, _ = binary_mi(XA[u], XB[u])
+            mc, _ = binary_mi(XA[u], XB[v])
+            same_mi.append(ms); cross_mi.append(mc)
+            rs.append(float(np.mean((2.0 * XA[u] - 1.0) * (2.0 * XB[u] - 1.0))))
+        diff = np.array(same_mi) - np.array(cross_mi)
+        temp_rows.append({
+            "p": p,
+            "I_same": float(np.mean(same_mi)),
+            "I_cross_null": float(np.mean(cross_mi)),
+            "I_excess": float(np.mean(diff)),
+            "I_excess_se": float(np.std(diff, ddof=1) / math.sqrt(Nu1)),
+            "r_same": float(np.mean(rs)),
+            "r_se": float(np.std(rs, ddof=1) / math.sqrt(Nu1)),
+            "var_within_time": float(np.mean(np.var(EA1, axis=1))),
+            "var_across_univ": float(np.var(np.mean(EA1, axis=1))),
+        })
+
+    # 4b. Emitter size L vs fixed calibration window W_run = 256 (centered k = 1 dipole)
+    Nu2, W2 = 80, 256
+    rng2 = np.random.default_rng(777)
+    size_rows = []
+    for L in (8, 16, 24, 32, 48, 64):
+        half = L // 2; y0 = max(0, L // 4 - 2)
+        theta = rng2.integers(0, 2, size=Nu2); m0 = theta == 0; m1 = ~m0
+        pA = np.empty((Nu2, L, L)); pB = np.empty((Nu2, L, L))
+        pA[m0, :half, :] = 0.45; pA[m0, half:, :] = 0.12; pA[m1, :half, :] = 0.12; pA[m1, half:, :] = 0.45
+        pB[m0, :half, :] = 0.45; pB[m0, half:, :] = 0.12; pB[m1, :half, :] = 0.12; pB[m1, half:, :] = 0.45
+        eA = (rng2.random((Nu2, L, L)) < pA).astype(np.uint8)
+        eB = (rng2.random((Nu2, L, L)) < pB).astype(np.uint8)
+        EA0 = np.empty((Nu2, W2)); EB0 = np.empty((Nu2, W2))
+        EA1 = np.empty((Nu2, W2)); EB1 = np.empty((Nu2, W2))
+        dip = np.empty(2 * W2)
+        for t in range(2 * W2):
+            la = local_bond_energy(eA, y0, 0, w=4); lb = local_bond_energy(eB, y0, 0, w=4)
+            dip[t] = 0.5 * ((la[m0].mean() - la[m1].mean()) + (lb[m0].mean() - lb[m1].mean()))
+            if t < W2:
+                EA0[:, t] = la; EB0[:, t] = lb
+            else:
+                EA1[:, t - W2] = la; EB1[:, t - W2] = lb
+            eA = q2r_step(eA); eB = q2r_step(eB)
+        below = np.where(dip <= dip[0] / math.e)[0]
+        tau = int(below[0]) if len(below) > 0 else 2 * W2
+
+        def eval_win(A, B):
+            rs, r_hp = [], []
+            for u in range(Nu2):
+                a = A[u] + rng2.uniform(-1e-6, 1e-6, size=W2)
+                b = B[u] + rng2.uniform(-1e-6, 1e-6, size=W2)
+                sa = np.where(a > np.median(a), 1.0, -1.0)
+                sb = np.where(b > np.median(b), 1.0, -1.0)
+                rs.append(float(np.mean(sa * sb)))
+                da = np.where(np.diff(a) > 0.0, 1.0, -1.0)
+                db = np.where(np.diff(b) > 0.0, 1.0, -1.0)
+                r_hp.append(float(np.mean(da * db)))
+            rm = float(np.mean(rs)); rse = float(np.std(rs, ddof=1) / math.sqrt(Nu2))
+            rh = float(np.mean(r_hp))
+            return rm, rse, 1.0 - h2(0.5 * (1.0 + abs(rm))), rh
+
+        r0, s0, i0, h0 = eval_win(EA0, EB0)
+        r1, s1, i1, h1 = eval_win(EA1, EB1)
+        size_rows.append({
+            "L": L, "tau_1e": tau,
+            "r_0_256": r0, "r_0_se": s0, "I_drift_0_256": i0, "hp_r_0_256": h0,
+            "r_256_512": r1, "r_1_se": s1, "I_drift_256_512": i1, "hp_r_256_512": h1,
+        })
+    return temp_rows, size_rows
+
+
 def main():
     t0 = time.time()
     print("=== 1. Generic shared-past correlation on 32x32 2D Q2R torus (N=6000) ===")
@@ -406,13 +516,29 @@ def main():
     for r in em_bp["rows"]:
         print(f"  {r['t_emit']:6d} | {r['eps_star']:13.6f} | {r['emitter_dmg_area']:16.2f} | {r['eps_times_area']:12.3f}")
 
+    print("\n=== 4. Single-universe (within-run) calibrated MI: temperature sweep & emitter size L vs W_run ===")
+    wu_temp, wu_size = run_within_universe_tests()
+    print("\n  4a. Within-run [512, 1024) calibrated MI (L=16, W_run=512, Nu=120) vs autocorrelation-matched null:")
+    print(f"  {'p':>4s} | {'I_same':>7s} | {'I_cross':>7s} | {'I_excess':>14s} | {'r_same':>14s} | {'Var_t/Var_u':>11s}")
+    for r in wu_temp:
+        print(f"  {r['p']:4.2f} | {r['I_same']:7.4f} | {r['I_cross_null']:7.4f} | {r['I_excess']:+.4f}+/-{r['I_excess_se']:.4f} | "
+              f"{r['r_same']:+.4f}+/-{r['r_se']:.4f} | {r['var_within_time']:4.1f} / {r['var_across_univ']:4.1f}")
+
+    print("\n  4b. Emitter size L vs calibration window W_run=256 (centered k=1 dipole, Nu=80):")
+    print(f"  {'L':>3s} | {'tau':>4s} | {'[0,256) r_same':>16s} | {'I_drift':>8s} | {'HP r':>7s} | {'[256,512) r_same':>16s} | {'I_drift':>8s}")
+    for r in wu_size:
+        print(f"  {r['L']:3d} | {r['tau_1e']:4d} | {r['r_0_256']:+.4f}+/-{r['r_0_se']:.4f} | {r['I_drift_0_256']:8.5f} | "
+              f"{r['hp_r_0_256']:+7.4f} | {r['r_256_512']:+.4f}+/-{r['r_1_se']:.4f} | {r['I_drift_256_512']:8.5f}")
+
     if "--save" in sys.argv:
         out_path = Path(__file__).resolve().parent / "scrambling_q2r_results.json"
         with open(out_path, "w") as fp:
             json.dump({"generic_torus": p1, "backprop_torus": p2,
                        "emitter_fluctuations": em_fluct,
                        "emitter_temp_sweep": {str(k): v for k, v in em_temp.items()},
-                       "backprop_emitters": em_bp}, fp, indent=2)
+                       "backprop_emitters": em_bp,
+                       "within_univ_temp": wu_temp,
+                       "within_univ_size": wu_size}, fp, indent=2)
         print(f"\nSaved {out_path} in {time.time() - t0:.1f} s.")
     else:
         print(f"\nDone in {time.time() - t0:.1f} s.")

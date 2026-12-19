@@ -92,7 +92,44 @@ To test whether **slow symmetry-breaking order parameters** carry Bell-sized cor
 | **$0.30$** (hot chaotic) | `I_micro_spin` (raw order) | $0.0158$ | $0.0000$ | $0.0001$ | $0.0000$ | **$0.0000$** |
 | | `I_calib_colour` ($4\times 4$ $E$) | $0.2712$ | $0.0437$ | $0.0002$ | $0.0000$ | **$0.0000$** |
 
-**Result:** Shared-past correlation survives in **conserved or symmetry-breaking (slow) quantities**—not only total energy, but also the magnetisation order parameter at $p = 0.10$ (`I_micro_spin = 0.0635 > I_R` even at $t = 256$). Per-source calibration removes those slow order-parameter channels cleanly (`I_calib_spin <= 0.003` bits at every temperature). Meanwhile, genuine local energy fluctuations (`I_calib_colour`, starting at `0.38–0.68` bits with equal global means) are erased dynamically on the emitter's diffusive thermalisation timescale—falling below $I_R = 0.0463$ by $t = 4\text{–}32$ in the hot chaotic phase ($p \ge 0.18$) and by $t = 64\text{–}256$ in the slow ordered phase ($p = 0.10\text{–}0.14$). Only in a **frozen, non-ergodic emitter** ($p = 0.06$) do static spatial energy fluctuations survive calibration indefinitely (`0.333` bits at $t = 256$).
+**Result (across-universe ensemble):** Shared-past correlation survives in **conserved or symmetry-breaking (slow) quantities**—not only total energy, but also the magnetisation order parameter at $p = 0.10$ (`I_micro_spin = 0.0635 > I_R` even at $t = 256$). Per-source calibration removes those slow order-parameter channels cleanly (`I_calib_spin <= 0.003` bits at every temperature). Meanwhile, genuine local energy fluctuations (`I_calib_colour`, starting at `0.38–0.68` bits with equal global means) are erased dynamically on the emitter's diffusive thermalisation timescale—falling below $I_R = 0.0463$ by $t = 4\text{–}32$ in the hot chaotic phase ($p \ge 0.18$) and by $t = 64\text{–}256$ in the slow ordered phase ($p = 0.10\text{–}0.14$). The sole apparent holdout in the ensemble sweep—`I_calib_colour = 0.333` bits at $p = 0.06$—is an **across-universe** artefact, resolved in Section 2c below.
+
+### 2c. Single-universe (within-run) statistics and emitter size vs. calibration window
+
+A Bell test runs inside **one universe**, over a sequence of $M$ emission times calibrated to that run's own median—not across an ensemble of parallel universes. To test whether the frozen $p = 0.06$ phase or an intermediate-timescale diffusive mode ($\tau(L) \sim W_{\text{run}}$) produces usable **within-run** correlation, we measure single-universe time-series statistics with an **autocorrelation-preserving cross-universe null** (pairing Emitter A of universe $u$ against Emitter B of universe $u + 1$, which has identical autocorrelation time and zero shared past).
+
+#### Within-run temperature sweep ($L = 16$, $W_{\text{run}} = 512$, window $[512, 1024)$, $N_{\text{univ}} = 120$)
+
+| $p$ | $I_{\text{same}}$ | $I_{\text{cross}}$ (null) | Excess $I_{\text{same}} - I_{\text{cross}}$ | $r_{\text{same}}$ | $\operatorname{Var}_t$ (within run) / $\operatorname{Var}_u$ (across univ.) |
+|---|---|---|---|---|---|
+| **$0.06$** (frozen) | $0.0020$ | $0.0025$ | **$-0.0005 \pm 0.0009$** | $+0.0029 \pm 0.0048$ | **$1.7$ / $23.4$** |
+| **$0.10$** | $0.0113$ | $0.0093$ | $+0.0021 \pm 0.0031$ | $+0.0025 \pm 0.0114$ | $7.1$ / $9.9$ |
+| **$0.14$** | $0.0130$ | $0.0122$ | $+0.0008 \pm 0.0025$ | $+0.0160 \pm 0.0122$ | $10.0$ / $3.7$ |
+| **$0.18$** | $0.0071$ | $0.0070$ | $+0.0001 \pm 0.0013$ | $+0.0010 \pm 0.0091$ | $9.8$ / $3.4$ |
+| **$0.22$** | $0.0051$ | $0.0048$ | $+0.0003 \pm 0.0009$ | $-0.0133 \pm 0.0076$ | $9.4$ / $1.8$ |
+| **$0.30$** | $0.0030$ | $0.0037$ | $-0.0007 \pm 0.0006$ | $-0.0077 \pm 0.0058$ | $8.0$ / $1.1$ |
+
+At $p = 0.06$, almost all variance sits *across* universes ($\operatorname{Var}_u = 23.4$ vs. $\operatorname{Var}_t = 1.7$); a frozen hot spot gives a nearly constant offset over a single run and is calibrated away completely (excess MI $-0.0005 \pm 0.0009$ bits). Across every temperature $p = 0.06\text{–}0.30$, the within-run excess above autocorrelation noise is statistically zero.
+
+#### Emitter size $L$ vs. fixed calibration window $W_{\text{run}} = 256$ (centred $k = 1$ dipole, $N_{\text{univ}} = 80$)
+
+Placing the $4\times 4$ emission patch at the centre of the hot/cold half ($y_0 = L/4 - 2$) sweeps the $k = 1$ diffusive decay time $\tau_{1/e}(L) \propto L^2$ from $\tau \ll W_{\text{run}}$ through $\tau \sim W_{\text{run}}$ to $\tau > W_{\text{run}}$:
+
+| $L$ | $\tau_{1/e}$ | $[0, 256)$ $r_{\text{same}}$ | $I_{\text{drift}}(r)$ (bits) | $[0, 256)$ high-pass $r$ | $[256, 512)$ $r_{\text{same}}$ | $[256, 512)$ $I_{\text{drift}}$ (bits) |
+|---|---|---|---|---|---|---|
+| $8$ | $9$ | $-0.0008 \pm 0.0099$ | $0.00000$ | $-0.0015$ | $+0.0137 \pm 0.0092$ | $0.00013$ |
+| $16$ | $30$ | $+0.0682 \pm 0.0122$ | $0.00335$ | $-0.0078$ | $+0.0109 \pm 0.0133$ | $0.00009$ |
+| $24$ | $58$ | $+0.0447 \pm 0.0147$ | $0.00144$ | $-0.0067$ | $-0.0113 \pm 0.0140$ | $0.00009$ |
+| **$32$** | **$114$** | **$+0.1238 \pm 0.0162$** | **$0.01109$** | **$+0.0075$** | $+0.0082 \pm 0.0138$ | **$0.00005$** |
+| $48$ | $218$ | $+0.0756 \pm 0.0187$ | $0.00413$ | $-0.0015$ | $-0.0084 \pm 0.0139$ | $0.00005$ |
+| $64$ | $394$ | $+0.0217 \pm 0.0168$ | $0.00034$ | $+0.0012$ | $+0.0230 \pm 0.0148$ | $0.00038$ |
+
+**Three-way structural conclusion:**
+1. **Fast modes** ($\tau \ll W_{\text{run}}$, $L = 8$) scramble before the run accumulates correlation ($I = 0.00000$ bits).
+2. **Slow and frozen modes** ($\tau > W_{\text{run}}$ at $L = 64$, conserved densities, slow order parameters, and frozen $p = 0.06$ hot spots) are nearly constant over a single run and are removed by per-source within-run calibration ($I \le 0.0004$ bits).
+3. **Intermediate modes matching the run window** ($\tau \sim W_{\text{run}}/2$, peaking at $L = 32$, $\tau = 114$) produce a real transient monotonic drift during $[0, 256)$ ($r = +0.124$, $I_{\text{drift}} = 0.0111$ bits)—still $4.2\times$ below $I_R(2\sqrt2) = 0.0463$ bits, immediately erased by high-pass consecutive-trial differencing (`hp r = +0.0075`), and gone in the aged window $[256, 512)$ ($I = 0.00005$ bits).
+
+In these toy models, generic shared past therefore does not reach the setting variables in a form usable by a Bell test—not even in the frozen phase. A superdeterministic start must be specifically arranged inside the backward light cones of the emission events.
 
 ---
 
