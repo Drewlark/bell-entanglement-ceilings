@@ -150,8 +150,8 @@ This matches the exact spectral-gap law $(1 - \varepsilon_*)^d = 2.1 / (2\sqrt2)
 
 ## 4. Cost Ledger: Setting–State Correlation vs. Normaliser Variation
 
-### Symmetric $Z$ floor and asymmetric Pareto frontier ($N = 16$ angles, `spec_c_followups.py`)
-- **Symmetric $Z_{\min}/Z_{\max}$ floor:** On the $N = 16$ angle grid, symmetric rotor weights reproducing $\cos\Delta$ (max error $8.9\times 10^{-6}$) reach $Z_{\min}/Z_{\max} = 0.89104$. Warm-starting the general symmetric non-rotor class ($M_A = M_B$, not restricted to shift-invariant weights) from that exact rotor solution gives the same $Z_{\min}/Z_{\max} = 0.89104$, confirming consistency (and Proposition 2 rules out $Z_{\min}/Z_{\max} = 1$).
+### Flattest symmetric $Z$ found, and asymmetric Pareto frontier ($N = 16$ angles, `spec_c_followups.py`)
+- **Flattest symmetric $Z$ found:** On the $N = 16$ angle grid, symmetric rotor weights reproducing $\cos\Delta$ (max error $8.9\times 10^{-6}$) reach $Z_{\min}/Z_{\max} = 0.89104$. This is the flattest normaliser the optimiser found, so it is an upper bound on the variation the class needs ($\Delta Z \le 10.9\%$ achievable), not a floor. The certified lower bound is $\Delta Z \ge 1.73\%$ over all pairs at $S = 2\sqrt2$ (`notes/NOTE_bell_experiments.md`, Section 3). Warm-starting the general symmetric non-rotor class ($M_A = M_B$, not restricted to shift-invariant weights) from that exact rotor solution gives the same $Z_{\min}/Z_{\max} = 0.89104$, confirming consistency (and Proposition 2 rules out $Z_{\min}/Z_{\max} = 1$).
 - **Asymmetric trade-off ($I(s : X, Y)$ vs. $I(X : Y)$):** Dropping lab symmetry allows $Z$ to approach flatness ($I(X : Y) \to 0$) at the price of higher setting–state mutual information $I(s : X, Y)$. A monotone downward-warm-started sweep on $N = 16$, $q_s = 16$ (all points matching $\cos\Delta$ to max error $\le 6.5\times 10^{-5}$):
 
 | $\lambda_Z$ | $I(s : X, Y)$ (bits) | $I(X : Y)$ (bits) | $Z_{\min}/Z_{\max}$ | $\max \vert E - \cos\vert $ |

@@ -210,6 +210,7 @@ In both classical and quantum worlds, the correlations Bell trials use are paid 
 │   ├── NOTE_spacetime_action.md       # Local spacetime actions (all-at-once): flat-Z equivalence, positive vs signed bounds, Hall S1/S2 checks, Spec C x F2
 │   ├── NOTE_scrambling_and_emitters.md # 2D Q2R shared-past scrambling, chaotic emitters -> ballistic channel, backward-cone precision law
 │   ├── NOTE_bell_experiments.md       # Verified table of cosmic, loophole-free and multipartite Bell tests; exclusion limits per class of law
+│   ├── PROPOSAL_common_angle_bell_test.md # One-page proposal: a Bell test that logs every setting pair, with certified predictions
 │   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)
 │   └── SUMMARY_principal_findings.md  # Summary of all results, with what is checked in Lean, on paper, or numerically
