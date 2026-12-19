@@ -15,21 +15,23 @@ Every existing test uses two settings per side and logs four pairs. The class ca
 ## Predictions
 
 - **Quantum mechanics**, and any law whose settings are independent of the hidden state: the $N^2$ setting-pair frequencies are flat up to sampling error.
-- **The symmetric positive class**, assuming the global measure samples the settings: the frequencies vary by at least $\Delta Z(S)$ across the pairs, where $S$ is the CHSH value on the canonical quadruple (certified and checked in Lean, `chsh_le_all_pairs`; `NOTE_bell_experiments.md`, Section 3):
+- **The symmetric positive class**, assuming the global measure samples the settings: to reproduce the full table on every pair, the setting-pair frequencies must vary by at least $\Delta Z$ (computed (script), `verification/spacetime_action/allpairs_sdp.py`). The table is a maximally entangled pair with visibility $V$ (white noise) on the four shared canonical angles, and $S = 2\sqrt2\,V$. At $V = 1$ the value is exact; below it, a certified lower bound.
 
 | $S$ | $2\sqrt2$ | 2.6 | 2.4 | 2.2 | 2.0747 |
 |---|---|---|---|---|---|
-| certified $\Delta Z$ | 1.73% | 0.96% | 0.45% | 0.12% | $1.7\times10^{-4}$ |
-| trials needed, $N = 4$ | $2.7\times10^6$ | $8.6\times10^6$ | $3.9\times10^7$ | $5.7\times10^8$ | $2.7\times10^{10}$ |
-| trials needed, $N = 8$ | $1.1\times10^7$ | $3.4\times10^7$ | $1.6\times10^8$ | $2.3\times10^9$ | $1.1\times10^{11}$ |
+| $V$ | 1 | 0.919 | 0.849 | 0.778 | 0.734 |
+| least $\Delta Z$ | 9.17% (exact) | 4.89% | 2.15% | 0.52% | 0.071% |
+| trials needed, $N = 4$ | $9.5\times10^4$ | $3.4\times10^5$ | $1.7\times10^6$ | $2.9\times10^7$ | $1.6\times10^9$ |
 
-"Trials needed" is for a 5σ separation of the rarest and most common pair, $N_{\text{trials}} \gtrsim 50\,N^2/\Delta Z^2$ (computed). The flattest law of the class known to reach $2\sqrt2$ varies by about 11%, so the certified figures are the cautious end; at the optimiser's values the test would be about 40 times cheaper.
+"Trials needed" is for a 5σ separation of the rarest and most common pair, $N_{\text{trials}} \gtrsim 50\,N^2/\Delta Z^2$ (computed). The prediction has a shape as well as a size: at $V = 1$ the least-varying law makes every equal-angle pair about 10% more frequent than every unequal pair. With eight shared angles the least variation at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
+
+If only the CHSH value is used, not the full table, a weaker bound holds for any table: $\Delta Z \ge 1.73\%$ at $2\sqrt2$, about $(S - 2)^2/32$ for small violations (Lean, `chsh_le_all_pairs`; `NOTE_bell_experiments.md`, Section 3).
 
 ## Feasibility
 
-The test turns on reaching a large $S$ in a loophole-free experiment with many trials, because the certified prediction falls as $(S - 2)^2/32$. The existing loophole-free tests do not reach that regime: Storz et al. (2023) ran $2^{20}$ trials at $S = 2.0747$, which would need about $3\times10^{10}$; the event-ready tests (Hensen 2015, Rosenfeld 2017) reached $S$ = 2.2–2.4 but with hundreds to thousands of trials. A superconducting loophole-free link with $S$ raised to about 2.4 and $10^8$ trials, or $S \approx 2.6$ with $10^7$, would make the test decisive at the certified level. Changing the setting generators to draw from a common angle set costs nothing extra.
+The test needs a large $S$ in a loophole-free experiment, with enough trials to resolve the pair frequencies. At $S \approx 2.4$ about $1.7\times10^6$ trials decide it; at $S \approx 2.6$, about $3\times10^5$. Storz et al. (2023) ran $2^{20} \approx 10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. Raising that link's $S$ to about 2.4 at a similar number of trials would make the test decisive. The event-ready tests (Hensen 2015, Rosenfeld 2017) reached $S$ = 2.2–2.4 but with hundreds to thousands of trials. Drawing the settings from a common angle set costs nothing extra. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
 
-The setting logs of high-rate photonic tests are already precise enough ($5.6\times10^{-4}$ across pairs in Giustina et al. 2015), but those tests use two settings per side, non-maximally entangled states and about one pair per 300 trials, so the certified prediction does not apply to them.
+The setting logs of high-rate photonic tests are already precise enough ($5.6\times10^{-4}$ across pairs in Giustina et al. 2015), but those tests use two settings per side, non-maximally entangled states and about one pair per 300 trials, so the prediction does not apply to them.
 
 ## What it cannot test
 
