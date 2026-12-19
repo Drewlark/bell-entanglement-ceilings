@@ -37,7 +37,7 @@ We compare four weight classes on two 1+1D spacetime geometries with exact trans
 | **Pos-strict** ($w > 0$) | $w = \exp(u)$ | $P \propto \prod_p w_p$ | Smooth finite-temperature action (Perron–Frobenius) |
 | **Pos-zeros** ($w \ge 0$) | $w = \operatorname{ReLU}(u)^2$ | $P \propto \prod_p w_p$ | Hard-constraint / zero-temperature non-negative action |
 | **Signed-QP** ($w \in \mathbb{R}$) | $w = u$ | $P \propto \sum_\phi \prod_p w_p$, with $P(a,b\mid x,y) \ge 0$ | Signed quasi-probability weights |
-| **Signed-Feynman** ($w \in \mathbb{R}$) | $w = u$ | $P \propto \big|\sum_\phi \prod_p w_p\big|^2$ | Squared-amplitude interference |
+| **Signed-Feynman** ($w \in \mathbb{R}$) | $w = u$ | $P \propto \big\vert \sum_\phi \prod_p w_p\big\vert ^2$ | Squared-amplitude interference |
 
 Two setting conventions are kept strictly separate:
 - **Variant (i) (settings as dynamical fields):** $X, Y$ are variables inside the spacetime action; $P(x, y, a, b)$ is a marginal of one globally normalised Gibbs distribution.
@@ -88,7 +88,7 @@ Consider a rotation-covariant rotor model on $S^1$ with flip symmetry $M(\theta 
 
 The Fejér–Riesz numerical frontier (`spec_c_followups.py`, $N = 128$ circle) quantifies how slowly finite-bandwidth positive weights approach $\cos\Delta$, compared with degree-1 signed weights:
 
-| Model / degree $K$ | $1 - E(0)$ | $\max_\Delta |E(\Delta) - \cos\Delta|$ | CHSH $S$ | $Z_{\min}/Z_{\max}$ |
+| Model / degree $K$ | $1 - E(0)$ | $\max_\Delta \vert E(\Delta) - \cos\Delta\vert $ | CHSH $S$ | $Z_{\min}/Z_{\max}$ |
 |---|---|---|---|---|
 | Positive trig poly, $K = 1$ | $0.50000$ | $0.50000$ | $1.4142$ | $1.0000$ |
 | Positive trig poly, $K = 2$ | $0.10102$ | $0.10102$ | $2.8006$ | $0.8158$ |
@@ -127,7 +127,7 @@ Every control passed to machine precision:
 | **C2a** (fit all 16 angles to $\cos\Delta$): max err | $2.4\times 10^{-5}$ | $3.8\times 10^{-8}$ | $1.0\times 10^{-9}$ | $3.0\times 10^{-8}$ |
 | C2a: $E(0)$ / exact zeros / $Z_{\min}/Z_{\max}$ | $0.99998$ / 28 near-0 / $2.3\times 10^{-4}$ | $1.00000$ / 16 / $0.817$ | $1.00000$ / 0 / $0.842$ | $1.00000$ / 1 / $0.442$ |
 | **C2b** (max $S$ + MDL, no cosine): $S$ | $4.0000$ | $4.0000$ | $4.0037$ | $4.0000$ |
-| C2b: $\max|E - \cos|$ | $0.460$ | $0.460$ | $0.294$ | $0.453$ |
+| C2b: $\max\vert E - \cos\vert $ | $0.460$ | $0.460$ | $0.294$ | $0.453$ |
 | **C2c** (4 CHSH angles + **smoothness ON**): holdout max err | $0.0716$ | **$0.0107$** | $0.0067$ | $0.1277$ |
 | C2c (smoothness ON): $E(0)$ / $Z_{\min}/Z_{\max}$ | $0.928$ / $0.852$ | $0.989$ / $0.884$ | $1.000$ / $0.998$ | $0.872$ / $0.745$ |
 | **C2c** (4 CHSH angles, **smoothness OFF**, 10 runs): median holdout err | $1.226$ | $1.302$ | $0.972$ | $1.431$ |
@@ -154,7 +154,7 @@ This matches the exact spectral-gap law $(1 - \varepsilon_*)^d = 2.1 / (2\sqrt2)
 - **Symmetric $Z_{\min}/Z_{\max}$ floor:** On the $N = 16$ angle grid, symmetric rotor weights reproducing $\cos\Delta$ (max error $8.9\times 10^{-6}$) reach $Z_{\min}/Z_{\max} = 0.89104$. Warm-starting the general symmetric non-rotor class ($M_A = M_B$, not restricted to shift-invariant weights) from that exact rotor solution gives the same $Z_{\min}/Z_{\max} = 0.89104$, confirming consistency (and Proposition 2 rules out $Z_{\min}/Z_{\max} = 1$).
 - **Asymmetric trade-off ($I(s : X, Y)$ vs. $I(X : Y)$):** Dropping lab symmetry allows $Z$ to approach flatness ($I(X : Y) \to 0$) at the price of higher setting–state mutual information $I(s : X, Y)$. A monotone downward-warm-started sweep on $N = 16$, $q_s = 16$ (all points matching $\cos\Delta$ to max error $\le 6.5\times 10^{-5}$):
 
-| $\lambda_Z$ | $I(s : X, Y)$ (bits) | $I(X : Y)$ (bits) | $Z_{\min}/Z_{\max}$ | $\max |E - \cos|$ |
+| $\lambda_Z$ | $I(s : X, Y)$ (bits) | $I(X : Y)$ (bits) | $Z_{\min}/Z_{\max}$ | $\max \vert E - \cos\vert $ |
 |---|---|---|---|---|
 | $1000$ | $0.17532$ | $3.0\times 10^{-6}$ | $0.9929$ | $6.5\times 10^{-5}$ |
 | $100$ | $0.15918$ | $6.4\times 10^{-5}$ | $0.9739$ | $5.8\times 10^{-5}$ |
@@ -243,7 +243,7 @@ Does a local all-at-once action in Variant (i) pay the setting-complexity cost o
 
 | Pre-registered prediction | Outcome | Evidence |
 |---|---|---|
-| **P1** (`Pos-strict` bulk fades exponentially in $d$) | **Confirmed** | Perron–Frobenius gap $|\lambda_2/\lambda_1| = 1-\varepsilon$ drives $S(16) < 2$ for $\varepsilon = 0.05, 0.10$; Variant (i) thermal NM decays as $\exp(-c\,d^{\log_2 3})$. |
+| **P1** (`Pos-strict` bulk fades exponentially in $d$) | **Confirmed** | Perron–Frobenius gap $\vert \lambda_2/\lambda_1\vert  = 1-\varepsilon$ drives $S(16) < 2$ for $\varepsilon = 0.05, 0.10$; Variant (i) thermal NM decays as $\exp(-c\,d^{\log_2 3})$. |
 | **P2** (`Pos-zeros` sustains $S(d)$, $O(1/d)$ bulk softening tolerance) | **Confirmed** | 4-state PR box holds $S = 4$ at all $d$; softening the C2a cosine hit obeys $d\cdot\varepsilon_*(d) \to 0.2855$ across $d = 2\text{–}64$. |
 | **P3a–b** (`Pos-zeros` fits $\cos\Delta$ via half-circle zeros; max-$S$ + MDL overshoots $2\sqrt2$) | **Confirmed** | C2a MSE $2.4\times 10^{-16}$ with 16 zeros and $Z_{\min}/Z_{\max} = 0.817$; C2b reaches $S = 4.000$. |
 | **P3c** (C2c OOD holdout error $\ge 0.02$ for `Pos-zeros` with smoothness on) | **Falsified** | `Pos-zeros` reached held-out max error $0.0107$ ($E(0) = 0.989$). Smoothness-off rerun yields median error $1.302$, showing the smoothness prior drove the interpolation. |
