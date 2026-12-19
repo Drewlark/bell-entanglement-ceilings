@@ -1,5 +1,15 @@
 # Tight Bell–Entanglement Ceilings & Arithmetic No-Go Theorems
 
+## Headline: a falsifiable prediction
+
+> In a loophole-free Bell test where both labs draw uniformly from the same four angles, with a maximally entangled pair in every trial, quantum mechanics predicts the two labs' settings are statistically independent. Symmetric positive superdeterministic laws, with settings sampled by the global measure, predict they fail that independence test through excess coincidences. The fraction of trials in which both labs choose the same angle exceeds the product of the measured marginals by at least 0.28% at S ≈ 2.4 and 1.38% at Tsirelson's bound, provided the marginals are within 0.1% of uniform. The setting-pair frequencies also differ by at least 2.2% and 9.2% max to min. All bounds are certified in exact arithmetic. About 10⁶ trials resolve the S ≈ 2.4 case. No current experiment combines loophole-free operation, S ≳ 2.4 and that trial count.
+
+**In plain terms.** The laws in question fix the whole history at once with ordinary positive probabilities, treat the two labs alike, and let the same probability rule decide how often each setting is chosen. To beat Bell's limit such a law must make some setting pairs more frequent than others, and every such law makes the two labs choose the same angle slightly too often. A law that tried to hide the excess would have to make each lab's own choices uneven, and the experiment measures those too. Quantum mechanics predicts no excess, so the test tells the two apart. Other kinds of superdeterministic law are outside its reach (see *What it cannot test* in the proposal).
+
+**Status.** The class is an assumption. The bounds are dual certificates of semidefinite programs, checked in exact rational arithmetic (`verification/spacetime_action/allpairs_certificate.py`). A weaker analytic form, $S \le 2 + 4\delta(\Delta Z)$, is in Lean (`chsh_le_all_pairs`). Design, trial counts and scope: `notes/PROPOSAL_common_angle_bell_test.md`; derivation: `notes/NOTE_bell_experiments.md`, Section 3.
+
+---
+
 Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Python verification scripts for a series of exact results on:
 
 1. **Tight Device-Independent CHSH–Geometric-Entanglement Ceiling** (`NOTE_ceiling_theorem.md`, `CHSHCeiling.lean`, `JordanLemma.lean`, `TwoQubitSchmidt.lean`, `QuantumStrategyCHSH.lean`)
@@ -8,6 +18,7 @@ Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Py
 4. **Arithmetic No-Go for Exact Determinism in the Free T6 Quantum Cellular Automaton** (`NOTE_t6_arithmetic_nogo.md`, `T6ArithmeticNoGo.lean`)
 5. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
 6. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
+7. **A Falsifiable Prediction: Excess Setting Coincidences in a Common-Angle Bell Test** (`PROPOSAL_common_angle_bell_test.md`, `NOTE_bell_experiments.md`, `MeasurementDependence.lean`, `allpairs_certificate.py`)
 
 ## What this project is about
 
@@ -38,13 +49,14 @@ Costs are counted in **bits** of correlation (mutual information): roughly, how 
 | **Exactness is required.** Any small error per step along the path that carries the correlation compounds with distance, so the error a law can tolerate shrinks in proportion to the distance. Cosmic Bell tests then require the law to be essentially exact. Exact laws, such as reversible (permutation) cellular automata, meet this for free. | Numerical + on paper (`NOTE_spacetime_action.md`) |
 | **A shared past isn't enough by itself.** In chaotic reversible toy universes, correlation from a shared past survives in conserved quantities, like total energy, but disappears within a few steps from microscopic variables, the kind a Bell test uses. What survives is set once by the start, not renewed for each trial. A working superdeterministic start tolerates only O(1) errors in its entire backward light cone. | Numerical (`NOTE_scrambling_and_emitters.md`) |
 | **Complicated settings cost computation, for some kinds of law.** If each setting is computed from many independent random sources, a forward-in-time superdeterministic law must in effect predict that computation. All-at-once laws can avoid this, at the price of exactness. | Lean (core reduction) + on paper (`NOTE_spacetime_action.md`, `PROOF_feasibility.md`) |
+| **A falsifiable prediction.** For all-at-once laws with positive weights shared by both labs, a Bell test in which both labs choose from the same four angles must show them picking the same angle more often than independent choices allow: by at least 0.28% of trials at S ≈ 2.4 (headline above). Quantum mechanics predicts no excess. | Numerical, certified in exact arithmetic; Lean (a weaker analytic bound); assumption (the class) |
 | **Existing experiments already constrain some laws.** One recent test combined eight independent random sources into each setting (Storz et al., Nature 2023). A law that predicts each source with independent errors must then get each one right at least 83% of the time; combining more sources would push this towards 100%. | Lean (the bound) + published data (`NOTE_bell_experiments.md`) |
 
 ### What we have *not* shown
 
 - We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
 - We haven't found a simple law or simple starting state from which the quantum pattern emerges. That is the main open problem.
-- We have made no new prediction about nature yet. A first exclusion plot, in the style of tests of collapse models, now shows which classes of superdeterministic law existing experiments already rule out (`NOTE_bell_experiments.md`); the next step is a new Bell test that cuts into what is left. One candidate: settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
+- The one prediction (headline) covers a single class of law. Laws with different weights at the two labs, laws whose settings are fixed from outside rather than sampled by the law's own measure, and forward-in-time laws all escape it (`PROPOSAL_common_angle_bell_test.md`). An exclusion plot, in the style of tests of collapse models, shows which classes existing experiments already rule out (`NOTE_bell_experiments.md`). For forward-in-time laws the test that would cut further is settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
 
 ### Why it matters
 
