@@ -50,6 +50,6 @@ The setting logs of high-rate photonic tests are already precise enough ($5.6\ti
 ## What it cannot test
 
 - **Strongly asymmetric laws.** If the two labs' weights differ by more than about 20% per latent state at $S \approx 2.4$ (41% at Tsirelson's bound), the certified signature can vanish, and explicit laws with no signature exist at 35% (60%). Below that the signature shrinks but survives: at 10% asymmetry the equal-angle excess is still at least +0.21% at $S \approx 2.4$ (numerical; `NOTE_bell_experiments.md`, Section 3).
-- **Mirror-symmetric laws without reflection positivity**, such as a mirror that cuts bonds with a swap coupling across the cut, and flat-normaliser laws such as a transport chain: their setting frequencies can be flat.
+- **Mirror laws whose coupling across the mirror is not completely positive.** If the coupling is reflection positive, such a law with flat setting frequencies reaches exactly Tsirelson's bound and no further (`NOTE_reflection_positivity.md`); without reflection positivity (a swap coupling across the cut, say) it reaches 4. Flat-normaliser laws such as a transport chain also escape. All of these can keep their setting frequencies flat.
 - **Readings in which the settings are clamped** rather than sampled by the global measure: the setting frequencies then carry no information about $Z$.
 - **Forward-in-time laws**, which are tested instead by the number and combination of fresh sources (`NOTE_bell_experiments.md`, Section 6).

@@ -182,3 +182,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.sqrt_sum_sq_add_le
 #print axioms CorrelationBudget.l1_change_le
 #print axioms CorrelationBudget.chsh_le_all_pairs
+
+-- Reflection positivity gives Tsirelson's bound for mirror-symmetric positive laws
+#print axioms CorrelationBudget.crossForm_le_of_abs_le
+#print axioms CorrelationBudget.chsh_le_of_posSemidef
+#print axioms CorrelationBudget.crossForm_nonneg_of_posSemidef
+#print axioms CorrelationBudget.reflection_positive_chsh_le
