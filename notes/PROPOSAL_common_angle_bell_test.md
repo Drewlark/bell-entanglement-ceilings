@@ -15,13 +15,13 @@ Every existing test uses two settings per side and logs four pairs. The class ca
 ## Predictions
 
 - **Quantum mechanics**, and any law whose settings are independent of the hidden state: the $N^2$ setting-pair frequencies are flat up to sampling error.
-- **The symmetric positive class**, assuming the global measure samples the settings: to reproduce the full table on every pair, the setting-pair frequencies must vary by at least $\Delta Z$ (computed (script), `verification/spacetime_action/allpairs_sdp.py`). The table is a maximally entangled pair with visibility $V$ (white noise) on the four shared canonical angles, and $S = 2\sqrt2\,V$. At $V = 1$ the value is exact; below it, a certified lower bound.
+- **The symmetric positive class**, assuming the global measure samples the settings: to reproduce the full table on every pair, the setting-pair frequencies must vary by at least $\Delta Z$. The table is a maximally entangled pair with visibility $V$ (white noise) on the four shared canonical angles, so $S = 2\sqrt2\,V$. Each value is certified by a dual certificate verified in exact rational arithmetic (`verification/spacetime_action/allpairs_certificate.py`). At $V = 1$ the value is the exact minimum; below it, a lower bound from a relaxation whose validity is argued in `NOTE_bell_experiments.md`, Section 3.
 
-| $S$ | $2\sqrt2$ | 2.6 | 2.4 | 2.2 | 2.0747 |
+| $S$ | $2\sqrt2$ | 2.602 | 2.404 | 2.206 | 2.0747 |
 |---|---|---|---|---|---|
-| $V$ | 1 | 0.919 | 0.849 | 0.778 | 0.734 |
-| least $\Delta Z$ | 9.17% (exact) | 4.89% | 2.15% | 0.52% | 0.071% |
-| trials needed, $N = 4$ | $9.5\times10^4$ | $3.4\times10^5$ | $1.7\times10^6$ | $2.9\times10^7$ | $1.6\times10^9$ |
+| $V$ | 1 | 0.92 | 0.85 | 0.78 | 0.7335 |
+| least $\Delta Z$ | 9.17% (exact) | 4.93% | 2.20% | 0.56% | 0.071% |
+| trials needed, $N = 4$ | $9.5\times10^4$ | $3.3\times10^5$ | $1.7\times10^6$ | $2.6\times10^7$ | $1.6\times10^9$ |
 
 "Trials needed" is for a 5σ separation of the rarest and most common pair, $N_{\text{trials}} \gtrsim 50\,N^2/\Delta Z^2$ (computed). The prediction has a shape as well as a size: at $V = 1$ the least-varying law makes every equal-angle pair about 10% more frequent than every unequal pair. With eight shared angles the least variation at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
 
@@ -29,7 +29,7 @@ If only the CHSH value is used, not the full table, a weaker bound holds for any
 
 ## Feasibility
 
-The test needs a large $S$ in a loophole-free experiment, with enough trials to resolve the pair frequencies. At $S \approx 2.4$ about $1.7\times10^6$ trials decide it; at $S \approx 2.6$, about $3\times10^5$. Storz et al. (2023) ran $2^{20} \approx 10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. Raising that link's $S$ to about 2.4 at a similar number of trials would make the test decisive. The event-ready tests (Hensen 2015, Rosenfeld 2017) reached $S$ = 2.2–2.4 but with hundreds to thousands of trials. Drawing the settings from a common angle set costs nothing extra. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
+The test needs three things at once: a loophole-free experiment, a CHSH value of about 2.4 or more, and of order $10^6$ trials ($1.7\times10^6$ at $S = 2.404$; $3.3\times10^5$ at $S = 2.602$). No existing experiment combines them. Storz et al. (2023) ran about $10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. The event-ready atom and NV tests (Rosenfeld 2017, Hensen 2015) reach $S$ = 2.2–2.4, but with $10^2$–$10^4$ trials. So the test is a requirement that no current platform meets, not a small upgrade of one. Drawing the settings from a common angle set costs nothing extra once such a platform exists. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
 
 The setting logs of high-rate photonic tests are already precise enough ($5.6\times10^{-4}$ across pairs in Giustina et al. 2015), but those tests use two settings per side, non-maximally entangled states and about one pair per 300 trials, so the prediction does not apply to them.
 
