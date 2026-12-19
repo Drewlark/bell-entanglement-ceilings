@@ -2,12 +2,12 @@
 
 18 December 2026.
 
-Companion to `notes/NOTE_emulators.md`, `notes/NOTE_bell_trial_prices.md`, and `notes/NOTE_spacetime_action.md`. All numbers are reproduced by two self-contained NumPy-only scripts: `verification/emulators/scrambling_q2r.py` (~1.3 min on CPU, discrete reversible 2D Q2R) and `verification/emulators/hamiltonian_emitter_check.py` (~26 s on CPU, continuous symplectic Hamiltonian XY rotor chain).
+Companion to `notes/NOTE_emulators.md`, `notes/NOTE_bell_trial_prices.md`, `notes/NOTE_spacetime_action.md`, and `notes/NOTE_bell_experiments.md`. All numbers are reproduced by five self-contained NumPy-only scripts under `verification/emulators/`: `scrambling_q2r.py` (~1.3 min on CPU), `hamiltonian_emitter_check.py` (~26 s), `reversible_heredity_vs_bell.py` (~4 min), `inflated_emitter_bell.py` (~17 s), and `inflated_emitter_xy_check.py` (~70 s).
 
 ## Status
 
-- **Numerical (`verification/emulators/scrambling_q2r.py`, `hamiltonian_emitter_check.py`):** every table below is from exact, verified time-reversible simulations (discrete 2D Q2R and continuous symplectic Störmer–Verlet XY rotors; zero sampling approximation in the dynamics; autocorrelation-preserving cross-universe nulls on all within-run statistics).
-- **Scope:** tested on two distinct reversible chaotic dynamics (one discrete binary CA, one continuous symplectic Hamiltonian lattice) and one family of equal-mean / dipole initial states. Serves as a concrete toy test of whether generic shared-past correlations reach Bell-test setting variables in usable form, and how sensitive a back-propagated superdeterministic start is to initial-slice perturbations.
+- **Numerical (`verification/emulators/scrambling_q2r.py`, `hamiltonian_emitter_check.py`, `reversible_heredity_vs_bell.py`, `inflated_emitter_bell.py`, `inflated_emitter_xy_check.py`):** every table below is from exact, verified time-reversible simulations (discrete 2D Q2R, discrete 7-state bijective Margolus lattice gas, and continuous symplectic Störmer–Verlet 1D/2D XY rotors; zero sampling approximation in the dynamics; autocorrelation-preserving cross-universe nulls on all within-run statistics).
+- **Scope:** tested on distinct reversible chaotic dynamics (discrete cellular automata and continuous symplectic Hamiltonian lattices). Sections 1–4 test generic shared-past starts and back-propagated starts; Section 5 separates macrostate typicality from local perturbation fragility for plant-and-reverse starts alongside heritable replicators; Section 6 connects forward inflation-style early states (F1.4 / B2) to chaotic emitters and states the resulting single-source exclusion entry against Rauch et al. (2018).
 
 ## Question
 
@@ -201,4 +201,100 @@ Because Q2R is reversible, a *special* start that produces $S = 2\sqrt2$ at time
 
 **Takeaway:** In a discrete local reversible CA, tolerated start-up noise does not decay exponentially in $t$; it obeys the **inverse backward light-cone volume law**
 $$\varepsilon_*(t)\cdot A_{\text{dmg}}(t) \;\approx\; 0.22,$$
-meaning the start tolerates at most $O(1)$ bit-flip defects across the entire backward butterfly light cone ($\sim t^{-D}$ in $D$ spatial dimensions prior to finite-size saturation). In the emitter-plus-channel model, free-streaming ballistic flight ($t_{\text{prop}} = 50$) costs nothing ($t_{\text{emit}} = 0$ retains $\varepsilon_* = 0.051$), and the entire sensitivity sits inside the chaotic emitter prior to emission. Plain description length calls a back-propagated start short ("run $F^{-t}$ on a planted state"), whereas time-bounded description length and defect tolerance both scale with the backward light-cone volume.
+meaning the start tolerates at most $O(1)$ bit-flip defects across the entire backward butterfly light cone ($\sim t^{-D}$ in $D$ spatial dimensions prior to finite-size saturation). In the emitter-plus-channel model, free-streaming ballistic flight ($t_{\text{prop}} = 50$) costs nothing ($t_{\text{emit}} = 0$ retains $\varepsilon_* = 0.051$), and the entire sensitivity sits inside the chaotic emitter prior to emission. Plain description length calls a back-propagated start short ("run $F^{-t}$ on a planted state"), whereas time-bounded description length and defect tolerance both scale with the backward light-cone volume. As Section 5 confirms with explicit local and random controls, this inverse-cone fragility belongs to fine-grained back-propagated final conditions in general, not to Bell statistics specifically.
+
+---
+
+## 5. Typicality vs. Local Fragility: Heritable Replicators and Plant-and-Reverse Conditions
+
+To separate **typicality** (what fraction of starts in a low-entropy macrostate produce an outcome) from **local neighbourhood fragility** (how much perturbation a single working start tolerates), `verification/emulators/reversible_heredity_vs_bell.py` puts three outcomes in one exact bijective 2D universe ($48\times 48$ torus, 7 states/cell: `Void, Fuel, Heat, Seed` plus three competing heritable replicator lineages $R_1, R_2, R_3$; exact $7^4 = 2401$ Margolus $2\times 2$ block permutation verified $F^{-1}\circ F = \text{id}$ to zero bit errors):
+- **Initial macrostate:** a compact $24\times 24$ pure-fuel cloud at density $\rho_F = 0.20$ surrounded by `Void` (zero initial `Heat`, `Seed`, or `R_k`). Rare 4-body spontaneous nucleation $(F,F,F,F) \leftrightarrow (I,W,W,W)$ averages $2.62$ net events per run and triggers heritable 2-body autocatalysis ($\{R_k, F, 0, 0\} \leftrightarrow \{R_k, R_k, W, 0\}$; $19.7\times$ amplification over the no-autocatalysis control, $99.3$ vs. $5.03$ replicators at $t = 60$).
+- **Non-confounded perturbations:** Channel A flips strictly within `{Void, Fuel, Heat}` (never creating seeds or replicators at $t = 0$) and is applied identically to all three outcomes; Channel B resamples cloud cells strictly within `{Void, Fuel}` at $\rho_F = 0.20$ (macrostate-preserving; $\varepsilon = 1$ is an independent fresh draw).
+- **Balanced readout for Outcome 3:** four 4-fold symmetric, 16-cell-separated $8\times 8$ occupancy-parity blocks `(8,8), (32,32), (8,32), (32,8)` ($N = 1600$ unplanted `s_boom` runs at $t = 60$). Unplanted marginals are `X = 0.5006, Y = 0.4938, A = 0.5112, B = 0.4763` ($\text{SE} = 0.0125$, all within $\pm 1.9\sigma$ of $0.50$); all six pairwise correlations lie within $\pm 2.0\sigma$ of $0$ (`XY = +0.0088`, `XA = -0.0187`, `XB = +0.0262`, `YA = -0.0075`, `YB = -0.0500`, `AB = +0.0225`, $\text{SE} = 0.0250$); and $S_{\text{bg}} = +0.1686 \pm 0.0999$ ($z = +1.69$).
+
+### 5a. Scope and controls for plant-and-reverse tables
+
+**Scope:** Outcome 3 tests **plant-and-reverse starts** specifically—writing four final-slice block parities at $t = 60$ and pulling back via $F^{-t}$. It does *not* cover forward inflation/Janus starts, which beat post-inflation site noise by stretching a pre-inflation patch (Theorem F1.4 in `notes/PROOF_feasibility.md` and the B2 Baxter–Wu stretch run) and are tested directly in Section 6.
+
+Planting three tables at identical positions at $t = 60$—Tsirelson ($S_0 = +2.9005 \pm 0.0690$), a local control ($A = B$ uniform, $S_0 = +2.0000$), and a random control ($S_0 = -0.0296 \pm 0.1001$)—produces indistinguishable backward damage cones $A_{\text{dmg}}(t)$ and indistinguishable perturbation thresholds (4-bit exact-tuple survival $\ge 0.75$ and proportional CHSH retention $S \ge 2.10$ for Tsirelson vs. $S \ge 1.485$ for local):
+
+| $t$ | $A_{\text{dmg}}$ (Tsir) | $A_{\text{dmg}}$ (Local) | $A_{\text{dmg}}$ (Rand) | $\varepsilon_*^{\text{surv}}$ (Tsir / Local / Rand) | $\varepsilon_*^{\text{surv}}\cdot A$ (T / L / R) | $\varepsilon_*^{\text{CHSH}}$ (Tsir / Local) |
+|---|---|---|---|---|---|---|
+| $1$ | $243.0$ | $215.1$ | $256.5$ | $0.00122$ / $0.00112$ / $0.00119$ | $0.30$ / $0.24$ / $0.31$ | $0.00088$ / $0.00109$ |
+| $4$ | $567.9$ | $467.1$ | $559.8$ | $0.00065$ / $0.00063$ / $0.00064$ | $0.37$ / $0.29$ / $0.36$ | $0.00048$ / $0.00056$ |
+| $8$ | $943.2$ | $956.7$ | $934.2$ | $0.00034$ / $0.00038$ / $0.00032$ | $0.32$ / $0.37$ / $0.30$ | $0.00026$ / $0.00048$ |
+| $16$ | $1740.6$ | $1761.3$ | $1773.9$ | $0.00018$ / $0.00018$ / $0.00017$ | $0.30$ / $0.31$ / $0.30$ | $0.00016$ / $0.00019$ |
+| $24$ | $2019.6$ | $2035.8$ | $2027.7$ | $0.00015$ / $0.00014$ / $0.00014$ | $0.29$ / $0.29$ / $0.27$ | $0.00015$ / $0.00013$ |
+| $60$ | $2041.2$ | $2043.0$ | $2059.2$ | $0.00013$ / $0.00014$ / $0.00014$ | $0.26$ / $0.28$ / $0.28$ | $0.00013$ / $0.00014$ |
+
+The dynamical result is the growth of the backward damage cone $A_{\text{dmg}}(t)$ to torus saturation ($\sim 2040 / 2304$ cells by $t = 24\text{–}60$). The near-constant product $\varepsilon_*\cdot A_{\text{dmg}} \approx 0.26\text{–}0.35$ is threshold arithmetic ($\ln(1/0.75) = 0.288$ for tuple survival; between $\frac12\ln(S_0/S_{\text{th}})$ and $\ln(S_0/S_{\text{th}})$ for CHSH), not a Bell-specific dynamical invariant.
+
+**Macrostate membership check ($t = 60$ pullback):** Back-propagating a modified $t = 60$ slice pulls `s_init` **outside** the initial pure-fuel macrostate in every modified trial (`92.7%` Tsirelson, `93.0%` local, `93.7%` random; matching $1 - 2^{-4} = 0.9375$ where at least one of the 4 parity bits had to be toggled), introducing $\approx 200$ violating cells (`~108` non-void outside the cloud and `~92` `Heat/Seed/Replicator` cells inside the cloud; total `[W, I, R] = [84, 20, 94]`, Hamming distance `~290` from `s_bg`), identically across all three tables.
+
+### 5b. Summary comparison (typicality vs. local fragility)
+
+| Outcome at $t = 60$ | Macrostate typicality | Source / assumption | $A_{\text{dmg}}$ (Ch A) | Local $\varepsilon_*$ (Ch A) | In pure-fuel macrostate? |
+|---|---|---|---|---|---|
+| **1. Some heritable lineage blooms** ($\sum_k R_k \ge 50$) | **$0.995$** | Measured ($N = 400$, $\rho_F = 0.20$) | $14.4$ cells (aborted rare nucleation; $0/317$ within 10% of 50) | $P \ge 0.959$ across $\varepsilon \in [0, 0.67]$ (Ch B: $P \ge 0.978$ across $[0, 1]$) | Yes |
+| **2. This specific lineage ($w_0$) wins** | **$\approx 1/3$** (`[0.385, 0.388, 0.228]`) | Measured ($317/400$ decisive starts; Ch B $\varepsilon=1$ match $0.331$) | $206.5$ cells | Halfway at $\varepsilon_* \approx 0.006$ ($\lesssim 0.005$ for late nucleation $t_{\text{first}} \ge 6$) | Yes |
+| **3a. Plant-and-reverse Tsirelson** ($S_0 = 2.90$) | $\le 2^{-0.046 M}$ (all local laws); $\approx 2^{-0.40 M}$ (fair-coin readout here) | **Theorem cited** (`AdaptiveCount.lean`, not measured here; assumes uniform, independent settings under macrostate measure) | $2041.2$ cells ($t = 60$) | $1.27\times 10^{-4}$ (surv) / $1.29\times 10^{-4}$ (CHSH) | **No** ($92.7\%$ outside; $199.5$ violating cells) |
+| **3b. Plant-and-reverse Local** ($S_0 = 2.00$) | $O(1)$ only for a law building in a local strategy; $\approx 2^{-0.19 M}$ for fair-coin readout here | Control planted at identical positions | $2043.0$ cells ($t = 60$) | $1.39\times 10^{-4}$ (surv) / $1.37\times 10^{-4}$ (CHSH) | **No** ($93.0\%$ outside; $200.3$ violating cells) |
+| **3c. Plant-and-reverse Random** ($S_0 = -0.03$) | $1$ (generic random bits) | Control planted at identical positions | $2059.2$ cells ($t = 60$) | $1.36\times 10^{-4}$ (surv) | **No** ($93.7\%$ outside; $202.3$ violating cells) |
+
+*(Threshold-proximity check on `A_dmg(bloom) = 14.4`: `0/317` decisive starts sit within 10% of `50` (`min = 71`, 5th pct `85.0`, median `100.0`). The `32` bloom failures across `40 × 128` single-cell probes occurred on `10/40` starts whose unperturbed totals were `79–108` and collapsed to median `12.5` (`min = 0`), reflecting aborted rare nucleation rather than threshold-edge jitter.)*
+
+**Conclusion for Section 5:** Local backward-cone fragility belongs to fine-grained plant-and-reverse final conditions in general, not to Bell violations specifically. What separates Tsirelson Bell statistics from coarse emergent blooms (`0.995`), specific lineage winners (`~1/3`), and laws implementing local strategies is **macrostate typicality**—specifically the cited counting theorem (`AdaptiveCount.lean`), which bounds the fraction of starts in any macrostate with uniform, independent settings achieving $M$ Tsirelson trials by $\le 2^{-0.046 M}$ over all local laws (and $\approx 2^{-0.40 M}$ vs. $\approx 2^{-0.19 M}$ for $S = 2$ when the unplanted readout bits are fair coins).
+
+---
+
+## 6. Forward Inflation-Style Early States Through Chaotic Emitters
+
+Theorem F1.4 (`notes/PROOF_feasibility.md`) and the B2 Baxter–Wu stretch run show that stretching a noise-free early patch before later noise arrives beats post-inflation site noise and makes $S$ independent of separation, moving the $0.046$-bit/trial cost into the early patch's entropy budget $H(P) \ge M\cdot I_{\min}(S)$. Those earlier runs read settings directly from the stretched patch. Here we test the downstream step: evolving the stretched patch through **chaotic time-reversible emitters** and measuring single-universe $S$ across $M$ trials on **two independent reversible dynamics**:
+1. **Discrete 2D Q2R** (`verification/emulators/inflated_emitter_bell.py`, 17 s on CPU);
+2. **Continuous symplectic 2D Hamiltonian XY rotors** (`verification/emulators/inflated_emitter_xy_check.py`, 70 s on CPU; Störmer–Verlet $\Delta t = 0.12$, 100-step phase-space reversibility error $\le 7.0\times 10^{-11}$, $|\Delta E/E| \le 2.2\times 10^{-3}$).
+
+### 6a. Pre-inflation patch entropy and direct baseline
+
+Thermodynamic integration of the 2D Baxter–Wu model from $\beta = 0$ gives **$s_{\text{BW}}(1.05\,T_c) = 0.6736$ bits/spin** (ground-state check at $T = 0.50\,T_c$: `0.0003` bits/spin vs. exact `0.0000`). Across $U = 16$ independent $36\times 36$ patches ($H_{\text{patch}} = 873.0$ bits), computing $S = 2 - \mathbb{E}[\Lambda \mid x=0,y=1] + \mathbb{E}[\Lambda \mid x=1,y=1]$ strictly inside each universe:
+- **Strictly disjoint triangles ($g = 2$, $M = 324$ trials/universe, 0 shared patch spins):** direct $S = 2.920 \pm 0.143$ ($P(S>2) = 1.00$), $H/M = 2.694$ bits/trial ($46.4\times$ above $I_{\min}(2.92) = 0.0581$; $58.2\times$ the Tsirelson $0.04627$-bit floor).
+- **Overlapping triangles ($g = 1$, $M = 1225$ trials/universe):** direct $S = 2.954 \pm 0.126$, $H/M = 0.713$ bits/trial ($11.3\times$ above $I_{\min}(2.95) = 0.0628$; $15.4\times$ the Tsirelson floor).
+
+*(These $15\text{–}58\times$ overhead figures are specific to the B2 Baxter–Wu construction, which spends its patch entropy inefficiently; they are upper bounds on what this route needs, not estimates of the minimum.)*
+
+### 6b. Multi-source (distinct domain per trial) vs. single-source (one emitter per wing)
+
+For isolated $f = 8$ emitters ($g = 2$, $M = 324$ disjoint trials/universe, $U = 16$), we compare **multi-source / per-wing** readout (each trial draws from a different stretched $8\times 8$ domain, thresholded against one run-wide median) against **single-source / per-emitter** readout (trials come from one emitter per wing over a $W_{\text{cal}} = 64$ window):
+
+| Dynamics & encoding | Multi-source $t = 0$ (full / $4\times 4$) | Multi-source mid-$t$ (full / $4\times 4$) | Multi-source late-$t$ (full / $4\times 4$) | **Single-source per-emitter** ($W_{\text{cal}} = 64$) |
+|---|---|---|---|---|
+| **2D Q2R — spin, hot ergodic** ($p = 0.25/0.75$) | $2.79$ / $2.75$ | $2.17$ / $2.10$ ($t=5$) | **$1.95$ / $1.96$** ($t=80$) | **$1.945 \pm 0.167$** ($\gamma = -0.011$) |
+| **2D Q2R — spin, cold ordered** ($p = 0.08/0.92$) | $2.80$ / $2.76$ | $2.78$ / $2.75$ ($t=5$) | **$2.78$ / $2.76$** ($t=80$) | **$1.972 \pm 0.158$** ($\gamma = -0.013$) |
+| **2D Q2R — energy, hot ergodic** ($p = 0.13$ vs $0.37$) | $2.74$ / $2.44$ | $2.75$ / $2.41$ ($t=5$) | **$2.75$ / $2.54$** ($t=80$) | **$1.977 \pm 0.161$** ($\gamma = -0.017$) |
+| **2D XY — orientation, hot disordered** ($T = 2.0 > T_{\text{BKT}}$) | $2.77$ / $2.78$ | $2.21$ / $2.12$ ($t=6$) | **$1.99$ / $1.99$** ($t=24$) | **$2.046 \pm 0.191$** ($\gamma = +0.016$) |
+| **2D XY — orientation, cold ordered** ($T = 0.25 < T_{\text{BKT}}$) | $2.80$ / $2.76$ | $2.78$ / $2.78$ ($t=6$) | $2.14$ / $2.15$ ($t=24$) | **$2.157 \pm 0.191$**\* (endpoint drift; see below) |
+| **2D XY — energy, hot chaotic** ($T = 1.2$ vs $3.0 > T_{\text{BKT}}$) | $2.75$ / $2.37$ | $2.75$ / $2.40$ ($t=6$) | **$2.75$ / $2.35$** ($t=24$) | **$1.953 \pm 0.172$** ($\gamma = -0.015$) |
+
+*\*Cold-XY endpoint (`2.157 ± 0.191`, $\gamma = +0.068$):* In an isolated $8\times 8$ continuous XY block, conserved total angular momentum $P_{\text{tot}} = \sum p_i$ drives a steady center-of-mass phase drift $\bar\theta(t) = \bar\theta(0) + \Omega t$ across the calibration window ($\Delta t = 30.7$). Evaluating the *last* sample against the window median therefore picks up a monotone drift (`corr(end, X_p) = -0.41`) that flips $X$ and $Y$ together—a visible $\Delta Z$ drift signature in setting logs. **Post-hoc diagnostics** chosen after inspecting this anomaly confirm the cause: evaluating the symmetric mid-window sample gives $S = 2.025$ ($1.959$ after aging to $800$ burn-in steps), pinning the zero mode ($P_{\text{tot}} = 0$) gives $S = 1.967$, and consecutive-sample high-pass differencing gives $S = 2.029$.
+
+### 6c. Causally separated contiguous sheets (inter-domain mixing)
+
+Placing Wing A, Wing B, and $\Lambda$ on three **separate** contiguous $(18f)\times(18f)$ sheets (zero cross-wing causal contact, conserved energy encoding, multi-source per-wing readout) shows how internal mixing within a wing erases domain boundaries:
+- **Contiguous 2D Q2R ($g = 2$, $M = 324$):** $S_{XY}(\text{blk})$ crosses $2.00$ at $t \approx 5$ ($f = 4$: $2.31 \to 2.00$), $t \approx 40$ ($f = 8$: $2.75 \to 2.04$), and $t \approx 320$ ($f = 16$: $2.76 \to 2.01$). The crossing time scales roughly as **$f^3$** ($\times 8$ per doubling); we report this scaling empirically without attributing it to pure $f^2/D$ diffusion (finite-size initial SNR at $f = 4$ and slower transport in cold domains are not separated here). Late-time dips to $S \approx 1.85$ arise from Baxter–Wu's distance-3 same-sublattice 2-point correlation (`+0.176`), which leaks into smoothed $X, Y$ (`E[X_sm Y_sm] = +0.36`, a visible $\Delta Z$ signature).
+- **Contiguous 2D XY ($T = 1.2$ vs. $3.0$, $g = 2$):** at $f = 4$, energy contrast `corr_E` decays $+0.692 \to +0.487\;(t=12) \to +0.281\;(t=48)$ with $S_{XY}(\text{blk}) = 2.375 \to 2.010$; at $f = 8$, `corr_E` decays $+0.885 \to +0.782\;(t=24) \to +0.704\;(t=48)$ with $S_{XY}(\text{blk}) = 2.755 \to 2.398$.
+
+In all tested configurations, single-universe $S > 2$ survived chaotic emission only when (a) the stretched patch imprinted on a conserved density or slow order parameter, (b) consecutive trials drew from **distinct** stretched domains against a run-wide threshold, and (c) internal inter-domain mixing had not yet erased domain boundaries.
+
+### 6d. Exclusion entry and general mechanism
+
+**Exclusion Entry — Forward Inflated Early State Feeding Chaotic Emitters**
+- **Model class:** Pre-inflation correlated patch (2D Baxter–Wu at $T = 1.05\,T_c$, stretched by $f$, B2-style measurement dependence) feeding chaotic time-reversible emitters, tested across discrete 2D Q2R and continuous symplectic 2D Hamiltonian XY rotors.
+- **Experiment:** Rauch et al., *Phys. Rev. Lett.* **121**, 080403 (2018), `arXiv:1808.05966` (verified from source in `notes/NOTE_bell_experiments.md` and `verification/experiments/bell_experiments.json`) — **one fixed high-redshift quasar per wing**, many photons per quasar, real-time wavelength settings yielding $S = 2.6457$ (pair 1, 17,633 coincidences, 7.78 Gyr nearer lookback, $9.3\sigma$, joint fractions `0.1486, 0.2774, 0.2018, 0.3721`, $\chi^2$ independence $p = 0.698$) and $S = 2.6281$ (pair 2, 12,420 coincidences, 3.22 Gyr nearer lookback).
+- **Operative condition (one source per wing):** The exclusion rests on **all trials on a wing coming from one source**, not on whether each dichroic cutoff was median-calibrated per quasar. With one source per wing, any correlation stored in modes slower than the run is constant across the run: left uncalibrated, it appears only as a fixed marginal bias in the setting frequencies (as in Rauch's non-uniform pair fractions), not as trial-to-trial variation, so it still cannot produce Bell violation; per-source calibration merely re-centres it.
+- **Verdict:** **Excluded** within the tested model class by Rauch et al. (2018). Single-source runs drop to $S = 1.95\text{–}2.05$ across all stationary encodings in both Q2R and 2D XY (with the sole non-stationary cold-XY endpoint `2.157` traced to a conserved-momentum zero-mode drift that would itself appear in setting logs as a $\Delta Z$ shift).
+- **Testable design prediction:** This model class predicts Bell violation when each trial draws from a different stretched source (multi-source run) and none when all trials on a wing share one source (single-source run). Quantum mechanics predicts no difference, and existing single-quasar-per-side data already match quantum mechanics.
+
+**General structural mechanism and open loopholes:** Although the numerical test uses a specific pre-inflation start (Baxter–Wu with B2-style measurement dependence), the underlying obstruction is general:
+1. Any correlation stored in emitter modes **slower than the experimental run** (conserved densities, order parameters, stretched large-scale modes) is effectively constant within a single-source run and cannot supply trial-to-trial setting variation (with or without calibration).
+2. Any correlation stored in **faster modes** (photon-to-photon colour or polarisation microphysics) must survive the emitter's chaotic scrambling. Any intermediate-timescale drift appears directly in setting logs as a time-varying $\Delta Z$ bias.
+
+What remains open for a deterministic superdeterministic account of single-source cosmic Bell tests is therefore one of two specific loopholes: **(a) non-chaotic, integrable emitters** that do not scramble fast modes, or **(b) a special start arranged inside each emission event's backward light cone** (returning to the special-start class rather than the simple inflated-patch picture).
