@@ -18,7 +18,8 @@ angles is pinned to the cosine (CHSH rigidity); (c) with eight angles, the corre
 LP maximum over symmetric non-negative W; (e) the flat-Z V = 1 quantum table, used as K, is singular; (f) adding
 rotation covariance still leaves the correlator at pi/8 free between -cos(pi/8) and +cos(pi/8); (g) every positive
 semidefinite symmetric 0/1 matrix up to 6x6 is a sum of all-ones blocks, so an exact law's reflection-positive
-crossing is completely positive.
+crossing is completely positive; (h) the harmonics cos(k D) that saturate the canonical CHSH are exactly k = 1 or 7
+mod 8, so only a faithful two-dimensional rotation representation (k = 1) singles out the cosine.
 
 Requires cvxpy with Clarabel (solver tolerance about 1e-8). Runtime: about 10 s. Plan and verdicts:
 PLAN_symmetry_scope.md (project workspace).
@@ -109,6 +110,12 @@ def main():
     print(f"(f) with rotation covariance as well: E(0, pi/8) in [{lo:+.4f}, {hi:+.4f}]"
           f"   (cos(D) and cos(7D) both saturate; cos(pi/8) = {math.cos(math.pi / 8):.4f})")
     assert abs(hi - math.cos(math.pi / 8)) < 1e-4 and abs(lo + math.cos(math.pi / 8)) < 1e-4
+
+    # (h) harmonics: a rotation representation on the reflection-positivity space gives E = sum_k p_k cos(k D);
+    # the canonical CHSH value of cos(k D) is 3 cos(k pi/4) - cos(3 k pi/4)
+    sat = [k for k in range(65) if abs(3 * math.cos(k * math.pi / 4) - math.cos(3 * k * math.pi / 4) - 2 * math.sqrt(2)) < 1e-12]
+    print(f"(h) harmonics k <= 64 whose canonical CHSH value is 2 sqrt 2: {sat}")
+    assert sat == [k for k in range(65) if k % 8 in (1, 7)]
 
     # (g) exact laws: a symmetric 0/1 matrix that is PSD is a sum of all-ones blocks, hence completely positive
     for k in range(2, 7):
