@@ -14,30 +14,36 @@ Every existing test uses two settings per side and logs four pairs. The class ca
 
 ## Predictions
 
-- **Quantum mechanics**, and any law whose settings are independent of the hidden state: the $N^2$ setting-pair frequencies are flat up to sampling error.
-- **The symmetric positive class**, assuming the global measure samples the settings: to reproduce the full table on every pair, the setting-pair frequencies must vary by at least $\Delta Z$. The table is a maximally entangled pair with visibility $V$ (white noise) on the four shared canonical angles, so $S = 2\sqrt2\,V$. Each value is certified by a dual certificate verified in exact rational arithmetic (`verification/spacetime_action/allpairs_certificate.py`). At $V = 1$ the value is the exact minimum; below it, a lower bound from a relaxation whose validity is argued in `NOTE_bell_experiments.md`, Section 3.
+The prediction is a test of setting independence, which Bell tests already run, with a shared angle set and a specific direction and size.
 
-| $S$ | $2\sqrt2$ | 2.602 | 2.404 | 2.206 | 2.0747 |
-|---|---|---|---|---|---|
-| $V$ | 1 | 0.92 | 0.85 | 0.78 | 0.7335 |
-| least spread $\Delta Z$ (max to min) | 9.17% (exact) | 4.93% | 2.20% | 0.56% | 0.071% |
-| least equal-angle fraction (QM: 25%) | 26.38% | 25.67% | 25.28% | 25.07% | – |
-| trials, contrast test | $4.9\times10^4$ | $2.0\times10^5$ | $1.1\times10^6$ | $1.9\times10^7$ | – |
-| trials, spread test | $2.4\times10^5$ | $8.4\times10^5$ | $4.2\times10^6$ | $6.6\times10^7$ | $4.0\times10^9$ |
+- **Quantum mechanics**, and any law whose settings are independent of the hidden state: the two labs' settings are statistically independent. In particular, the fraction of trials in which both choose the same angle equals $\sum_i p_A(i)\,p_B(i)$, the product of their measured marginals, whatever the generators' small biases.
+- **The symmetric positive class**, assuming the global measure samples the settings: the settings fail that test through excess coincidences. Write $f_{\text{eq}}$ for the observed fraction of equal-angle trials and $\hat p_A, \hat p_B$ for the measured marginals. Then
 
-Both kinds of bound are certified in exact arithmetic. The spread says the frequencies must vary by at least $\Delta Z$; a second certificate fixes the direction, that every law in the class over-represents equal-angle pairs on average. The least-varying law puts all its excess there: every equal-angle pair about 10% more frequent than every unequal one at $V = 1$. Other laws in the class may vary more, in other patterns, but none under-represents equal-angle pairs on average.
+$$E = f_{\text{eq}} - \sum_i \hat p_A(i)\,\hat p_B(i)$$
 
-Two pre-registered tests follow (computed):
-- **Contrast test.** The fraction of trials in which both labs chose the same angle, against 25%. This is one statistic, so there is no look-elsewhere correction. One-sided 5σ with 97.7% power needs $N \gtrsim 261/D^2$.
-- **Spread test.** The max-to-min spread across all 16 cells. Including the look-elsewhere correction (a union bound over the 240 ordered pairs of cells at 5σ) and the same power needs $N \gtrsim 2032/\Delta Z^2$.
+is at least the certified value below, provided the measured marginals are within $\varepsilon$ of $\tfrac14$. The table is a maximally entangled pair with visibility $V$ (white noise) on the four shared canonical angles, so $S = 2\sqrt2\,V$. All values are verified in exact rational arithmetic (`verification/spacetime_action/allpairs_certificate.py`).
 
-With eight shared angles the least spread at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
+| $S$ | $2\sqrt2$ | 2.602 | 2.404 | 2.206 |
+|---|---|---|---|---|
+| $V$ | 1 | 0.92 | 0.85 | 0.78 |
+| least $E$, marginals within 0.1% | +1.376% | +0.672% | +0.284% | +0.070% |
+| least $E$, marginals within 1% | +1.336% | +0.632% | +0.245% | +0.030% |
+| trials needed (0.1% case) | $4.9\times10^4$ | $2.0\times10^5$ | $1.1\times10^6$ | $1.9\times10^7$ |
+| least spread $\Delta Z$ (max to min) | 9.17% (exact) | 4.93% | 2.20% | 0.56% |
+
+**Why the marginals enter.** The class can lower $E$ only by making its own setting marginals uneven. Its setting frequencies are proportional to $Z$, so a heavier row raises $\sum_i p_A p_B$. Certifying $E$ therefore needs the measured marginals: with them within 0.1% of $\tfrac14$ the bound is the full contrast value, and unevenness of about 3% per angle would be needed to remove it at $S \approx 2.4$. That unevenness is itself visible: modern generators are characterised to about $10^{-4}$, and $10^6$ trials measure each marginal to about $4\times10^{-4}$. The bound assumes the generators are uniform to well below the effect; a generator bias of order $10^{-4}$ shifts it by a comparable, negligible amount.
+
+**How the bound is certified.** With the setting frequencies equal to $Z(x, y)/T$, $E = A/T - \sum_x p_x^2$, where $A$ is the equal-angle weight and $p_x$ the row marginal. If $\lvert p_x - \tfrac14\rvert \le \varepsilon$ for every $x$, then $\sum_x p_x^2 \le \tfrac14 + 4\varepsilon^2$. So $E \ge A_{\min}(\varepsilon)/T - \tfrac14 - 4\varepsilon^2$, where $A_{\min}(\varepsilon)$ is a linear SDP with an exact dual certificate.
+
+**Trials.** Under independence $E$ has spread $\sqrt{3/16}/\sqrt N$, the same as the raw equal-angle fraction, with no plug-in bias at this order (checked by simulation). One-sided 5σ with 97.7% power needs $N \gtrsim 9.2/E^2$. This is one statistic, so no look-elsewhere correction applies. The spread $\Delta Z$ is a second, weaker test; with a look-elsewhere correction over the 16 cells it needs about $2032/\Delta Z^2$ trials ($4.2\times10^6$ at $S = 2.404$).
+
+The least-varying law puts all its excess on equal-angle pairs: every equal-angle pair about 10% more frequent than every unequal one at $V = 1$. Other laws may vary more and in other patterns, but with near-uniform marginals none escapes the certified excess of coincidences. With eight shared angles the least spread at $V = 1$ is at least 10.86% (certified), but the $N^2$ cells cost more trials than they gain.
 
 If only the CHSH value is used, not the full table, a weaker bound holds for any table: $\Delta Z \ge 1.73\%$ at $2\sqrt2$, about $(S - 2)^2/32$ for small violations (Lean, `chsh_le_all_pairs`; `NOTE_bell_experiments.md`, Section 3).
 
 ## Feasibility
 
-The test needs three things at once: a loophole-free experiment, a CHSH value of about 2.4 or more, and of order $10^6$ trials ($1.1\times10^6$ for the contrast test at $S = 2.404$; $2.0\times10^5$ at $S = 2.602$). No existing experiment combines them. Storz et al. (2023) ran about $10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. The event-ready atom and NV tests (Rosenfeld 2017, Hensen 2015) reach $S$ = 2.2–2.4, but with $10^2$–$10^4$ trials. So the test is a requirement that no current platform meets, not a small upgrade of one. Drawing the settings from a common angle set costs nothing extra once such a platform exists. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
+The test needs three things at once: a loophole-free experiment, a CHSH value of about 2.4 or more, and of order $10^6$ trials ($1.1\times10^6$ for the independence test at $S = 2.404$; $2.0\times10^5$ at $S = 2.602$). No existing experiment combines them. Storz et al. (2023) ran about $10^6$ trials on a loophole-free superconducting link, but at $S = 2.0747$, where $1.6\times10^9$ would be needed. The event-ready atom and NV tests (Rosenfeld 2017, Hensen 2015) reach $S$ = 2.2–2.4, but with $10^2$–$10^4$ trials. So the test is a requirement that no current platform meets, not a small upgrade of one. Drawing the settings from a common angle set costs nothing extra once such a platform exists. For a real experiment the SDP should be rerun on its measured table, since its noise need not be white.
 
 The setting logs of high-rate photonic tests are already precise enough ($5.6\times10^{-4}$ across pairs in Giustina et al. 2015), but those tests use two settings per side, non-maximally entangled states and about one pair per 300 trials, so the prediction does not apply to them.
 

@@ -84,7 +84,7 @@ def ldl_pd(Mx):
     return True
 
 
-def build(thetas_k, n_div, V, mode, objective="maxmin"):
+def build(thetas_k, n_div, V, mode, objective="maxmin", coef=None, eps=None):
     """Set up the primal SDP; thetas are k pi / n_div. mode: 'det' (one assignment per block) or 'pairs'."""
     n = len(thetas_k)
     thetas = [k * math.pi / n_div for k in thetas_k]
@@ -122,12 +122,18 @@ def build(thetas_k, n_div, V, mode, objective="maxmin"):
                 box += [Z[x, y] <= 1, Z[x, y] >= t]
         prob = cp.Problem(cp.Maximize(t), psd + nonneg + eqs + box)
     else:
-        eq_mean = sum(Z[x, x] for x in range(n)) / n
-        un_mean = (cp.sum(Z) - sum(Z[x, x] for x in range(n))) / (n * n - n)
-        prob = cp.Problem(cp.Minimize(eq_mean - un_mean), psd + nonneg + eqs + [cp.sum(Z) == n * n, t == 0])
+        if coef is None:  # contrast: mean equal minus mean unequal
+            coef = {(x, y): (Fr(1, n) if x == y else -Fr(1, n * n - n)) for x in range(n) for y in range(n)}
+        obj = sum(float(c) * Z[x, y] for (x, y), c in coef.items() if c != 0)
+        rows_hi, rows_lo = [], []
+        if eps is not None:  # setting marginals within eps of uniform: |sum_y Z[x, y] - n| <= n * n * eps
+            rows_hi = [cp.sum(Z[x, :]) <= n + n * n * float(eps) for x in range(n)]
+            rows_lo = [cp.sum(Z[x, :]) >= n - n * n * float(eps) for x in range(n)]
+        prob = cp.Problem(cp.Minimize(obj), psd + nonneg + eqs + rows_hi + rows_lo + [cp.sum(Z) == n * n, t == 0])
     prob.solve(solver="CLARABEL")
     assert prob.status == "optimal", prob.status
     return dict(n=n, blocks=blocks, eqs=eqs, terms_of=terms_of, nonneg=nonneg, t=float(t.value), value=float(prob.value),
+                coef=coef, eps=eps, rows_hi=locals().get("rows_hi", []), rows_lo=locals().get("rows_lo", []),
                 thetas_k=thetas_k, n_div=n_div, V=V)
 
 
@@ -222,15 +228,25 @@ def certify_contrast(P, margin=Fr(1, 10 ** 9)):
         plo = (1 + ab * Vf * (clo if ab * Vf >= 0 else chi)) / 4
         phi = (1 + ab * Vf * (chi if ab * Vf >= 0 else clo)) / 4
         rhi[key] = rhi.get(key, Fr(0)) + (ye * phi if ye >= 0 else ye * plo)
+    # row-sum multipliers (marginal constraints), if any: beta_x = alpha+_x - alpha-_x
+    ap = [Fr(max(float(np.asarray(c.dual_value).ravel()[0]), 0.0)).limit_denominator(10 ** 12) for c in P["rows_hi"]]
+    am = [Fr(max(float(np.asarray(c.dual_value).ravel()[0]), 0.0)).limit_denominator(10 ** 12) for c in P["rows_lo"]]
+    beta = [ap[x] - am[x] for x in range(len(ap))]
     worst = None
     for (x, yy), r in rhi.items():
         if x == yy:
-            d, m = Fr(1, n), 1
+            d, m = P["coef"][(x, x)], 1
+            rho = beta[x] if beta else 0
         else:
-            d, m = -2 * Fr(1, n * n - n), 2
-        v = (r - d) / m
+            d, m = P["coef"][(x, yy)] + P["coef"][(yy, x)], 2
+            rho = (beta[x] + beta[yy]) if beta else 0
+        v = (r - d - rho) / m
         worst = v if worst is None else max(worst, v)
-    return -n * n * worst
+    bound = -n * n * worst
+    if beta:
+        e = Fr(P["eps"])
+        bound += -sum(ap) * (n + n * n * e) + sum(am) * (n - n * n * e)
+    return bound
 
 
 def main():
@@ -265,6 +281,23 @@ def main():
         print(f"{'4 canonical angles, V = ' + format(float(V), '.4f') + ', S = ' + format(2 * math.sqrt(2) * float(V), '.4f'):<66}"
               f"{P['value']:>+11.6f}{cert:>17}")
         assert bound is not None and bound <= P["value"] + 1e-6 and bound > 0
+    print(f"\n{'independence test: E = f_eq - sum_i pA(i) pB(i), marginals within eps of 1/4':<66}{'S':>11}"
+          f"{'eps':>8}{'certified E >=':>16}")
+    for V in (Fr(1), Fr(23, 25), Fr(17, 20), Fr(39, 50)):
+        for eps in (Fr(1, 1000), Fr(1, 100)):
+            coef = {(x, y): (Fr(1) if x == y else Fr(0)) for x in range(4) for y in range(4)}  # A = trace Z
+            P = build(canon, 4, float(V), "pairs", objective="linear", coef=coef, eps=eps)
+            P["V"] = V
+            bound = None
+            for margin in (Fr(1, 10 ** 9), Fr(1, 10 ** 8), Fr(1, 10 ** 7), Fr(1, 10 ** 6), Fr(1, 10 ** 5)):
+                bound = certify_contrast(P, margin)
+                if bound is not None:
+                    break
+            assert bound is not None and bound <= P["value"] + 1e-6
+            E = bound / 16 - Fr(1, 4) - 4 * eps * eps  # sum p^2 <= 1/4 + 4 eps^2
+            print(f"{'4 canonical angles, V = ' + format(float(V), '.4f'):<66}{2 * math.sqrt(2) * float(V):>11.4f}"
+                  f"{float(eps):>8.3f}{float(E):>+16.6f}")
+            assert E > 0
     print("OK: every bound verified in exact rational arithmetic")
 
 
