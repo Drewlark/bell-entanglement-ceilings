@@ -15,7 +15,7 @@ Every existing test uses two settings per side and logs four pairs. The class ca
 ## Predictions
 
 - **Quantum mechanics**, and any law whose settings are independent of the hidden state: the $N^2$ setting-pair frequencies are flat up to sampling error.
-- **The symmetric positive class**, assuming the global measure samples the settings: the frequencies vary by at least $\Delta Z(S)$ across the pairs, where $S$ is the CHSH value on the canonical quadruple (certified, `NOTE_bell_experiments.md`, Section 3):
+- **The symmetric positive class**, assuming the global measure samples the settings: the frequencies vary by at least $\Delta Z(S)$ across the pairs, where $S$ is the CHSH value on the canonical quadruple (certified and checked in Lean, `chsh_le_all_pairs`; `NOTE_bell_experiments.md`, Section 3):
 
 | $S$ | $2\sqrt2$ | 2.6 | 2.4 | 2.2 | 2.0747 |
 |---|---|---|---|---|---|

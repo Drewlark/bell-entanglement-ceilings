@@ -20,6 +20,7 @@ value and the settings, and `chshValue` the CHSH value for uniform settings:
 Each bound is attained by choosing, at each hidden value, the strategy that loses only at the rarest pair.
 -/
 import BellCeilings.SuperdeterministicPrice
+import BellCeilings.ComplicatedSettings
 
 namespace CorrelationBudget
 
@@ -145,5 +146,212 @@ theorem chsh_le_product (P : β × (Fin 2 × Fin 2) → ℝ) (a b : Fin 2 → β
   linarith
 
 end MeasurementDependence
+
+section AllPairs
+
+/-! ### The normaliser over all pairs of settings
+
+A positive all-at-once law with the same weights at both labs: latent states `s`, a weight `f x s ≥ 0` for each
+setting and a signed weight `D x s` with `|D x s| ≤ f x s` (the two outcomes' weights summed and subtracted). The
+normaliser is `Z(u, v) = ⟨f_u, f_v⟩` and the correlation `E(u, v) = ⟨D_u, D_v⟩ / Z(u, v)`. If `Z` lies in
+`[1 - ΔZ, 1]` on every pair of settings, including equal ones and pairs from one side, the CHSH value is at most
+`2 + 4 δ(ΔZ)` with `δ(ΔZ) = (√(2ΔZ) + ΔZ)/(1 - ΔZ)` (`chsh_le_all_pairs`). At `S = 2√2` this forces `ΔZ ≥ 1.73%`. -/
+
+variable {σ X : Type*} [Fintype σ]
+
+/-- The normaliser `Z(u, v) = ⟨f_u, f_v⟩`. -/
+def gram (f : X → σ → ℝ) (u v : X) : ℝ := ∑ s, f u s * f v s
+
+/-- The correlation `E(u, v) = ⟨D_u, D_v⟩ / Z(u, v)`. -/
+noncomputable def gramCorr (f D : X → σ → ℝ) (u v : X) : ℝ := (∑ s, D u s * D v s) / gram f u v
+
+/-- `δ(ΔZ) = (√(2ΔZ) + ΔZ)/(1 - ΔZ)`. -/
+noncomputable def allPairsDelta (dz : ℝ) : ℝ := (Real.sqrt (2 * dz) + dz) / (1 - dz)
+
+/-- Minkowski's inequality for finite sums, from Cauchy–Schwarz. -/
+lemma sqrt_sum_sq_add_le (a b : σ → ℝ) :
+    Real.sqrt (∑ s, (a s + b s) ^ 2) ≤ Real.sqrt (∑ s, a s ^ 2) + Real.sqrt (∑ s, b s ^ 2) := by
+  set A := Real.sqrt (∑ s, a s ^ 2)
+  set B := Real.sqrt (∑ s, b s ^ 2)
+  have hA : A ^ 2 = ∑ s, a s ^ 2 := Real.sq_sqrt (Finset.sum_nonneg (fun s _ => sq_nonneg _))
+  have hB : B ^ 2 = ∑ s, b s ^ 2 := Real.sq_sqrt (Finset.sum_nonneg (fun s _ => sq_nonneg _))
+  have hcs : ∑ s, a s * b s ≤ A * B := Real.sum_mul_le_sqrt_mul_sqrt _ a b
+  have hexp : ∑ s, (a s + b s) ^ 2 = ∑ s, a s ^ 2 + 2 * ∑ s, a s * b s + ∑ s, b s ^ 2 := by
+    simp only [add_sq, Finset.sum_add_distrib, Finset.mul_sum]
+    exact congrArg₂ _ (congrArg₂ _ rfl (Finset.sum_congr rfl (fun s _ => by ring))) rfl
+  have hle : ∑ s, (a s + b s) ^ 2 ≤ (A + B) ^ 2 := by rw [hexp]; nlinarith
+  calc Real.sqrt (∑ s, (a s + b s) ^ 2) ≤ Real.sqrt ((A + B) ^ 2) := Real.sqrt_le_sqrt hle
+    _ = A + B := Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+
+lemma sqrt_sum_sq_mul (c : ℝ) (a : σ → ℝ) :
+    Real.sqrt (∑ s, (c * a s) ^ 2) = |c| * Real.sqrt (∑ s, a s ^ 2) := by
+  simp_rw [mul_pow, ← Finset.mul_sum]
+  rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
+/-- **Changing one setting moves the latent law by at most `δ(ΔZ)` in `ℓ₁`.** -/
+lemma l1_change_le (f : X → σ → ℝ) (hf : ∀ x s, 0 ≤ f x s) (dz : ℝ) (hdz0 : 0 ≤ dz) (hdz1 : dz < 1)
+    (hZ : ∀ u v, 1 - dz ≤ gram f u v ∧ gram f u v ≤ 1) (x y₁ y₂ : X) :
+    ∑ s, |f x s * f y₁ s / gram f x y₁ - f x s * f y₂ s / gram f x y₂| ≤ allPairsDelta dz := by
+  wlog hle : gram f x y₁ ≤ gram f x y₂ generalizing y₁ y₂
+  · have := this y₂ y₁ (le_of_not_ge hle)
+    simpa [abs_sub_comm] using this
+  set Z₁ := gram f x y₁
+  set Z₂ := gram f x y₂
+  have hZ₁ : 1 - dz ≤ Z₁ := (hZ x y₁).1
+  have hZ₂ : Z₂ ≤ 1 := (hZ x y₂).2
+  have hZ₁pos : 0 < Z₁ := by linarith
+  have hZ₂pos : 0 < Z₂ := by linarith
+  set h : σ → ℝ := fun s => f y₁ s / Z₁ - f y₂ s / Z₂
+  -- factor out `f x`
+  have hfac : ∑ s, |f x s * f y₁ s / Z₁ - f x s * f y₂ s / Z₂| = ∑ s, f x s * |h s| := by
+    refine Finset.sum_congr rfl (fun s _ => ?_)
+    rw [show f x s * f y₁ s / Z₁ - f x s * f y₂ s / Z₂ = f x s * h s by simp only [h]; ring, abs_mul,
+      abs_of_nonneg (hf x s)]
+  -- Cauchy–Schwarz
+  have hcs : ∑ s, f x s * |h s| ≤ Real.sqrt (∑ s, f x s ^ 2) * Real.sqrt (∑ s, |h s| ^ 2) :=
+    Real.sum_mul_le_sqrt_mul_sqrt _ _ _
+  have hfx : Real.sqrt (∑ s, f x s ^ 2) ≤ 1 := by
+    rw [Real.sqrt_le_one]
+    have := (hZ x x).2; unfold gram at this; simpa [sq] using this
+  simp_rw [sq_abs] at hcs
+  -- split h and use Minkowski
+  have hsplit : ∀ s, h s = (1 / Z₁) * (f y₁ s - f y₂ s) + (1 / Z₁ - 1 / Z₂) * f y₂ s := by
+    intro s; simp only [h]; field_simp; ring
+  have hmink : Real.sqrt (∑ s, h s ^ 2) ≤
+      (1 / Z₁) * Real.sqrt (∑ s, (f y₁ s - f y₂ s) ^ 2) + (1 / Z₁ - 1 / Z₂) * Real.sqrt (∑ s, f y₂ s ^ 2) := by
+    simp_rw [hsplit]
+    calc Real.sqrt (∑ s, ((1 / Z₁) * (f y₁ s - f y₂ s) + (1 / Z₁ - 1 / Z₂) * f y₂ s) ^ 2)
+        ≤ Real.sqrt (∑ s, ((1 / Z₁) * (f y₁ s - f y₂ s)) ^ 2) +
+          Real.sqrt (∑ s, ((1 / Z₁ - 1 / Z₂) * f y₂ s) ^ 2) := sqrt_sum_sq_add_le _ _
+      _ = _ := by
+          rw [sqrt_sum_sq_mul, sqrt_sum_sq_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / Z₁),
+            abs_of_nonneg (by rw [sub_nonneg]; exact one_div_le_one_div_of_le hZ₁pos hle)]
+  -- the two pieces
+  have hdiff : ∑ s, (f y₁ s - f y₂ s) ^ 2 ≤ 2 * dz := by
+    have e : ∑ s, (f y₁ s - f y₂ s) ^ 2 = gram f y₁ y₁ + gram f y₂ y₂ - 2 * gram f y₁ y₂ := by
+      unfold gram; rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl (fun s _ => by ring)
+    rw [e]; linarith [(hZ y₁ y₁).2, (hZ y₂ y₂).2, (hZ y₁ y₂).1]
+  have hdsq : Real.sqrt (∑ s, (f y₁ s - f y₂ s) ^ 2) ≤ Real.sqrt (2 * dz) := Real.sqrt_le_sqrt hdiff
+  have hfy2 : Real.sqrt (∑ s, f y₂ s ^ 2) ≤ 1 := by
+    rw [Real.sqrt_le_one]
+    have := (hZ y₂ y₂).2; unfold gram at this; simpa [sq] using this
+  have hinv : 1 / Z₁ - 1 / Z₂ ≤ dz / Z₁ := by
+    rw [div_sub_div _ _ hZ₁pos.ne' hZ₂pos.ne', div_le_div_iff₀ (by positivity) hZ₁pos]
+    have key : Z₂ - Z₁ ≤ dz * Z₂ := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_left key hZ₁pos.le]
+  have hinv0 : 0 ≤ 1 / Z₁ - 1 / Z₂ := by rw [sub_nonneg]; exact one_div_le_one_div_of_le hZ₁pos hle
+  have hh : Real.sqrt (∑ s, h s ^ 2) ≤ (Real.sqrt (2 * dz) + dz) / Z₁ := by
+    calc Real.sqrt (∑ s, h s ^ 2) ≤ _ := hmink
+      _ ≤ (1 / Z₁) * Real.sqrt (2 * dz) + dz / Z₁ * 1 := by
+          gcongr
+      _ = (Real.sqrt (2 * dz) + dz) / Z₁ := by ring
+  have hfinal : (Real.sqrt (2 * dz) + dz) / Z₁ ≤ allPairsDelta dz := by
+    unfold allPairsDelta
+    exact div_le_div_of_nonneg_left (by positivity) (by linarith) hZ₁
+  rw [hfac]
+  calc ∑ s, f x s * |h s| ≤ Real.sqrt (∑ s, f x s ^ 2) * Real.sqrt (∑ s, h s ^ 2) := hcs
+    _ ≤ 1 * ((Real.sqrt (2 * dz) + dz) / Z₁) := by
+        gcongr
+    _ ≤ allPairsDelta dz := by rw [one_mul]; exact hfinal
+
+/-- **The all-pairs normaliser bound for CHSH.** For a positive law with the same weights at both labs, if the
+normaliser lies in `[1 - ΔZ, 1]` on every pair of settings, then `S ≤ 2 + 4 δ(ΔZ)` for any four settings. -/
+theorem chsh_le_all_pairs (f D : X → σ → ℝ) (hf : ∀ x s, 0 ≤ f x s) (hD : ∀ x s, |D x s| ≤ f x s)
+    (dz : ℝ) (hdz0 : 0 ≤ dz) (hdz1 : dz < 1) (hZ : ∀ u v, 1 - dz ≤ gram f u v ∧ gram f u v ≤ 1)
+    (x₀ x₁ y₀ y₁ : X) :
+    gramCorr f D x₀ y₀ + gramCorr f D x₀ y₁ + gramCorr f D x₁ y₀ - gramCorr f D x₁ y₁ ≤
+      2 + 4 * allPairsDelta dz := by
+  -- the outcome mean given the latent state
+  let e : X → σ → ℝ := fun x s => if f x s = 0 then 0 else D x s / f x s
+  have he1 : ∀ x s, |e x s| ≤ 1 := by
+    intro x s
+    by_cases h0 : f x s = 0
+    · simp [e, h0]
+    · simp only [e, h0, ite_false, abs_div, abs_of_nonneg (hf x s)]
+      rw [div_le_one (lt_of_le_of_ne (hf x s) (Ne.symm h0))]; exact hD x s
+  have hDe : ∀ x s, D x s = f x s * e x s := by
+    intro x s
+    by_cases h0 : f x s = 0
+    · have := hD x s; rw [h0] at this; simp [e, h0, abs_nonpos_iff.mp this]
+    · simp only [e, h0, ite_false]; field_simp
+  let P : X → X → σ → ℝ := fun x y s => f x s * f y s / gram f x y
+  have hZpos : ∀ u v, 0 < gram f u v := fun u v => by linarith [(hZ u v).1]
+  have hcorr : ∀ x y, gramCorr f D x y = ∑ s, P x y s * (e x s * e y s) := by
+    intro x y
+    unfold gramCorr
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl (fun s _ => ?_)
+    simp only [P, hDe]; ring
+  have hP1 : ∀ x y, ∑ s, P x y s = 1 := by
+    intro x y
+    simp only [P]
+    rw [← Finset.sum_div]
+    exact div_self (hZpos x y).ne'
+  have hPsymm : ∀ x y s, P x y s = P y x s := by
+    intro x y s; simp only [P, gram]; rw [mul_comm (f x s)]
+    congr 1; exact Finset.sum_congr rfl (fun t _ => mul_comm _ _)
+  -- local CHSH value of each latent state is at most 2
+  have hloc : ∀ s, e x₀ s * e y₀ s + e x₀ s * e y₁ s + e x₁ s * e y₀ s - e x₁ s * e y₁ s ≤ 2 := by
+    intro s
+    have h2 := abs_add_abs_sub_le_two (he1 y₀ s) (he1 y₁ s)
+    have ha := he1 x₀ s; have hb := he1 x₁ s
+    have t1 : e x₀ s * (e y₀ s + e y₁ s) ≤ |e y₀ s + e y₁ s| := by
+      calc e x₀ s * (e y₀ s + e y₁ s) ≤ |e x₀ s * (e y₀ s + e y₁ s)| := le_abs_self _
+        _ = |e x₀ s| * |e y₀ s + e y₁ s| := abs_mul _ _
+        _ ≤ 1 * |e y₀ s + e y₁ s| := by gcongr
+        _ = _ := one_mul _
+    have t2 : e x₁ s * (e y₀ s - e y₁ s) ≤ |e y₀ s - e y₁ s| := by
+      calc e x₁ s * (e y₀ s - e y₁ s) ≤ |e x₁ s * (e y₀ s - e y₁ s)| := le_abs_self _
+        _ = |e x₁ s| * |e y₀ s - e y₁ s| := abs_mul _ _
+        _ ≤ 1 * |e y₀ s - e y₁ s| := by gcongr
+        _ = _ := one_mul _
+    nlinarith
+  -- each correction is at most an ℓ₁ distance
+  have hcorrection : ∀ x y (g : σ → ℝ), (∀ s, |g s| ≤ 1) →
+      ∑ s, (P x y s - P x₀ y₀ s) * g s ≤ ∑ s, |P x y s - P x₀ y₀ s| := by
+    intro x y g hg
+    refine Finset.sum_le_sum (fun s _ => ?_)
+    calc (P x y s - P x₀ y₀ s) * g s ≤ |(P x y s - P x₀ y₀ s) * g s| := le_abs_self _
+      _ = |P x y s - P x₀ y₀ s| * |g s| := abs_mul _ _
+      _ ≤ |P x y s - P x₀ y₀ s| * 1 := by gcongr; exact hg s
+      _ = _ := mul_one _
+  have hg : ∀ u v s, |e u s * e v s| ≤ 1 := fun u v s => by
+    rw [abs_mul]; nlinarith [he1 u s, he1 v s, abs_nonneg (e u s), abs_nonneg (e v s)]
+  have hgn : ∀ u v s, |-(e u s * e v s)| ≤ 1 := fun u v s => by rw [abs_neg]; exact hg u v s
+  -- the four one-setting distances
+  have d01 := l1_change_le f hf dz hdz0 hdz1 hZ x₀ y₁ y₀
+  have d10 : ∑ s, |P x₁ y₀ s - P x₀ y₀ s| ≤ allPairsDelta dz := by
+    have := l1_change_le f hf dz hdz0 hdz1 hZ y₀ x₁ x₀
+    simp_rw [hPsymm x₁ y₀, hPsymm x₀ y₀]; simpa [P] using this
+  have d11a : ∑ s, |P x₁ y₁ s - P x₀ y₁ s| ≤ allPairsDelta dz := by
+    have := l1_change_le f hf dz hdz0 hdz1 hZ y₁ x₁ x₀
+    simp_rw [hPsymm x₁ y₁, hPsymm x₀ y₁]; simpa [P] using this
+  have d11 : ∑ s, |P x₁ y₁ s - P x₀ y₀ s| ≤ 2 * allPairsDelta dz := by
+    have htri : ∑ s, |P x₁ y₁ s - P x₀ y₀ s| ≤ ∑ s, |P x₁ y₁ s - P x₀ y₁ s| + ∑ s, |P x₀ y₁ s - P x₀ y₀ s| := by
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_le_sum (fun s _ => abs_sub_le _ _ _)
+    have : ∑ s, |P x₀ y₁ s - P x₀ y₀ s| ≤ allPairsDelta dz := by simpa [P] using d01
+    linarith
+  -- assemble
+  have hS : gramCorr f D x₀ y₀ + gramCorr f D x₀ y₁ + gramCorr f D x₁ y₀ - gramCorr f D x₁ y₁ =
+      ∑ s, P x₀ y₀ s * (e x₀ s * e y₀ s + e x₀ s * e y₁ s + e x₁ s * e y₀ s - e x₁ s * e y₁ s) +
+      ∑ s, (P x₀ y₁ s - P x₀ y₀ s) * (e x₀ s * e y₁ s) + ∑ s, (P x₁ y₀ s - P x₀ y₀ s) * (e x₁ s * e y₀ s) +
+      ∑ s, (P x₁ y₁ s - P x₀ y₀ s) * (-(e x₁ s * e y₁ s)) := by
+    rw [hcorr, hcorr, hcorr, hcorr]
+    simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl (fun s _ => by ring)
+  have hmain : ∑ s, P x₀ y₀ s * (e x₀ s * e y₀ s + e x₀ s * e y₁ s + e x₁ s * e y₀ s - e x₁ s * e y₁ s) ≤ 2 := by
+    calc _ ≤ ∑ s, P x₀ y₀ s * 2 := Finset.sum_le_sum (fun s _ =>
+          mul_le_mul_of_nonneg_left (hloc s) (div_nonneg (mul_nonneg (hf _ _) (hf _ _)) (hZpos _ _).le))
+      _ = 2 := by rw [← Finset.sum_mul, hP1, one_mul]
+  rw [hS]
+  have c1 := hcorrection x₀ y₁ _ (hg x₀ y₁)
+  have c2 := hcorrection x₁ y₀ _ (hg x₁ y₀)
+  have c3 := hcorrection x₁ y₁ _ (hgn x₁ y₁)
+  have d01' : ∑ s, |P x₀ y₁ s - P x₀ y₀ s| ≤ allPairsDelta dz := by simpa [P] using d01
+  linarith
+
+end AllPairs
 
 end CorrelationBudget

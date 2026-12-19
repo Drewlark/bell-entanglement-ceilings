@@ -177,3 +177,8 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.two_sided_noisy_access_le
 #print axioms CorrelationBudget.game_price_attained
 #print axioms CorrelationBudget.chsh_price_attained
+
+-- The normaliser over all pairs of settings (certified all-pairs bound)
+#print axioms CorrelationBudget.sqrt_sum_sq_add_le
+#print axioms CorrelationBudget.l1_change_le
+#print axioms CorrelationBudget.chsh_le_all_pairs

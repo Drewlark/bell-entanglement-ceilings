@@ -108,7 +108,7 @@ Each row folds the four measured $\vert\Delta\vert$ into $[0°, 90°]$ (computed
 
 **Verdict: no current exclusion.** The canonical-angle tests (Storz, Rosenfeld) cannot see a rotor-class normaliser. At Giustina's non-canonical angles, state ($r \approx -2.9$) and detection efficiencies (0.786, 0.762), a rotation-covariant positive law reproduces the full click/no-click table to $10^{-8}$ while keeping $Z$ flat on the four logged pairs to about $10^{-8}$, at visibilities 0.981, 0.990 and 1.000 (computed (script), pre-registered: `verification/spacetime_action/eberhard_delta_z.py`). It does this by moving about 88% variation into pairs that a test with two settings per side never logs: equal settings on both sides, and pairs of one side's own settings. A general symmetric law does the same. So the setting logs of every existing test constrain nothing in this class.
 
-**What logging every pair would certify (on paper; checked numerically).** Suppose both labs draw from one set $X$ of settings and every pair is logged, including equal settings. Normalise $Z$ so that $Z_{\max} = 1$ and $Z(u, v) \in [1 - \Delta Z, 1]$ for all $u, v \in X$. Then for any $x_0, x_1, y_0, y_1 \in X$
+**What logging every pair would certify (Lean: `chsh_le_all_pairs` in `lean/BellCeilings/MeasurementDependence.lean`; checked numerically).** Suppose both labs draw from one set $X$ of settings and every pair is logged, including equal settings. Normalise $Z$ so that $Z_{\max} = 1$ and $Z(u, v) \in [1 - \Delta Z, 1]$ for all $u, v \in X$. Then for any $x_0, x_1, y_0, y_1 \in X$
 
 $$S \;\le\; 2 + 4\,\delta(\Delta Z), \qquad \delta(\Delta Z) = \frac{\sqrt{2\Delta Z} + \Delta Z}{1 - \Delta Z}.$$
 
