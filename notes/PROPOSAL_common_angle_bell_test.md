@@ -2,7 +2,7 @@
 
 ## What it tests
 
-A class of superdeterministic laws in which the whole history, settings included, is weighted by positive local weights that are the same at both labs (the symmetric positive class of `NOTE_spacetime_action.md`). In such a law the frequency of each setting pair is proportional to a normaliser $Z(x, y)$. A flat normaliser across every pair limits the class to $S \le 2$, so to violate Bell's inequality it must vary somewhere.
+A class of superdeterministic laws in which the whole history, settings included, is weighted by positive local weights that are the same at both labs (the symmetric positive class of `NOTE_spacetime_action.md`). Mirror-symmetric local laws with positive weights are in this class when the mirror passes through a plane of sites (site reflection positivity; `NOTE_bell_experiments.md`, Section 3). In such a law the frequency of each setting pair is proportional to a normaliser $Z(x, y)$. A flat normaliser across every pair limits the class to $S \le 2$, so to violate Bell's inequality it must vary somewhere.
 
 Every existing test uses two settings per side and logs four pairs. The class can keep those four pairs flat to $10^{-8}$ by moving its variation into pairs no such test logs: equal settings on both sides, and pairs of one side's own settings (`NOTE_bell_experiments.md`, Section 3; `verification/spacetime_action/eberhard_delta_z.py`). This test logs those pairs.
 
@@ -49,6 +49,7 @@ The setting logs of high-rate photonic tests are already precise enough ($5.6\ti
 
 ## What it cannot test
 
-- **Asymmetric laws**, with different weights at the two labs, and flat-normaliser laws such as a transport chain: their setting frequencies are flat by construction.
+- **Strongly asymmetric laws.** If the two labs' weights differ by more than about 20% per latent state at $S \approx 2.4$ (41% at Tsirelson's bound), the certified signature can vanish, and explicit laws with no signature exist at 35% (60%). Below that the signature shrinks but survives: at 10% asymmetry the equal-angle excess is still at least +0.21% at $S \approx 2.4$ (numerical; `NOTE_bell_experiments.md`, Section 3).
+- **Mirror-symmetric laws without reflection positivity**, such as a mirror that cuts bonds with a swap coupling across the cut, and flat-normaliser laws such as a transport chain: their setting frequencies can be flat.
 - **Readings in which the settings are clamped** rather than sampled by the global measure: the setting frequencies then carry no information about $Z$.
 - **Forward-in-time laws**, which are tested instead by the number and combination of fresh sources (`NOTE_bell_experiments.md`, Section 6).
