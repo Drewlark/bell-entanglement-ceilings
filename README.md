@@ -1,22 +1,22 @@
-# Tight Bell–Entanglement Ceilings & Arithmetic No-Go Theorems
+# Pricing Superdeterminism: Bell Ceilings, a Correlator Tsirelson Bound and a Falsifiable Prediction
 
 This project asks whether our universe could be **superdeterministic**, with the Bell correlations produced by a shared past rather than by anything travelling faster than light, and what that would cost. It also asks whether the quantum pattern (the cosine law, the ceiling at 2√2) comes out naturally or has to be put in by hand. The results are machine-checked in Lean 4 where possible, with notes and scripts for the rest. Background for non-specialists is [below](#background-the-question).
 
 ## Main results, most important first
 
-### 1. The quantum pattern can come from structure, but the start must already have the shape of a quantum state
+### 1. The quantum correlations can come from structure, but the start must already have the shape of a quantum state
 
 Ordinary local models obey Bell's limit S ≤ 2. Quantum mechanics reaches 2√2 ≈ 2.83 and no further, and its correlations follow a cosine law. A superdeterministic law with positive weights can reach any value up to the logical maximum of 4 (`NOTE_spacetime_action.md`), so why would nature stop at 2√2? For one natural family of laws there is an answer. Take an all-at-once law with positive weights that is mirror-symmetric about the source, and whose setting frequencies are flat, as observed. Then the coupling across the source decides the ceiling:
 
-| Coupling across the source | Ceiling |
+| Coupling across the source | CHSH ceiling |
 |---|---|
 | completely positive (a mixture of mirror-symmetric independent pairs) | 2, Bell's limit |
 | reflection positive (positive semidefinite) | 2√2, Tsirelson's bound, and reached |
 | non-negative only | 4 |
 
-If rotations also act through their smallest faithful representation, the correlations are exactly the cosine. So the quantum pattern does not have to be written into the law as numbers. But in an exact law (all weights 0 or 1) this structure cannot sit in the dynamics. It has to sit in the initial state at the source, whose correlations across the mirror must be positive semidefinite but not completely positive: the shape of a quantum state. Why a start would look like that is now the main open question.
+If rotations also act through their smallest faithful representation, the correlations are exactly the cosine. The same structure gives exactly the quantum value for every correlation inequality (CHSH and all XOR games). It does not reproduce the full quantum set: with marginals or more outcomes these laws go past quantum mechanics (I₃₃₂₂: 0.366 against 0.251; CGLMP with three outcomes: 3.155 against 2.915), and matching it needs a stronger, completely positive semidefinite start. So the quantum correlations do not have to be written into the law as numbers. But in an exact law (all weights 0 or 1) this structure cannot sit in the dynamics. It has to sit in the initial state at the source, whose correlations across the mirror must be positive semidefinite but not completely positive: the shape of a quantum state. Why a start would look like that is now the main open question.
 
-**Status.** Lean for the 2√2 ceiling (`reflection_positive_chsh_le`) and for the first row (`chsh_le_all_pairs`); computed for reaching each ceiling; on paper for the cosine and for exact laws. Details: `notes/NOTE_reflection_positivity.md`.
+**Status.** Lean for the 2√2 ceiling (`reflection_positive_chsh_le`) and for the first row (`chsh_le_all_pairs`); computed for reaching each ceiling and for the I₃₃₂₂ and CGLMP values (`beyond_correlators.py`); on paper for the cosine, for exact laws and for the completely positive semidefinite case. Details: `notes/NOTE_reflection_positivity.md`.
 
 ### 2. A falsifiable prediction
 
@@ -44,7 +44,7 @@ Costs are counted in **bits** of correlation (mutual information): roughly, how 
 ## What we have *not* shown
 
 - We haven't ruled out superdeterminism. Exact all-at-once models remain very hard to distinguish from quantum mechanics experimentally, and any version can retreat to "the starting state already encoded everything". What we can do is put a price on that retreat.
-- The quantum pattern does not have to be written into the law as numbers, but it does have to be present in the start as structure (`NOTE_reflection_positivity.md`). We have not explained why a start would have that structure: correlations across the source that are positive semidefinite but not completely positive. That is now the main open problem, and it is the question a superdeterministic theory would have to answer.
+- The quantum correlations do not have to be written into the law as numbers, but they do have to be present in the start as structure (`NOTE_reflection_positivity.md`). We have not explained why a start would have that structure: correlations across the source that are positive semidefinite but not completely positive, or, for the full quantum set, completely positive semidefinite. That is now the main open problem, and it is the question a superdeterministic theory would have to answer.
 - The prediction (result 2) covers a single class of law: positive all-at-once laws that are mirror-symmetric through a plane of sites between the labs (more generally, whose coupling across the mirror is completely positive), or within about 20% of that (`NOTE_bell_experiments.md`, Section 3). Laws whose two labs differ by more, mirror laws whose coupling across the mirror is not completely positive (`NOTE_reflection_positivity.md`), laws whose settings are fixed from outside rather than sampled by the law's own measure, and forward-in-time laws all escape it (`PROPOSAL_common_angle_bell_test.md`). An exclusion plot, in the style of tests of collapse models, shows which classes existing experiments already rule out (`NOTE_bell_experiments.md`). For forward-in-time laws the test that would cut further is settings that combine many independent sources, or combine them nonlinearly, which no experiment has done; every multi-source test so far combines its sources by XOR.
 
 ## Background: the question
@@ -81,7 +81,7 @@ Every result here prices the same thing: what a world must spend to show quantum
 
 Machine-checked Lean 4 formalizations, self-contained mathematical notes, and Python verification scripts for a series of exact results on:
 
-1. **Reflection Positivity Gives Tsirelson's Bound for Mirror-Symmetric Positive Laws** (`NOTE_reflection_positivity.md`, `ReflectionPositivity.lean`, `crossing_cones.py`)
+1. **Reflection Positivity Gives Tsirelson's Bound for the Correlators of Mirror-Symmetric Positive Laws** (`NOTE_reflection_positivity.md`, `ReflectionPositivity.lean`, `crossing_cones.py`)
 2. **A Falsifiable Prediction: Excess Setting Coincidences in a Common-Angle Bell Test** (`PROPOSAL_common_angle_bell_test.md`, `NOTE_bell_experiments.md`, `MeasurementDependence.lean`, `allpairs_certificate.py`)
 3. **The Measurement Dependence of Bell Trials Is Bounded by the Entropy Deficit of the Start** (`NOTE_emulators.md`, `CorrelationBudget.lean`)
 4. **Bell Trials Priced in One Currency: Quantum Versus Superdeterministic Worlds** (`NOTE_bell_trial_prices.md`, `EntanglementPrice.lean`)
@@ -242,7 +242,7 @@ In both classical and quantum worlds, the correlations Bell trials use are paid 
 │   ├── NOTE_spacetime_action.md       # Local spacetime actions (all-at-once): flat-Z equivalence, positive vs signed bounds, Hall S1/S2 checks, Spec C x F2
 │   ├── NOTE_scrambling_and_emitters.md # 2D Q2R shared-past scrambling, chaotic emitters -> ballistic channel, backward-cone precision law
 │   ├── NOTE_bell_experiments.md       # Verified table of cosmic, loophole-free and multipartite Bell tests; exclusion limits per class of law
-│   ├── NOTE_reflection_positivity.md  # Crossing-kernel cone sets the ceiling: CP -> 2, reflection positive -> 2 sqrt 2, non-negative -> 4
+│   ├── NOTE_reflection_positivity.md  # Crossing-kernel cone sets the ceiling: CP -> 2, reflection positive -> 2 sqrt 2, non-negative -> 4; beyond correlators, more than quantum
 │   ├── PROPOSAL_common_angle_bell_test.md # One-page proposal: a Bell test that logs every setting pair, with certified predictions
 │   ├── PROOF_feasibility.md           # Pricing correlated initial states (F1–F4), with numerical checks
 │   ├── PROOF_triangle_theorem.md      # Tripartite free-fermion classification theorem (on paper)

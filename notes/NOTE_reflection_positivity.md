@@ -43,7 +43,21 @@ for reflection-positive mirror laws. The completely positive class instead has $
 - **The cosine away from those angles is not fixed (computed).** With eight angles $k\pi/8$ and the canonical CHSH saturated, the correlator at $\pi/8$ can be anything in $[-1, 1]$; quantum mechanics has $\cos(\pi/8) = 0.924$. The ceiling comes from reflection positivity. The cosine as a function of angle does not.
 - **Covariance of the correlators alone is not enough (computed).** Require only that the correlators are unchanged when every angle shifts by $\pi/8$. Then $\cos\Delta$ and $\cos 7\Delta$ both saturate CHSH at multiples of $\pi/4$ but differ at $\pi/8$, and the SDP gives exactly that range: $E(0, \pi/8) \in [-\cos(\pi/8), +\cos(\pi/8)]$. The next section adds the condition that does fix it.
 - **The explicit law is a lookup.** The law that reaches the ceiling stores the table in its crossing kernel. Reflection positivity explains why nothing beyond $2\sqrt2$ is possible; it does not supply the table.
-- **Correlators only.** For correlation inequalities such as CHSH, the reflection-positive ceiling is the quantum one. Full outcome tables of these laws form the doubly non-negative set, which contains the quantum set; whether it is larger for other Bell inequalities is not checked here.
+
+## Beyond correlators the class is larger than quantum mechanics
+
+**Correlation inequalities: exactly quantum (on paper).** For any inequality built only from correlators of two-outcome measurements (CHSH and every XOR game), the class gives exactly the quantum value. The correlators are $\langle u_x, u_y\rangle$ with every $u_x$ in the unit ball, which is Tsirelson's characterisation of the quantum correlators. Conversely, every such correlation matrix $E$ on the common setting set is reached, by $W = (J + E \otimes [\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}])/(4n^2)$, which is doubly non-negative.
+
+**Full tables: larger (computed, `verification/spacetime_action/beyond_correlators.py`).** With marginals or more outcomes the class goes past quantum mechanics. In the table below, "union" means both labs draw from the union of the two parties' settings and the inequality is read on the cross pairs, as for CHSH on the four canonical angles; "shared" means both labs use the inequality's own settings. The quantum maximum is bracketed by a see-saw from below and NPA level 2 from above.
+
+| | local | quantum | NPA level 1 | class, shared | class, union |
+|---|---|---|---|---|---|
+| $I_{3322}$ | 0 | 0.2500–0.25094 | 0.375 | 0.2500 | **0.3660** |
+| CGLMP, 3 outcomes | 2 | 2.9149 | 4 | 2.000 | **3.1547** |
+
+The union values agree with $(\sqrt3 - 1)/2$ and $2 + 2/\sqrt3$ to six digits, and the optimal $W$ is checked directly: doubly non-negative, flat, and giving the value when recomputed. Both lie strictly between the quantum set and NPA level 1. So reflection positivity with flat setting frequencies reproduces the quantum correlators, but not the quantum set.
+
+**What the full quantum set needs (on paper).** Suppose the start's cross-source kernel, and with it $W$, is *completely positive semidefinite*: $W_{ij} = \operatorname{tr}(X_i X_j)$ for positive semidefinite matrices $X_i$. Then the tables are quantum. Flatness makes $Y = \sum_a X_{x,a}$ the same for every $x$. With $\sigma = nY$ (so $\operatorname{tr}\sigma^2 = 1$), the POVM $E_{x,a} = \sigma^{-1/2}(nX_{x,a})\sigma^{-1/2}$ and the state $\lvert\psi\rangle = \operatorname{vec}(\sigma)$ give $P(a, b \mid x, y) = \operatorname{tr}(\sigma E_{x,a} \sigma E_{y,b}) = \langle\psi\rvert E_{x,a} \otimes E_{y,b}^{\mathsf T} \lvert\psi\rangle$. This is the cone that Sikora and Varvitsiotis associate with quantum correlations. The ladder of cones is therefore: completely positive (classical) $\subset$ completely positive semidefinite (quantum) $\subset$ doubly non-negative (reflection positive). For correlators the last two coincide.
 
 ## The cosine from the smallest representation of rotations
 
@@ -73,11 +87,11 @@ A reflection-positive mirror law with flat setting frequencies shows no setting 
 
 ## What this says about the quantum pattern
 
-- **The ceiling** at $2\sqrt2$ comes from structure: reflection positivity across the source plus flat setting frequencies (Lean).
+- **The ceiling** at $2\sqrt2$ comes from structure: reflection positivity across the source plus flat setting frequencies (Lean). The same holds for every correlation inequality, with exactly the quantum value; with marginals or more outcomes the class exceeds quantum mechanics.
 - **The cosine** comes from one more structural condition: the boundary carries the smallest faithful representation of rotations (on paper).
-- **Both need the start to have a particular shape.** The cross-source kernel of the source's initial measure must be positive semidefinite but not completely positive. It has the form of a Gram matrix, but it is not a mixture of mirror-symmetric independent pairs, in which both sides draw from the same distribution given a shared variable; such mixtures give only the completely positive case. (Every joint distribution is a mixture of independent pairs, but the pairs need not be mirror-symmetric, and without reflection positivity there is no ceiling.)
+- **Both need the start to have a particular shape.** The cross-source kernel of the source's initial measure must be positive semidefinite but not completely positive; for the full quantum set, completely positive semidefinite. It has the form of a Gram matrix, but it is not a mixture of mirror-symmetric independent pairs, in which both sides draw from the same distribution given a shared variable; such mixtures give only the completely positive case. (Every joint distribution is a mixture of independent pairs, but the pairs need not be mirror-symmetric, and without reflection positivity there is no ceiling.)
 
-So the quantum pattern does not have to be written into the law as numbers, but it does have to be present in the start as structure: the source's initial measure must already have the shape of a quantum state. For a superdeterminist this is a coherent position. It is close to 't Hooft's cellular-automaton interpretation, in which the ontic dynamics is exact and the quantum structure lies in which states nature starts from ('t Hooft, *The Cellular Automaton Interpretation of Quantum Mechanics*, Springer, 2016). It also names what a superdeterministic theory would have to explain: why the start's correlations across the source are positive semidefinite but not completely positive.
+So the quantum correlations do not have to be written into the law as numbers, but they do have to be present in the start as structure: the source's initial measure must already have the shape of a quantum state. For a superdeterminist this is a coherent position. It is close to 't Hooft's cellular-automaton interpretation, in which the ontic dynamics is exact and the quantum structure lies in which states nature starts from ('t Hooft, *The Cellular Automaton Interpretation of Quantum Mechanics*, Springer, 2016). It also names what a superdeterministic theory would have to explain: why the start's correlations across the source are positive semidefinite but not completely positive.
 
 ## Relation to earlier work
 
