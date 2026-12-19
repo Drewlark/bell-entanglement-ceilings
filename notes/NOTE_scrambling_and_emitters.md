@@ -2,7 +2,7 @@
 
 18 December 2026.
 
-Companion to `notes/NOTE_emulators.md`, `notes/NOTE_bell_trial_prices.md`, and `notes/NOTE_spacetime_action.md`. All numbers are reproduced by the self-contained NumPy script `verification/emulators/scrambling_q2r.py` (~35 s on CPU).
+Companion to `notes/NOTE_emulators.md`, `notes/NOTE_bell_trial_prices.md`, and `notes/NOTE_spacetime_action.md`. All numbers are reproduced by the self-contained NumPy script `verification/emulators/scrambling_q2r.py` (~1 min on CPU).
 
 ## Status
 
@@ -41,27 +41,58 @@ We compare two generic low-entropy starts at separation $d = 16$ on the $32\time
 
 In a cosmic Bell test, a quasar photon's colour (energy) and polarisation (spin angular momentum) are conserved quantities carried by free-streaming particles—so propagation through vacuum does not scramble them. The scrambling bottleneck is the **emission event** inside the chaotic quasar gas.
 
-To model this directly, two $16\times 16$ Q2R emitters share a cosmological start at $t = 0$, evolve internally for scrambling time $t_{\text{emit}}$, and then launch conserved packets into a noiseless 1D ballistic channel ($t_{\text{prop}} = 50$ steps). Each emitted packet carries three observables:
-- **`I_raw_energy`:** $4\times 4$ emitted energy thresholded at the global ensemble median;
-- **`I_calib_colour`:** $4\times 4$ emitted energy thresholded against **that emitter's own conserved mean energy** (modelling calibrating each dichroic beamsplitter to its own quasar's median wavelength);
-- **`I_micro_spin`:** single spin at the emission site.
+To test whether calibrated colour fluctuations actually scramble (rather than starting at zero by symmetry or mean-subtraction), two $16\times 16$ Q2R emitters share a cosmological fluctuation bit $\Theta \in \{0, 1\}$ with **equal global mean energies** ($I(E_{\text{tot}, A} : E_{\text{tot}, B}) \approx 0$), evolve internally for scrambling time $t_{\text{emit}}$, and launch conserved packets into a noiseless 1D ballistic channel ($t_{\text{prop}} = 50$ steps):
+- **`hotspot_4x4_swap`:** on a hot background ($p = 0.25$), a hot ($p = 0.50$) and a cold ($p = 0.04$) $4\times 4$ patch are swapped between `(0:4, 0:4)` and `(8:12, 8:12)` according to $\Theta$ (starting with $0.614$ bits in locally calibrated colour).
+- **`half_emitter_dipole`:** slowest $k = 1$ diffusive mode—top half vs. bottom half initialised at $p = 0.45$ vs. $0.12$ according to $\Theta$ (starting with $0.375$ bits in locally calibrated colour).
 
-| Emitter start ($N = 6000$, $t_{\text{prop}} = 50$) | $t_{\text{emit}}$ | `I_raw_energy` | `I_calib_colour` | `I_micro_spin` | Null floor |
-|---|---|---|---|---|---|
-| **Shared macro energy** ($p \in \{0.18, 0.45\}$) | $0$ | $0.1287$ | **$0.0000$** | $0.0059$ | $0.0000$ |
-| | $1$ | $0.1409$ | **$0.0000$** | $0.0019$ | $0.0001$ |
-| | $4$ | $0.1540$ | **$0.0000$** | $0.0000$ | $0.0000$ |
-| | $16$ | $0.1815$ | **$0.0000$** | $0.0012$ | $0.0002$ |
-| | $64$ | $0.1758$ | **$0.0000$** | $0.0000$ | $0.0000$ |
-| **Correlated micro start** (global sign, $p = 0.14$) | $0$ | $0.0000$ | **$0.0000$** | $0.1936$ | $0.0002$ |
-| | $1$ | $0.0000$ | **$0.0000$** | $0.0858$ | $0.0003$ |
-| | $4$ | $0.0000$ | **$0.0002$** | $0.0703$ | $0.0000$ |
-| | $8$ | $0.0000$ | **$0.0003$** | $0.0428$ | $0.0002$ |
-| | $16$ | $0.0000$ | **$0.0000$** | $0.0215$ | $0.0000$ |
-| | $32$ | $0.0000$ | **$0.0003$** | $0.0100$ | $0.0001$ |
-| | $64$ | $0.0000$ | **$0.0000$** | $0.0040$ | $0.0002$ |
+In both cases, **`I_calib_colour`** thresholds the emitted $4\times 4$ energy against **that emitter's own conserved mean energy** (modelling calibrating each dichroic beamsplitter to its own quasar's median wavelength).
 
-**Result:** Raw emitted energy retains `0.13–0.18` bits because it reads the conserved global temperature, but calibrating against each emitter's own mean spectrum removes that zero mode completely (`I_calib_colour = 0.0000` bits at every $t_{\text{emit}}$). Even in a colder, slowly coarsening emitter ($p = 0.14$), microscopic spin correlation falls below $I_R = 0.0463$ by $t_{\text{emit}} = 8$ and decays as $\sim t_{\text{emit}}^{-1}$ to `0.0040` by $t_{\text{emit}} = 64$.
+### 2a. Diffusive erasure of correlated local energy fluctuations ($N = 4000$, $t_{\text{prop}} = 50$ lossless)
+
+| Mode (global mean-energy MI) | $t_{\text{emit}}$ | `I_raw_energy` | `I_calib_colour` | Null floor |
+|---|---|---|---|---|
+| **`hotspot_4x4_swap`** ($0.0004$ bits) | $0$ | $0.7114$ | **$0.6139$** | $0.0000$ |
+| | $1$ | $0.4951$ | $0.4698$ | $0.0000$ |
+| | $4$ | $0.2191$ | $0.2151$ | $0.0002$ |
+| | $8$ | $0.0785$ | $0.0734$ | $0.0000$ |
+| | $16$ | $0.0128$ | **$0.0163$** | $0.0000$ |
+| | $32$ | $0.0005$ | **$0.0002$** | $0.0007$ |
+| | $128$ | $0.0000$ | **$0.0000$** | $0.0000$ |
+| **`half_emitter_dipole`** ($0.0000$ bits) | $0$ | $0.3310$ | **$0.3750$** | $0.0001$ |
+| | $4$ | $0.2194$ | $0.2605$ | $0.0003$ |
+| | $8$ | $0.1097$ | $0.1462$ | $0.0000$ |
+| | $16$ | $0.0328$ | $0.0526$ | $0.0001$ |
+| | $32$ | $0.0053$ | **$0.0074$** | $0.0002$ |
+| | $64$ | $0.0000$ | **$0.0001$** | $0.0000$ |
+| | $128$ | $0.0001$ | **$0.0000$** | $0.0001$ |
+
+### 2b. Temperature sweep across Q2R's freezing/ordering transition ($N = 4000$, $p = 0.06\text{–}0.45$)
+
+To test whether **slow symmetry-breaking order parameters** carry Bell-sized correlation past calibration, we sweep the emitter spin-flip density $p$ from the frozen phase ($p = 0.06$) through the slow-coarsening ordered phase ($p = 0.10\text{–}0.14$) into the hot chaotic phase ($p \ge 0.18$), tracking three channels at $t_{\text{emit}} = 0, 4, 16, 64, 256$:
+- **`I_micro_spin` (raw order parameter):** single spin from a shared-global-sign start;
+- **`I_calib_spin` (order parameter after calibration):** $4\times 4$ patch magnetisation thresholded against **each emitter's own instantaneous mean magnetisation**;
+- **`I_calib_colour` (energy fluctuation):** $4\times 4$ hot-spot swap around background $p$ ($p \pm 0.18$, clamped to $[0.01, 0.50]$).
+
+| Background $p$ (regime) | Channel | $t = 0$ | $t = 4$ | $t = 16$ | $t = 64$ | $t = 256$ |
+|---|---|---|---|---|---|---|
+| **$0.06$** (frozen / non-ergodic) | `I_micro_spin` (raw order) | $0.4965$ | $0.4237$ | $0.4185$ | $0.4099$ | **$0.4075$** |
+| | `I_calib_spin` (vs. own $M$) | $0.0013$ | $0.0000$ | $0.0000$ | $0.0000$ | **$0.0000$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.5430$ | $0.4851$ | $0.4533$ | $0.3927$ | **$0.3329$** |
+| **$0.10$** (slow ordered) | `I_micro_spin` (raw order) | $0.3337$ | $0.1937$ | $0.1609$ | $0.0979$ | **$0.0635$** |
+| | `I_calib_spin` (vs. own $M$) | $0.0001$ | $0.0029$ | $0.0017$ | $0.0000$ | **$0.0000$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.6796$ | $0.5283$ | $0.3362$ | $0.1231$ | **$0.0267$** |
+| **$0.14$** (slow ordered) | `I_micro_spin` (raw order) | $0.2235$ | $0.0681$ | $0.0211$ | $0.0031$ | **$0.0000$** |
+| | `I_calib_spin` (vs. own $M$) | $0.0000$ | $0.0016$ | $0.0008$ | $0.0002$ | **$0.0000$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.6689$ | $0.4312$ | $0.1610$ | $0.0121$ | **$0.0000$** |
+| **$0.18$** (active / chaotic) | `I_micro_spin` (raw order) | $0.1140$ | $0.0164$ | $0.0006$ | $0.0000$ | **$0.0002$** |
+| | `I_calib_spin` (vs. own $M$) | $0.0000$ | $0.0000$ | $0.0005$ | $0.0000$ | **$0.0002$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.6355$ | $0.3448$ | $0.0661$ | $0.0001$ | **$0.0000$** |
+| **$0.22$** (hot chaotic) | `I_micro_spin` (raw order) | $0.0694$ | $0.0006$ | $0.0000$ | $0.0000$ | **$0.0000$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.5461$ | $0.1989$ | $0.0222$ | $0.0000$ | **$0.0000$** |
+| **$0.30$** (hot chaotic) | `I_micro_spin` (raw order) | $0.0158$ | $0.0000$ | $0.0001$ | $0.0000$ | **$0.0000$** |
+| | `I_calib_colour` ($4\times 4$ $E$) | $0.2712$ | $0.0437$ | $0.0002$ | $0.0000$ | **$0.0000$** |
+
+**Result:** Shared-past correlation survives in **conserved or symmetry-breaking (slow) quantities**—not only total energy, but also the magnetisation order parameter at $p = 0.10$ (`I_micro_spin = 0.0635 > I_R` even at $t = 256$). Per-source calibration removes those slow order-parameter channels cleanly (`I_calib_spin <= 0.003` bits at every temperature). Meanwhile, genuine local energy fluctuations (`I_calib_colour`, starting at `0.38–0.68` bits with equal global means) are erased dynamically on the emitter's diffusive thermalisation timescale—falling below $I_R = 0.0463$ by $t = 4\text{–}32$ in the hot chaotic phase ($p \ge 0.18$) and by $t = 64\text{–}256$ in the slow ordered phase ($p = 0.10\text{–}0.14$). Only in a **frozen, non-ergodic emitter** ($p = 0.06$) do static spatial energy fluctuations survive calibration indefinitely (`0.333` bits at $t = 256$).
 
 ---
 

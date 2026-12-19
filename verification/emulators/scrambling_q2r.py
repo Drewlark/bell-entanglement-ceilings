@@ -207,23 +207,38 @@ def run_backprop_torus():
 
 
 def run_chaotic_emitters():
-    Le, N, t_prop = 16, 6000, 50
+    Le, N, t_prop = 16, 4000, 50
     rng = np.random.default_rng(2026)
-    t_emits = [0, 1, 2, 4, 8, 16, 32, 64]
-    generic = {}
-    for mode in ("shared_macro_energy", "correlated_micro_start"):
-        if mode == "shared_macro_energy":
-            theta = rng.integers(0, 2, size=N)
-            probs = np.where(theta == 0, 0.18, 0.45)[:, None, None]
-            eA = (rng.random((N, Le, Le)) < probs).astype(np.uint8)
-            eB = (rng.random((N, Le, Le)) < probs).astype(np.uint8)
-        else:
-            sigma = rng.integers(0, 2, size=N)[:, None, None].astype(np.uint8)
-            eA = sigma ^ (rng.random((N, Le, Le)) < 0.14).astype(np.uint8)
-            eB = sigma ^ (rng.random((N, Le, Le)) < 0.14).astype(np.uint8)
 
-        E_tot_A0 = total_bond_energy(eA)
-        E_tot_B0 = total_bond_energy(eB)
+    # 3a. Correlated local energy fluctuations with EQUAL global means (nonzero I_calib_colour at t=0!)
+    t_emits = [0, 1, 2, 4, 8, 16, 32, 64, 128, 256]
+    fluct_out = {}
+    for mode in ("hotspot_4x4_swap", "half_emitter_dipole"):
+        theta = rng.integers(0, 2, size=N)
+        m0 = theta == 0
+        m1 = ~m0
+        if mode == "hotspot_4x4_swap":
+            pA = np.full((N, Le, Le), 0.25)
+            pB = np.full((N, Le, Le), 0.25)
+            pA[m0, 0:4, 0:4] = 0.50; pA[m0, 8:12, 8:12] = 0.04
+            pA[m1, 0:4, 0:4] = 0.04; pA[m1, 8:12, 8:12] = 0.50
+            pB[m0, 0:4, 0:4] = 0.50; pB[m0, 8:12, 8:12] = 0.04
+            pB[m1, 0:4, 0:4] = 0.04; pB[m1, 8:12, 8:12] = 0.50
+        else:
+            pA = np.empty((N, Le, Le))
+            pB = np.empty((N, Le, Le))
+            pA[m0, 0:8, :] = 0.45; pA[m0, 8:16, :] = 0.12
+            pA[m1, 0:8, :] = 0.12; pA[m1, 8:16, :] = 0.45
+            pB[m0, 0:8, :] = 0.45; pB[m0, 8:16, :] = 0.12
+            pB[m1, 0:8, :] = 0.12; pB[m1, 8:16, :] = 0.45
+
+        eA = (rng.random((N, Le, Le)) < pA).astype(np.uint8)
+        eB = (rng.random((N, Le, Le)) < pB).astype(np.uint8)
+        EtA = total_bond_energy(eA)
+        EtB = total_bond_energy(eB)
+        gmed_tot = float(np.median(np.concatenate([EtA, EtB])))
+        _, mi_tot = binary_mi((EtA > gmed_tot).astype(np.uint8), (EtB > gmed_tot).astype(np.uint8))
+
         rows = []
         t_cur = 0
         for te in t_emits:
@@ -231,34 +246,70 @@ def run_chaotic_emitters():
                 eA = q2r_evolve(eA, te - t_cur, inverse=False)
                 eB = q2r_evolve(eB, te - t_cur, inverse=False)
                 t_cur = te
-            assert np.array_equal(total_bond_energy(eA), E_tot_A0)
-            assert np.array_equal(total_bond_energy(eB), E_tot_B0)
+            assert np.array_equal(total_bond_energy(eA), EtA)
+            assert np.array_equal(total_bond_energy(eB), EtB)
+            locA = local_bond_energy(eA, 0, 0, w=4).astype(np.float64)
+            locB = local_bond_energy(eB, 0, 0, w=4).astype(np.float64)
+            ownA = EtA.astype(np.float64) * (16.0 / (Le * Le))
+            ownB = EtB.astype(np.float64) * (16.0 / (Le * Le))
+            gmed = float(np.median(np.concatenate([locA, locB])))
+            rawA = ballistic_flight((locA > gmed).astype(np.uint8), t_prop)
+            rawB = ballistic_flight((locB > gmed).astype(np.uint8), t_prop)
+            jitA = rng.uniform(-1e-6, 1e-6, size=N)
+            jitB = rng.uniform(-1e-6, 1e-6, size=N)
+            calA = ballistic_flight((locA + jitA > ownA).astype(np.uint8), t_prop)
+            calB = ballistic_flight((locB + jitB > ownB).astype(np.uint8), t_prop)
+            assert np.array_equal(rawA, (locA > gmed).astype(np.uint8))
+            _, mi_raw = binary_mi(rawA, rawB)
+            _, mi_cal = binary_mi(calA, calB)
+            mi_null, _ = binary_mi(calA, calB[rng.permutation(N)])
+            rows.append({"t_emit": te, "I_raw_energy": mi_raw, "I_calib_colour": mi_cal, "null_floor": mi_null})
+        fluct_out[mode] = {"I_total_E_check": mi_tot, "rows": rows}
 
-            loc_E_A = local_bond_energy(eA, 0, 0, w=4).astype(np.float64)
-            loc_E_B = local_bond_energy(eB, 0, 0, w=4).astype(np.float64)
-            own_mean_A = E_tot_A0.astype(np.float64) * (16.0 / (Le * Le))
-            own_mean_B = E_tot_B0.astype(np.float64) * (16.0 / (Le * Le))
+    # 3b. Temperature sweep across Q2R's freezing/ordering transition (p = 0.06..0.45)
+    rng_t = np.random.default_rng(1337)
+    ps = [0.06, 0.10, 0.14, 0.18, 0.22, 0.30, 0.45]
+    ts_sw = [0, 4, 16, 64, 256]
+    temp_out = {}
+    for p in ps:
+        sigma = rng_t.integers(0, 2, size=N)[:, None, None].astype(np.uint8)
+        eA = sigma ^ (rng_t.random((N, Le, Le)) < p).astype(np.uint8)
+        eB = sigma ^ (rng_t.random((N, Le, Le)) < p).astype(np.uint8)
+        p_hi, p_lo = min(0.50, p + 0.18), max(0.01, p - 0.18)
+        theta = rng_t.integers(0, 2, size=N)
+        m0 = theta == 0; m1 = ~m0
+        pAf = np.full((N, Le, Le), p); pBf = np.full((N, Le, Le), p)
+        pAf[m0, 0:4, 0:4] = p_hi; pAf[m0, 8:12, 8:12] = p_lo
+        pAf[m1, 0:4, 0:4] = p_lo; pAf[m1, 8:12, 8:12] = p_hi
+        pBf[m0, 0:4, 0:4] = p_hi; pBf[m0, 8:12, 8:12] = p_lo
+        pBf[m1, 0:4, 0:4] = p_lo; pBf[m1, 8:12, 8:12] = p_hi
+        fA = (rng_t.random((N, Le, Le)) < pAf).astype(np.uint8)
+        fB = (rng_t.random((N, Le, Le)) < pBf).astype(np.uint8)
+        EtAf = total_bond_energy(fA).astype(np.float64) * (16.0 / (Le * Le))
+        EtBf = total_bond_energy(fB).astype(np.float64) * (16.0 / (Le * Le))
 
-            gmed = float(np.median(np.concatenate([loc_E_A, loc_E_B])))
-            raw_A = ballistic_flight((loc_E_A > gmed).astype(np.uint8), t_prop)
-            raw_B = ballistic_flight((loc_E_B > gmed).astype(np.uint8), t_prop)
-            jit_A = rng.uniform(-1e-6, 1e-6, size=N)
-            jit_B = rng.uniform(-1e-6, 1e-6, size=N)
-            fluct_A = ballistic_flight((loc_E_A + jit_A > own_mean_A).astype(np.uint8), t_prop)
-            fluct_B = ballistic_flight((loc_E_B + jit_B > own_mean_B).astype(np.uint8), t_prop)
-            mic_A = ballistic_flight(eA[:, 0, 0], t_prop)
-            mic_B = ballistic_flight(eB[:, 0, 0], t_prop)
-            assert np.array_equal(raw_A, (loc_E_A > gmed).astype(np.uint8))
+        rows = []
+        t_cur = 0
+        for te in ts_sw:
+            if te > t_cur:
+                eA = q2r_evolve(eA, te - t_cur, inverse=False)
+                eB = q2r_evolve(eB, te - t_cur, inverse=False)
+                fA = q2r_evolve(fA, te - t_cur, inverse=False)
+                fB = q2r_evolve(fB, te - t_cur, inverse=False)
+                t_cur = te
+            _, mi_spin = binary_mi(eA[:, 0, 0], eB[:, 0, 0])
+            pmA, pmB = eA[:, 0:4, 0:4].mean(axis=(1, 2)), eB[:, 0:4, 0:4].mean(axis=(1, 2))
+            omA, omB = eA.mean(axis=(1, 2)), eB.mean(axis=(1, 2))
+            jA = rng_t.uniform(-1e-6, 1e-6, size=N); jB = rng_t.uniform(-1e-6, 1e-6, size=N)
+            _, mi_cal_spin = binary_mi((pmA + jA > omA).astype(np.uint8), (pmB + jB > omB).astype(np.uint8))
+            locAf = local_bond_energy(fA, 0, 0, w=4).astype(np.float64)
+            locBf = local_bond_energy(fB, 0, 0, w=4).astype(np.float64)
+            _, mi_cal_col = binary_mi((locAf + jA > EtAf).astype(np.uint8), (locBf + jB > EtBf).astype(np.uint8))
+            rows.append({"t_emit": te, "I_micro_spin": mi_spin,
+                         "I_calib_spin": mi_cal_spin, "I_calib_colour": mi_cal_col})
+        temp_out[p] = rows
 
-            _, mi_raw = binary_mi(raw_A, raw_B)
-            _, mi_fluct = binary_mi(fluct_A, fluct_B)
-            _, mi_mic = binary_mi(mic_A, mic_B)
-            mi_null, _ = binary_mi(fluct_A, fluct_B[rng.permutation(N)])
-            rows.append({"t_emit": te, "I_raw_energy": mi_raw, "I_calib_colour": mi_fluct,
-                         "I_micro_spin": mi_mic, "null_floor": mi_null})
-        generic[mode] = rows
-
-    # Back-propagated emitter start
+    # 3c. Back-propagated emitter start
     N2 = 2400
     rng2 = np.random.default_rng(999)
     eA_bg = q2r_evolve((rng2.random((N2, Le, Le)) < 0.25).astype(np.uint8), 30, inverse=False)
@@ -314,7 +365,7 @@ def run_chaotic_emitters():
         eps_star = 0.5 * (lo + hi)
         bp_rows.append({"t_emit": te, "eps_star": eps_star,
                         "emitter_dmg_area": area_eff, "eps_times_area": eps_star * area_eff})
-    return generic, {"S_planted": S_planted, "t_prop": t_prop, "rows": bp_rows}
+    return fluct_out, temp_out, {"S_planted": S_planted, "t_prop": t_prop, "rows": bp_rows}
 
 
 def main():
@@ -335,12 +386,20 @@ def main():
         print(f"  {r['t']:4d} | {r['eps_star']:10.6f} | {r['area_eff']:16.2f} | {r['eps_times_area']:12.3f}")
 
     print("\n=== 3. Chaotic 16x16 Q2R emitters -> lossless 1D ballistic channel (t_prop=50) ===")
-    em_gen, em_bp = run_chaotic_emitters()
-    for mode, rows in em_gen.items():
-        print(f"\n  Emitter start: {mode}")
-        print(f"  {'t_emit':>6s} | {'I_raw_energy':>12s} | {'I_calib_colour':>14s} | {'I_micro_spin':>12s} | {'null_floor':>10s}")
-        for r in rows:
-            print(f"  {r['t_emit']:6d} | {r['I_raw_energy']:12.5f} | {r['I_calib_colour']:14.5f} | {r['I_micro_spin']:12.5f} | {r['null_floor']:10.5f}")
+    em_fluct, em_temp, em_bp = run_chaotic_emitters()
+    for mode, data in em_fluct.items():
+        print(f"\n  Energy-fluctuation start: {mode}  (global total-E MI = {data['I_total_E_check']:.5f} bits)")
+        print(f"  {'t_emit':>6s} | {'I_raw_energy':>12s} | {'I_calib_colour':>14s} | {'null_floor':>10s}")
+        for r in data["rows"]:
+            print(f"  {r['t_emit']:6d} | {r['I_raw_energy']:12.5f} | {r['I_calib_colour']:14.5f} | {r['null_floor']:10.5f}")
+
+    print("\n  Temperature sweep across Q2R freezing/ordering transition (p = 0.06..0.45):")
+    for p, rows in em_temp.items():
+        s_spin = " -> ".join(f"t={r['t_emit']}:{r['I_micro_spin']:.4f}" for r in rows)
+        s_cspin = " -> ".join(f"{r['I_calib_spin']:.4f}" for r in rows)
+        s_ccol = " -> ".join(f"{r['I_calib_colour']:.4f}" for r in rows)
+        print(f"    p={p:.2f} | raw spin: {s_spin}")
+        print(f"           | cal spin: {s_cspin} | cal colour: {s_ccol}")
 
     print(f"\n  Back-propagated emitter start (planted S = {em_bp['S_planted']:.4f}, t_prop = {em_bp['t_prop']} lossless):")
     print(f"  {'t_emit':>6s} | {'eps_*(t_emit)':>13s} | {'emitter dmg A(t)':>16s} | {'eps_* x A(t)':>12s}")
@@ -351,7 +410,9 @@ def main():
         out_path = Path(__file__).resolve().parent / "scrambling_q2r_results.json"
         with open(out_path, "w") as fp:
             json.dump({"generic_torus": p1, "backprop_torus": p2,
-                       "generic_emitters": em_gen, "backprop_emitters": em_bp}, fp, indent=2)
+                       "emitter_fluctuations": em_fluct,
+                       "emitter_temp_sweep": {str(k): v for k, v in em_temp.items()},
+                       "backprop_emitters": em_bp}, fp, indent=2)
         print(f"\nSaved {out_path} in {time.time() - t0:.1f} s.")
     else:
         print(f"\nDone in {time.time() - t0:.1f} s.")
