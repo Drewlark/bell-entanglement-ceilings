@@ -60,3 +60,9 @@ jobs:
       - name: Exact certificates for the common-angle prediction (spread, direction, independence test)
         working-directory: verification/spacetime_action
         run: python3 allpairs_certificate.py
+
+      - name: Rotor couplings (exact factorisations in cyclotomic fields, eight-angle table, readout see-saw)
+        working-directory: verification/spacetime_action
+        run: |
+          pip install sympy
+          python3 rotor_kernels.py
