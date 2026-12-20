@@ -66,3 +66,7 @@ jobs:
         run: |
           pip install sympy
           python3 rotor_kernels.py
+
+      - name: Classical wave intensities and the rotor readout bound
+        working-directory: verification/spacetime_action
+        run: python3 wave_intensity.py

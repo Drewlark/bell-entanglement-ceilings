@@ -189,3 +189,6 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.chsh_le_of_posSemidef
 #print axioms CorrelationBudget.crossForm_nonneg_of_posSemidef
 #print axioms CorrelationBudget.reflection_positive_chsh_le
+
+-- Rotor coupling 1 + V cos D on N angles: completely positive for V <= 1/(2 cos^2(pi/N))
+#print axioms BellCeilings.RotorThreshold.rotor_cp_le_threshold
