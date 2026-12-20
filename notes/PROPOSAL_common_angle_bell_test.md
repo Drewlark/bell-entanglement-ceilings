@@ -4,12 +4,14 @@
 
 A class of superdeterministic laws in which the whole history, settings included, is weighted by positive local weights that are the same at both labs (the symmetric positive class of `NOTE_spacetime_action.md`). Mirror-symmetric local laws with positive weights are in this class when the mirror passes through a plane of sites (site reflection positivity; `NOTE_bell_experiments.md`, Section 3). In such a law the frequency of each setting pair is proportional to a normaliser $Z(x, y)$. A flat normaliser across every pair limits the class to $S \le 2$, so to violate Bell's inequality it must vary somewhere.
 
+The test uses a Φ⁺-type state, or an explicit convention flipping one side's outcomes. With a singlet and the same weights at both labs, $W(x,+; x,+) = \sum_s M(x,+,s)^2 = 0$ would force $Z(x, x) = 0$: same-angle trials would never occur.
+
 Every existing test uses two settings per side and logs four pairs. The class can keep those four pairs flat to $10^{-8}$ by moving its variation into pairs no such test logs: equal settings on both sides, and pairs of one side's own settings (`NOTE_bell_experiments.md`, Section 3; `verification/spacetime_action/eberhard_delta_z.py`). This test logs those pairs.
 
 ## Design
 
 1. **One setting set for both labs.** Each lab draws its setting uniformly and freshly from the same set of $N$ angles. $N = 4$ is enough: the four canonical CHSH angles, shared by both sides. Equal-setting pairs are then logged, and because the class gives both labs the same weights, one side's own pairs appear as cross-side ones.
-2. **A maximally entangled pair in every trial**, on a heralded or deterministic platform (superconducting circuits, NV centres, trapped atoms). This closes the escape in which the normaliser varies only on the trials that carry a pair.
+2. **A maximally entangled pair of the Φ⁺ type in every trial** (perfectly correlated at equal angles, or a singlet with one lab's outcomes relabelled by an explicit convention), on a heralded or deterministic platform (superconducting circuits, NV centres, trapped atoms). This closes the escape in which the normaliser varies only on the trials that carry a pair.
 3. **Locality and detection loopholes closed.** Otherwise an ordinary local model explains the violation without any normaliser variation.
 
 ## Predictions

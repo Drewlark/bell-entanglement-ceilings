@@ -18,7 +18,7 @@ i = (x, a) and lab B reading j = (y, b).
    Below, an explicit bond-reflection law reproduces the four-angle V = 1 table (S = 2 sqrt 2) with exactly flat
    setting-pair frequencies, so no setting log can see it.
 
-numpy only. Runtime: under 1 s. Plan and verdicts: PLAN_symmetry_scope.md (project workspace).
+numpy only. Runtime: under 1 s. Both checks were pre-registered and came out as predicted.
 """
 import itertools
 import math

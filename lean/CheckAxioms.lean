@@ -97,6 +97,7 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.entropy_le_bistochastic
 #print axioms CorrelationBudget.deficit_comp_equiv
 #print axioms CorrelationBudget.deficit_bistochastic_le
+#print axioms CorrelationBudget.deficit_embed
 #print axioms CorrelationBudget.entropy_add_le
 #print axioms CorrelationBudget.sum_mutualInfo_le_deficit
 #print axioms CorrelationBudget.bell_trials_le_deficit

@@ -21,8 +21,8 @@ semidefinite symmetric 0/1 matrix up to 6x6 is a sum of all-ones blocks, so an e
 crossing is completely positive; (h) the harmonics cos(k D) that saturate the canonical CHSH are exactly k = 1 or 7
 mod 8, so only a faithful two-dimensional rotation representation (k = 1) singles out the cosine.
 
-Requires cvxpy with Clarabel (solver tolerance about 1e-8). Runtime: about 10 s. Plan and verdicts:
-PLAN_symmetry_scope.md (project workspace).
+Requires cvxpy with Clarabel (solver tolerance about 1e-8). Runtime: about 10 s. Each check was
+pre-registered before running, and each came out as predicted.
 """
 import itertools
 import math

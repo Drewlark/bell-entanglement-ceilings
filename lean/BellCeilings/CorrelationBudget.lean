@@ -112,6 +112,38 @@ theorem deficit_comp_equiv {ι : Type*} [Fintype ι] (p : ι → ℝ) (e : ι �
     deficit (p ∘ e) = deficit p := by
   unfold deficit; rw [entropy_comp_equiv]
 
+/-- **An injective map into a larger space raises the deficit for free.** Pushing `p` forward along an injective
+`f : ι → κ` keeps its entropy, so the deficit grows by `log |κ| - log |ι|`. A reversible rule on a fixed state space
+conserves the deficit (`deficit_comp_equiv`); an expanding space of states does not (Layzer; Frautschi). -/
+theorem deficit_embed {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ] (p : ι → ℝ) (f : ι → κ)
+    (hf : Function.Injective f) :
+    deficit (fun k => ∑ i, if f i = k then p i else 0) =
+      deficit p + (log (Fintype.card κ) - log (Fintype.card ι)) := by
+  have hent : entropy (fun k => ∑ i, if f i = k then p i else 0) = entropy p := by
+    unfold entropy
+    have hk : ∀ k, negMulLog (∑ i, if f i = k then p i else 0) = ∑ i, if f i = k then negMulLog (p i) else 0 := by
+      intro k
+      by_cases h : ∃ i, f i = k
+      · obtain ⟨i₀, hi₀⟩ := h
+        have hsum : ∀ g : ι → ℝ, (∑ i, if f i = k then g i else 0) = g i₀ := by
+          intro g
+          rw [Finset.sum_eq_single i₀]
+          · simp [hi₀]
+          · intro i _ hne
+            have : f i ≠ k := fun h' => hne (hf (h'.trans hi₀.symm))
+            simp [this]
+          · simp
+        rw [hsum p, hsum (fun i => negMulLog (p i))]
+      · push Not at h
+        simp [h]
+    simp_rw [hk]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp
+  unfold deficit
+  rw [hent]
+  ring
+
 /-- Doubly stochastic noise can only spend the deficit. -/
 theorem deficit_bistochastic_le {ι : Type*} [Fintype ι] (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i)
     (T : ι → ι → ℝ) (hT : ∀ j i, 0 ≤ T j i) (hrow : ∀ j, ∑ i, T j i = 1) (hcol : ∀ i, ∑ j, T j i = 1) :

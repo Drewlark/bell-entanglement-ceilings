@@ -20,8 +20,8 @@ with each G_lambda (the Gram matrix of the weights f_x(s) within the group) comp
   lab's draw, so W = sum_{lambda, mu} E_{lambda mu}(G_{lambda mu}) with G_{lambda mu} completely positive. Dropping the
   coupling between lambda and mu is an outer relaxation: a certified lower bound for every V, exact at V = 1.
 
-Requires cvxpy with the Clarabel solver (solver tolerance about 1e-8). Runtime: about 10 s. Plan and verdicts:
-PLAN_allpairs_sdp.md (project workspace).
+Requires cvxpy with the Clarabel solver (solver tolerance about 1e-8). Runtime: about 10 s. Pre-registered
+before running: a positive least dZ at S = 2 sqrt 2 on four angles (confirmed: 9.17%, exact).
 """
 import itertools
 import math

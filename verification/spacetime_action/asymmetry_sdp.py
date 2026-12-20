@@ -21,7 +21,8 @@ eta = 0 is the symmetric positive class of the headline prediction.
     has no setting signature at all (spread 0, E = 0).
 
 Numerical (solver tolerance about 1e-8); the lower bounds are not certified in exact arithmetic. Requires cvxpy with
-Clarabel, and scipy. Runtime: about 3 min. Plan and verdicts: PLAN_symmetry_scope.md (project workspace).
+Clarabel, and scipy. Runtime: about 3 min. Pre-registered guess: the signature vanishes at about 1% asymmetry for
+S = 2.4; the lifted bound shows it survives to about 20%.
 """
 import itertools
 import math

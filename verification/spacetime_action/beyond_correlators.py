@@ -11,9 +11,11 @@ Two versions:
        cross block, as for CHSH on the four canonical angles. (ii) contains (i).
 
 Comparison. NPA hierarchy (projective measurements, Collins-Gisin form) at levels 1, 1+AB and 2, and see-saw lower
-bounds in dimensions 2 and 3.
+bounds in dimensions 2 and 3. Level 1 includes P(a, b | x, y) >= 0, which the 7- or 9-row moment matrix does not imply;
+at the higher levels it is implied.
 
-Requires cvxpy with Clarabel, numpy. Runtime: about 1 min. Plan and verdicts: PLAN_beyond_correlators.md.
+Requires cvxpy with Clarabel, numpy. Runtime: about 30 s. Pre-registered: with union settings the class exceeds the
+quantum maximum on both inequalities (confirmed; it equals NPA level 1).
 """
 import itertools
 import math
@@ -142,6 +144,8 @@ def npa_max(name, level):
         for b in range(d - 1):
             P[x, y, d - 1, b] = mom((1, y, b)) - sum(P[x, y, a, b] for a in range(d - 1))
         P[x, y, d - 1, d - 1] = 1 - sum(P[x, y, a, b] for a in range(d) for b in range(d) if (a, b) != (d - 1, d - 1))
+    if level == "1":  # at higher levels P >= 0 is implied: each probability is a squared norm of a row combination
+        cons += [P[x, y, a, b] >= 0 for x, y, a, b in itertools.product(range(m), range(m), range(d), range(d))]
     prob = cp.Problem(cp.Maximize(f(P)), cons)
     prob.solve(solver="CLARABEL")
     assert prob.status == "optimal", prob.status
@@ -226,16 +230,19 @@ def main():
         for dim in (2, 3):
             print(f"  see-saw, dimension {dim}: {seesaw(name, dim):.6f}")
         q_upper, _ = npa_max(name, "2")
+        npa1, _ = npa_max(name, "1")
         for version in ("shared", "union"):
             v = class_max(name, version)
             tag = "exceeds the quantum maximum" if v > q_upper + 1e-6 else "within the quantum maximum"
+            if version == "union":
+                tag += f"; NPA level 1 - class = {npa1 - v:+.1e}"
             print(f"  reflection-positive class, {version} settings: {v:.6f}  ({tag})")
         if name == "I3322":
             assert abs(local_max(name)) < 1e-12 and abs(q_upper - 0.25094) < 1e-4
-            assert class_max(name, "union") > q_upper + 0.1
+            assert class_max(name, "union") > q_upper + 0.1 and abs(class_max(name, "union") - npa1) < 1e-5
         else:
             assert abs(local_max(name) - 2) < 1e-12 and abs(npa_max(name, "1+AB")[0] - 2.914854) < 1e-5
-            assert class_max(name, "union") > q_upper + 0.2
+            assert class_max(name, "union") > q_upper + 0.2 and abs(class_max(name, "union") - npa1) < 1e-5
     print("OK")
 
 

@@ -8,7 +8,7 @@ Lemma (notes/NOTE_bell_experiments.md, Section 3). If Z(u, v) lies in [(1 - dZ) 
 u = v, then for any x0, x1, y0, y1 in X, S = E00 + E01 + E10 - E11 <= 2 + 4 delta(dZ), with
 delta(dZ) = (sqrt(2 dZ) + dZ) / (1 - dZ). At S = 2 sqrt 2 this certifies dZ >= 0.0173.
 
-Checks (plan and verdicts: PLAN_chsh_allpairs.md in the project workspace):
+Checks (pre-registered: no random model exceeds the bound, and the frontier stays below it; both confirmed):
   (a) random models: the largest CHSH value over all setting choices never exceeds 2 + 4 delta(dZ);
   (b) optimiser frontier: the largest S found at each cap on dZ, compared with the certified bound, and the smallest dZ
       found that reaches 2 sqrt 2.
