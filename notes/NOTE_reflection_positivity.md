@@ -187,7 +187,7 @@ We tested whether the Arithmetic Tensor Geometry framework (OpenAI's December 20
 
 ## Can search or training find these laws without being told the answer?
 
-Two experiments, with predictions registered before running. No stage was given an angle's target value beyond those named, a Pell triple or the coupling $1 + \cos\Delta$. Scripts: `wwt_t1_chsh.py` and `wwt_t2_chained.py` in `verification/spacetime_action/`. Tables marked exact are integer laws checked by rational $LDL^{\mathsf T}$. Training results are numerical.
+Two experiments, with predictions registered before running. No stage was given a Pell triple or the coupling $1 + \cos\Delta$. The runs that assume rotation covariance were given the cosine at the chain's own angles, plus one further angle where stated; the other runs were given only the quantity to maximise. Scripts: `wwt_t1_chsh.py` and `wwt_t2_chained.py` in `verification/spacetime_action/`. Tables marked exact are integer laws checked by rational $LDL^{\mathsf T}$. Training results are numerical.
 
 **CHSH.** Exact integer laws on four settings; $Z$ is the number of histories per setting pair.
 
