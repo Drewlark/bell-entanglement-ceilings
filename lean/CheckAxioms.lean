@@ -199,3 +199,16 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.psd_conj_zeroOne_isCP
 #print axioms CorrelationBudget.cp_chsh_le_two
 #print axioms CorrelationBudget.exact_law_invertible_reading_chsh_le_two
+
+-- History cost of exact mirror-symmetric laws approaching Tsirelson's bound
+#print axioms CorrelationBudget.two_mul_sq_ne_sq
+#print axioms CorrelationBudget.eight_mul_sq_ne_sq
+#print axioms CorrelationBudget.eight_mul_sq_sub_sq_ge_one
+#print axioms CorrelationBudget.rational_tsirelson_gap_ge
+#print axioms CorrelationBudget.rational_history_cost_ge
+#print axioms CorrelationBudget.even_tsirelson_gap_ge
+#print axioms CorrelationBudget.crossFormInt_parity
+#print axioms CorrelationBudget.exact_mirror_law_tsirelson_gap_ge
+#print axioms CorrelationBudget.exact_mirror_law_history_cost_ge
+#print axioms CorrelationBudget.pell_pythagorean_gap_eq
+#print axioms CorrelationBudget.pell_pythagorean_gap_le

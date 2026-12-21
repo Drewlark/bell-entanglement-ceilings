@@ -54,6 +54,10 @@ jobs:
       - name: Run numerical verification suite
         run: python3 verification/verify_all.py
 
+      - name: Run exact-arithmetic state/history cost verification
+        working-directory: verification/spacetime_action
+        run: python3 exact_law_cost.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
