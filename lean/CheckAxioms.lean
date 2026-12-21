@@ -192,3 +192,10 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 
 -- Rotor coupling 1 + V cos D on N angles: completely positive for V <= 1/(2 cos^2(pi/N))
 #print axioms BellCeilings.RotorThreshold.rotor_cp_le_threshold
+
+-- Exact laws with an invertible boundary reading: a PSD coarse-grained coupling is completely positive
+#print axioms CorrelationBudget.zeroOne_psd_isCP
+#print axioms CorrelationBudget.isCP_conj
+#print axioms CorrelationBudget.psd_conj_zeroOne_isCP
+#print axioms CorrelationBudget.cp_chsh_le_two
+#print axioms CorrelationBudget.exact_law_invertible_reading_chsh_le_two
