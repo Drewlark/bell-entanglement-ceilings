@@ -175,9 +175,69 @@ def verify_candidate_3_counterexamples():
     print("  [PASS] 3-party PURE Born + observed-table NS -> exact M_3 = 4, S_3 = 8 (d=4 real, kernel NS != 0)")
 
 
+def verify_completeness_not_necessary_for_ghz_svetlichny():
+    """Verify local completeness (F_0 = F_1) is sufficient to enforce the quantum ceiling,
+    NOT necessary to reproduce quantum statistics: feeding the true GHZ Svetlichny table
+    W_Svet (S_3 = 4*sqrt(2)) into both the mixed diagonal construction and the pure sqrt(W)
+    construction yields exact flat Z = 1, exact W_Svet (S_3 = 4*sqrt(2)), and F_0 F_1 = 0."""
+    print("\n=== 3. Sufficiency vs. Necessity: Reproducing Exact GHZ W_Svet with F_0 F_1 = 0 ===")
+    # True 3-party GHZ table at the Svetlichny angles:
+    # E(x, y, z) = cos(alpha_x + beta_y + gamma_z) with alpha_0 = beta_0 = gamma_0 = -pi/12?
+    # Symmetric angles: phi_0 = pi/12, phi_1 = 7*pi/12 -> 3*phi_0 = pi/4, 2*phi_0+phi_1 = 3*pi/4...
+    # Use symmetric Svetlichny angles phi_0 = -pi/12, phi_1 = 5*pi/12:
+    #   x+y+z=0: -pi/4 -> +1/sqrt(2); x+y+z=1: +pi/4 -> +1/sqrt(2);
+    #   x+y+z=2: +3*pi/4 -> -1/sqrt(2); x+y+z=3: +5*pi/4 -> -1/sqrt(2).
+    # Then S_3 = E000 + E001 + E010 + E100 - E011 - E101 - E110 - E111 = 8 / sqrt(2) = 4*sqrt(2)!
+    angles = [-math.pi / 12.0, 5.0 * math.pi / 12.0]
+    W_ghz_svet = np.zeros((4, 4, 4), dtype=float)
+    for x in range(2):
+        for y in range(2):
+            for z in range(2):
+                corr = math.cos(angles[x] + angles[y] + angles[z])
+                for a_i, a in enumerate((1, -1)):
+                    for b_i, b in enumerate((1, -1)):
+                        for c_i, c in enumerate((1, -1)):
+                            W_ghz_svet[2 * x + a_i, 2 * y + b_i, 2 * z + c_i] = (
+                                1.0 + a * b * c * corr
+                            ) / 8.0
+    assert np.min(W_ghz_svet) > 0.0
+
+    # Setting operators X_i = |i><i| on R^4 => F_0 = diag(1,1,0,0), F_1 = diag(0,0,1,1), F_0 F_1 = 0!
+    F0 = np.diag([1.0, 1.0, 0.0, 0.0])
+    F1 = np.diag([0.0, 0.0, 1.0, 1.0])
+    assert np.all(F0 @ F1 == 0.0)
+    dF = np.array([1.0, 1.0, -1.0, -1.0])
+    F_ind = np.array([[1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0]])
+    G_ind = np.array([[1.0, -1.0, 0.0, 0.0], [0.0, 0.0, 1.0, -1.0]])
+
+    # (a) Mixed diagonal Born state rho = sum W_ghz_svet[i,j,k] |ijk><ijk| on (R^4)^3
+    Z_mix = np.einsum("xi,yj,zk,ijk->xyz", F_ind, F_ind, F_ind, W_ghz_svet)
+    E_mix = np.einsum("xi,yj,zk,ijk->xyz", G_ind, G_ind, G_ind, W_ghz_svet)
+    S3_mix = float(
+        E_mix[0, 0, 0] + E_mix[0, 0, 1] + E_mix[0, 1, 0] + E_mix[1, 0, 0]
+        - E_mix[0, 1, 1] - E_mix[1, 0, 1] - E_mix[1, 1, 0] - E_mix[1, 1, 1]
+    )
+    assert np.max(np.abs(Z_mix - 1.0)) < 1e-14
+    assert abs(S3_mix - 4.0 * math.sqrt(2.0)) < 1e-14
+    # Full operator-level kernel NS tr_A(rho ((F0-F1) x I_BC)) = 0 holds identically on all 3 labs!
+    assert np.max(np.abs(np.einsum("i,ijk->jk", dF, W_ghz_svet))) < 1e-14
+    assert np.max(np.abs(np.einsum("j,ijk->ik", dF, W_ghz_svet))) < 1e-14
+    assert np.max(np.abs(np.einsum("k,ijk->ij", dF, W_ghz_svet))) < 1e-14
+
+    # (b) Pure real rank-1 state |psi> = sum sqrt(W_ghz_svet[i,j,k]) |ijk> on (R^4)^3
+    psi = np.sqrt(W_ghz_svet)
+    W_pure = psi ** 2
+    assert np.max(np.abs(W_pure - W_ghz_svet)) < 1e-14
+    print(
+        f"  [PASS] Mixed diagonal & pure sqrt(W) on GHZ W_Svet: exact flat Z=1, "
+        f"S_3={S3_mix:.6f}=4*sqrt(2), yet F_0 F_1 = 0 (disjoint setting supports)!"
+    )
+
+
 def main():
     verify_candidate_1a_and_signalling()
     verify_candidate_3_counterexamples()
+    verify_completeness_not_necessary_for_ghz_svetlichny()
     print("\nALL THREE-PARTY LOCAL COMPLETENESS CHECKS PASSED.")
 
 
