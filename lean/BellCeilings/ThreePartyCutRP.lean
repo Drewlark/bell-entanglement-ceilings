@@ -24,8 +24,10 @@ three-party positivity ladder:
    self-normalisers `Z^{(1,1)} = 1` and `Z^{(2,2)} = 1` (requiring no `F₀ = F₁` assumption):
    * `cut_rp_mermin_le_four` / `cut_rp_product_mermin_le_four`: `|M₃| ≤ 4`,
    * `cut_rp_svetlichny_le_four_sqrt2` / `cut_rp_product_svetlichny_le_four_sqrt2`: `|S₃| ≤ 4√2`,
-   * `cut_rp_commuting_svetlichny_le_four`: imposing pair-commutation `⟨h₀₁, h₁₀⟩ = ⟨h₀₀, h₁₁⟩`
-     on the 2-party block collapses the Svetlichny ceiling from `4√2` straight down to `4`.
+   * `cut_rp_pair_sym_svetlichny_le_four`: imposing the symmetric pair condition
+     `⟨h₀₁, h₁₀⟩ = ⟨h₀₀, h₁₁⟩` on the 2-party block collapses the Svetlichny ceiling from `4√2`
+     straight down to `4` (note: the quantum `4√2` optimum violates this condition, having
+     `+1 ≠ -1` because `C₀` and `C₁` do not commute with each other even though `B` and `C` commute).
 -/
 import Mathlib
 import BellCeilings.ReflectionPositivity
@@ -488,16 +490,19 @@ theorem cut_rp_svetlichny_le_four_sqrt2 (K : τ → τ → ℝ) (hsym : ∀ i j,
     nlinarith
   rw [← hS_eq, abs_le]; exact ⟨hlo, hup⟩
 
-/-- **Pair-commutation collapse (`|S₃| ≤ 4`):**
-Adding the single commuting-pair condition `⟨h₀₁, h₁₀⟩ = ⟨h₀₀, h₁₁⟩` on the 2-party block
-collapses the `3W-CutDNN` Svetlichny ceiling from `4√2` straight down to the local bound `4`. -/
-theorem cut_rp_commuting_svetlichny_le_four (K : τ → τ → ℝ) (hsym : ∀ i j, K i j = K j i)
+/-- **Symmetric pair condition collapse (`|S₃| ≤ 4`):**
+Adding the symmetric pair condition `⟨h₀₁, h₁₀⟩ = ⟨h₀₀, h₁₁⟩` on the 2-party block
+collapses the `3W-CutDNN` Svetlichny ceiling from `4√2` straight down to `4`.
+Note: this is **not** inter-lab commutation of `B` and `C` — at the quantum `4√2` optimum
+on GHZ, `⟨h₀₁, h₁₀⟩ = +1` while `⟨h₀₀, h₁₁⟩ = -1`, because `C₀` and `C₁` do not commute
+with each other even though `B` and `C` commute across labs. -/
+theorem cut_rp_pair_sym_svetlichny_le_four (K : τ → τ → ℝ) (hsym : ∀ i j, K i j = K j i)
     (hpsd : ∀ v : τ → ℝ, 0 ≤ crossForm K v v)
     (g₀ g₁ h₀₀ h₀₁ h₁₀ h₁₁ : τ → ℝ)
     (hg₀ : crossForm K g₀ g₀ ≤ 1) (hg₁ : crossForm K g₁ g₁ ≤ 1)
     (hh₀₀ : crossForm K h₀₀ h₀₀ ≤ 1) (hh₀₁ : crossForm K h₀₁ h₀₁ ≤ 1)
     (hh₁₀ : crossForm K h₁₀ h₁₀ ≤ 1) (hh₁₁ : crossForm K h₁₁ h₁₁ ≤ 1)
-    (hcomm : crossForm K h₀₁ h₁₀ = crossForm K h₀₀ h₁₁) :
+    (hpair : crossForm K h₀₁ h₁₀ = crossForm K h₀₀ h₁₁) :
     |crossForm K g₀ h₀₀ + crossForm K g₀ h₀₁ + crossForm K g₀ h₁₀ - crossForm K g₀ h₁₁
       + crossForm K g₁ h₀₀ - crossForm K g₁ h₀₁ - crossForm K g₁ h₁₀ - crossForm K g₁ h₁₁| ≤ 4 := by
   set H₀ := h₀₀ + h₀₁ + h₁₀ - h₁₁
@@ -505,7 +510,7 @@ theorem cut_rp_commuting_svetlichny_le_four (K : τ → τ → ℝ) (hsym : ∀ 
   have hH_bound : crossForm K H₀ H₀ + crossForm K H₁ H₁ ≤ 8 := by
     rw [svetlichny_parallelogram K hsym h₀₀ h₀₁ h₁₀ h₁₁]
     simp only [crossForm_add_left, crossForm_add_right, crossForm_sub_left, crossForm_sub_right]
-    rw [crossForm_symm K hsym h₁₁ h₀₀, crossForm_symm K hsym h₁₀ h₀₁, hcomm]
+    rw [crossForm_symm K hsym h₁₁ h₀₀, crossForm_symm K hsym h₁₀ h₀₁, hpair]
     linarith
   have hS_eq : crossForm K g₀ H₀ + crossForm K g₁ H₁ =
       crossForm K g₀ h₀₀ + crossForm K g₀ h₀₁ + crossForm K g₀ h₁₀ - crossForm K g₀ h₁₁

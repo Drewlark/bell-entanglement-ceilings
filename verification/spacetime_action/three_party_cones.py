@@ -150,7 +150,16 @@ def verify_cut_dnn_exact(name, g_vecs, h_vecs, expected_M3, expected_S3):
     )
     assert M3 == expected_M3, f"M3={M3} != {expected_M3}"
     assert S3 == expected_S3, f"S3={S3} != {expected_S3}"
-    print(f"  [PASS] {name:30s}: rank-3 DNN_20 verified, flat Z=1, M3={M3}, S3={S3}")
+    # Check inner products <h_01, h_10> vs <h_00, h_11> on the 2-party block
+    h_ip_01_10 = h_vecs[0][1][0] * h_vecs[1][0][0] + h_vecs[0][1][1] * h_vecs[1][0][1]
+    h_ip_00_11 = h_vecs[0][0][0] * h_vecs[1][1][0] + h_vecs[0][0][1] * h_vecs[1][1][1]
+    assert h_ip_01_10 == ONE and h_ip_00_11 == -ONE, (
+        f"Expected <h01,h10>=+1, <h00,h11>=-1, got {h_ip_01_10}, {h_ip_00_11}"
+    )
+    print(
+        f"  [PASS] {name:30s}: rank-3 DNN_20 verified, flat Z=1, M3={M3}, S3={S3} "
+        f"(<h01,h10>=+1 != -1=<h00,h11>)"
+    )
 
 
 def verify_real_born_flatz_counterexample():

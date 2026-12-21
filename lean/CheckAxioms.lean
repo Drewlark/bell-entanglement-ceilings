@@ -242,6 +242,6 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.slice_psd_svetlichny_le_four
 #print axioms CorrelationBudget.cut_rp_mermin_le_four
 #print axioms CorrelationBudget.cut_rp_svetlichny_le_four_sqrt2
-#print axioms CorrelationBudget.cut_rp_commuting_svetlichny_le_four
+#print axioms CorrelationBudget.cut_rp_pair_sym_svetlichny_le_four
 #print axioms CorrelationBudget.cut_rp_product_mermin_le_four
 #print axioms CorrelationBudget.cut_rp_product_svetlichny_le_four_sqrt2
