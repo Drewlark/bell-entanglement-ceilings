@@ -74,6 +74,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 three_party_completeness.py
 
+      - name: Run maximality and cosine verification
+        working-directory: verification/spacetime_action
+        run: python3 maximality_and_cosine.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

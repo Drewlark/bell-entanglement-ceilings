@@ -253,3 +253,13 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.born_self_overlap_flat_eq_on_supp_real
 #print axioms CorrelationBudget.born_self_overlap_flat_eq_on_supp_complex
 #print axioms CorrelationBudget.pure_born_kernel_ns_enforces_completeness
+
+-- Maximality and the cosine: no-kink chain violation, slowest response, CP Hadamard closure, finite-Z chains
+#print axioms CorrelationBudget.local_chain_disagreement_le
+#print axioms CorrelationBudget.zero_kink_violates_chain
+#print axioms CorrelationBudget.covariant_odd_curvature_ge_one
+#print axioms CorrelationBudget.covariant_odd_curvature_eq_one_iff
+#print axioms CorrelationBudget.isCP_hadamard
+#print axioms CorrelationBudget.isCP_hadamard_pow
+#print axioms CorrelationBudget.finite_Z_chain_local_disagreement_ge
+#print axioms CorrelationBudget.finite_Z_strict_chain_requires_Z_gt
