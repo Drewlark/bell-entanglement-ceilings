@@ -70,3 +70,7 @@ jobs:
       - name: Classical wave intensities and the rotor readout bound
         working-directory: verification/spacetime_action
         run: python3 wave_intensity.py
+
+      - name: Rule ensemble (controls, reduced ensemble reproduces the stored classes, exact certificates)
+        working-directory: verification/spacetime_action
+        run: python3 rule_ensemble.py --ci

@@ -1,5 +1,7 @@
 # Reflection positivity and the Bell ceiling of mirror-symmetric laws
 
+**Summary.** Rotor starts exceed Bell's limit only with a cross-source coupling of visibility $V > 1/\sqrt2$, and reach $2\sqrt2$ only at $V = 1$. In quantum optics every $V > \tfrac12$ is nonclassical (Mandel's 50% bound). No classical wave intensity measure with separate records supplies it.
+
 ## Setting
 
 A local all-at-once law with positive weights, mirror-symmetric about a plane between the two labs. Both labs use the same weights $M(x, a, u) \ge 0$, where $x$ is the setting, $a = \pm1$ the outcome and $u$ the state at the lab's side of the mirror. A crossing kernel $K(u, v) = K(v, u) \ge 0$ couples the two boundary states. Then
@@ -156,6 +158,50 @@ and the largest CHSH value over planar reflections is $2\sqrt{t_1^2 + t_2^2}$ (H
 
 The value $2\sqrt2\,V$ is reached at $r = 0$ (antipodal readouts) and 2 at $r = 1$ (deterministic readouts). Checks: the formula for $t_1, t_2$ against direct computation (error $2\times10^{-15}$); a see-saw over the exact feasible set (second-order cone, continuum) reaches the bound to $3\times10^{-8}$ at 20 points $(V, r)$ and never exceeds it; an LP see-saw on 64 angles never exceeds it. The split suggested by the rank, a rank-one local part plus $V$ times a planar Gram bounded separately (2 for the first, Tsirelson or Grothendieck for the second), does not close the argument. It gives only $2 + (2\sqrt2 - 2)V$ at $r = 0$, because the two parts are maximised by different readouts. The extreme points of step 4 are what couple them: a deterministic observable feeds only the rank-one part, a reflection only the planar part, apart from local filtering. Grothendieck's constant is not needed.
 
+## Are quantum-shaped couplings typical among simple exact laws?
+
+The 82/29 law of the section on exact laws produces the needed shape (positive semidefinite, not completely positive, strong enough to violate) through $K = C B C^{\mathsf T}$ with a crossing $B$ that is not positive semidefinite, but it was built to. This section asks whether simple, untuned exact laws produce the shape on their own. Script: `verification/spacetime_action/rule_ensemble.py`; results in `rule_ensemble.json`.
+
+**Ensemble.** Each side of the mirror is a chain of $k$ sites with $q$ states. Site 1 is the boundary state the lab reads, and site $k$ is next to the mirror. A 0/1 matrix $T$ constrains each neighbouring pair, the same on both sides, and a symmetric 0/1 matrix $B$ couples the two sites at the mirror. The measure is counting measure. The coarse-grained coupling on boundary states is $K = C B C^{\mathsf T}$ with $C = T^{k-1}$; $k = 1$ gives $K = B$. $T$ is uniform on $\{0,1\}^{q\times q}$ and $B$ uniform on symmetric 0/1 matrices. The grid is $q = 4, \dots, 8$ and $k = 1, 2, 3, 4, 6, 8$, with 3000 rules per cell: 90 000 rules.
+
+**Classification (every class certified exactly).**
+- *Not positive semidefinite:* exact pivoted $LDL^{\mathsf T}$ in rationals.
+- *Completely positive:* after exactly merging states with proportional rows (which preserves the cone in both directions), one of these certificates:
+  - at most 4 states (Maxfield and Minc);
+  - diagonal dominance;
+  - an exact rank-2 factorisation from the two extreme rays of $\mathrm{range}(K) \cap \mathbb R^n_+$;
+  - an exact factorisation $K = \sum_v c_v\, v v^{\mathsf T}$, $c \ge 0$, over a dictionary of non-negative rational vectors (unit vectors and pair sums, the extreme rays of $\mathrm{range}(K) \cap \mathbb R^n_+$ and their sums, the columns of $C$ and their sums), found by linear programming and checked in exact rational arithmetic.
+- *Not completely positive:* a copositive witness $X$ with $\langle X, K\rangle < 0$. Copositivity is certified exactly by multipliers $M^k$ with every $X - M^k$ positive semidefinite and every symmetrised coefficient of $\sum M^k_{ij} y_i y_j y_k$ non-negative, since $(\sum_k y_k)\, y^{\mathsf T} X y = \sum_k y_k\, y^{\mathsf T}(X - M^k) y + \sum M^k_{ij} y_i y_j y_k$. (This is Parrilo's first sum-of-squares level, in the form of Bomze and de Klerk, J. Global Optim. **24**, 163 (2002).)
+
+Controls:
+- The 82/29 table gets a witness and reaches $S = 82/29$ by see-saw.
+- Random $W W^{\mathsf T}$ with integer $W \ge 0$, and every positive semidefinite 0/1 matrix found among 20 000 random $6\times6$ symmetric 0/1 matrices (7 of them), are certified completely positive.
+
+**Result (computed; each class certified exactly).** No rule produces the shape. All 4701 positive semidefinite couplings are certified completely positive; 85 299 are not positive semidefinite; none is positive semidefinite but not completely positive, and none is left unclassified. Percentage of rules whose coupling is positive semidefinite (all of them completely positive):
+
+| $q$ \ $k$ | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|
+| 4 | 4.6 | 17.4 | 24.5 | 25.2 | 24.6 | 23.9 |
+| 5 | 0.67 | 3.3 | 5.6 | 6.7 | 7.3 | 7.1 |
+| 6 | 0 | 0.43 | 0.90 | 0.93 | 1.3 | 1.5 |
+| 7 | 0.03 | 0 | 0.03 | 0.10 | 0.30 | 0.30 |
+| 8 | 0 | 0 | 0 | 0 | 0.03 | 0 |
+
+With 0 of 3000 in every cell, the fraction that is positive semidefinite but not completely positive is below 0.1% per cell (95%, rule of three). Only 172 of the positive semidefinite couplings have five or more distinct boundary states after merging, the minimum for not being completely positive, and every one of the 172 is completely positive. Their ranks are at most 5 and mostly at most 3; a doubly non-negative matrix of rank at most 2 is always completely positive.
+
+**Why (on paper).**
+- If $T$ is invertible, $K = C B C^{\mathsf T}$ has the inertia of $B$ (Sylvester). Then $K$ is positive semidefinite only if $B$ is, and a positive semidefinite 0/1 matrix is a sum of all-ones blocks, so $K$ is completely positive. Deterministic reversible chains ($T$ a permutation) and $k = 1$ therefore never give the shape. In general $K$ is positive semidefinite exactly when $B$ is positive semidefinite on $\mathrm{range}(C^{\mathsf T})$. The negative directions of the crossing must be invisible from the boundary, which takes a singular $T$ arranged so that the boundary does not see them.
+- For primitive $T$, $C/\lambda^{k-1} \to r\, l^{\mathsf T}$ with $r > 0$, so a positive semidefinite $K$ approaches a positive rank-one matrix. Small positive semidefinite perturbations of a positive rank-one matrix are completely positive: $rr^{\mathsf T} + \varepsilon\sum_v vv^{\mathsf T} = \tfrac1{2m}\sum_v [(r + \sqrt{m\varepsilon}\,v)(\cdot)^{\mathsf T} + (r - \sqrt{m\varepsilon}\,v)(\cdot)^{\mathsf T}]$ with non-negative factors for small $\varepsilon$, since $r > 0$ (take $K = \lambda_1 u_1 u_1^{\mathsf T} + \sum_{i \ge 2} \lambda_i u_i u_i^{\mathsf T}$ with $u_1 > 0$ the Perron vector). So longer chains make more couplings positive semidefinite (the rows of the table grow with $k$), but they do it by mixing towards a rank-one coupling, which is completely positive. The only couplings left uncertified by the floating-point search were of this kind (second eigenvalue $10^{-5}$ to $10^{-8}$ of the first at $k = 8$); the exact fallbacks certified them.
+- As $q$ grows, a random crossing is rarely positive semidefinite even on a subspace, and the positive semidefinite fraction falls to 1 rule in 18 000 at $q = 8$.
+
+**Violation without the shape (computed; lower bounds).** The couplings that are not positive semidefinite have no ceiling below 4. Flatness is still guaranteed by $K F_x = f$ for every setting, so the same see-saw gives valid flat readouts, a sub-family whose values are lower bounds on the maximum. Per cell, 300 such rules at $q = 4, 5, 6, 8$ and $k = 1, 2, 4, 8$:
+- At $k = 1$, where the lab reads the site touching the mirror, 1.3–3% exceed 2, with values up to 4. An example crossing on four states has rows $0110$, $1100$, $1001$, $0011$: a 0/1 pattern that is not positive semidefinite.
+- At $k \ge 2$, none exceeds 2 in this readout family in any cell.
+
+So simple exact laws violate Bell's limit only rarely, and then without the quantum shape or its cap.
+
+**Conclusion.** Among simple exact laws the quantum shape is non-generic: in 90 000 nearest-neighbour chain laws it never occurs, and the reasons above make it rarer, not commoner, as the chain grows or the alphabet grows. The start or the law has to be chosen to get it. Scope: nearest-neighbour 0/1 chains with a single-site crossing, one boundary site read, $q \le 8$, $k \le 8$, entries of density ½. The 82/29 construction lies outside this ensemble: its mirror alphabet is far larger than the boundary alphabet, and its reading $C$ is a structured many-to-one map. Crossings over windows of several sites, larger boundary blocks and sparse rules were not sampled.
+
 ## Which laws are invisible to the common-angle test
 
 A reflection-positive mirror law with flat setting frequencies shows no setting signature, yet it can reach Tsirelson's bound. These are the most quantum-like superdeterministic laws found here, and the test of `PROPOSAL_common_angle_bell_test.md` cannot see them. They need a crossing that is singular, not completely positive, and that does not factor through an intermediate state: any crossing of the form $K = \sum_w k_w k_w^{\mathsf T}$ with $k_w \ge 0$ is completely positive. A reversible continuous-time Markov process across the cut factors through its midpoint, $\pi(u) P_t(u, v) = \sum_w \pi(u) P_{t/2}(u, w)\, P_{t/2}(w, v)$, which detailed balance makes completely positive, so it cannot do it. In an exact law that is reflection positive in its own weights, the non-completely-positive part has to be the initial measure at the source; otherwise it can sit in the coarse-grained dynamics.
@@ -165,6 +211,7 @@ A reflection-positive mirror law with flat setting frequencies shows no setting 
 - **The ceiling** at $2\sqrt2$ comes from structure: reflection positivity across the source plus flat setting frequencies (Lean). The same holds for every correlation inequality, with exactly the quantum value; with marginals or more outcomes the class exceeds quantum mechanics.
 - **The cosine** comes from one more structural condition: the boundary carries the smallest faithful representation of rotations (on paper).
 - **A rotor start with that shape** is $1 + V\cos\Delta$: completely positive exactly for $V \le \tfrac12$ (on $N$ angles, $V \le 1/(2\cos^2(\pi/N))$, Lean for one direction), above 2 exactly for $V > 1/\sqrt2$ over every readout, at $2\sqrt2$ for $V = 1$. Couplings that factor through a midpoint, the ferromagnetic XY coupling $e^{J\cos\Delta}$ among them, stay at 2. Classical wave intensities recorded separately have $V \le \tfrac12$, so they are completely positive; one field through both analysers gives $V = 1$, but then the second record reads what the first prepared. The two thresholds are the 50% and 70.7% visibility thresholds of two-photon interference.
+- **Simple exact laws do not produce the shape on their own** (computed, exact certificates): in 90 000 random nearest-neighbour chain laws ($q \le 8$ states, $k \le 8$ sites) every positive semidefinite coupling is completely positive. The quantum shape is non-generic; the start or the law has to be chosen to get it.
 - **Both need the coupling across the source to have a particular shape.** After coarse-graining it must be positive semidefinite but not completely positive; for the full quantum set, completely positive semidefinite. Exact dynamics can produce that shape at the coarse-grained level, but then nothing in the law enforces the cap. For the cap to come from the law itself, the law must be reflection positive in its own weights; if it is also exact, the shape has to sit in the initial measure at the source. It has the form of a Gram matrix, but it is not a mixture of mirror-symmetric independent pairs, in which both sides draw from the same distribution given a shared variable; such mixtures give only the completely positive case. (Every joint distribution is a mixture of independent pairs, but the pairs need not be mirror-symmetric, and without reflection positivity there is no ceiling.)
 
 So the quantum correlators do not have to be written into the law as numbers, but the coupling across the source must already have the shape of a quantum state, and for the ceiling to be enforced by the law, that shape must come from the law's own weights. For a superdeterminist this is a coherent position. With exact dynamics it puts the shape in the start, which is close to 't Hooft's cellular-automaton interpretation, in which the ontic dynamics is exact and the quantum structure lies in which states nature starts from ('t Hooft, *The Cellular Automaton Interpretation of Quantum Mechanics*, Springer, 2016). It also names what a superdeterministic theory would have to explain: why the coupling across the source is positive semidefinite but not completely positive.
