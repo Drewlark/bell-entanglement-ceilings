@@ -78,3 +78,14 @@ jobs:
       - name: Rule ensemble (controls, reduced ensemble reproduces the stored classes, exact certificates)
         working-directory: verification/spacetime_action
         run: python3 rule_ensemble.py --ci
+
+      - name: Windowed crossings and the coarse-graining flow (controls, reduced ensemble, exact resolution pass)
+        working-directory: verification/spacetime_action
+        run: |
+          pip install mpmath
+          python3 window_flow.py --ci
+
+      - name: Born-rule crossings, rank cost, lattice reflection positivity
+        working-directory: verification/spacetime_action
+        run: python3 born_crossing.py --quick
+

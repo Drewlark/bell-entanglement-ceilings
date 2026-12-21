@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 *.log
 verification/spacetime_action/rule_ensemble_cells/
+verification/spacetime_action/window_flow_cells/
