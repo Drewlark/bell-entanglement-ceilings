@@ -62,6 +62,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 pairwise_ghz_couplings.py
 
+      - name: Run N_min = 7 boundary-dimension verification
+        working-directory: verification/spacetime_action
+        run: python3 nmin7_verify.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

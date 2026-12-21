@@ -227,3 +227,11 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.three_way_cp_cubic_identity
 #print axioms CorrelationBudget.three_way_cp_mermin_le_two
 #print axioms CorrelationBudget.three_way_cp_svetlichny_le_four
+
+-- Minimum boundary dimension (N_min = 7 general, 8 unbiased) & strict Tsirelson gap for N <= 6
+#print axioms CorrelationBudget.crossForm_cauchy_schwarz
+#print axioms CorrelationBudget.tsirelson_boundary_dim_bounds
+#print axioms CorrelationBudget.tsirelson_boundary_dim_ge_seven
+#print axioms CorrelationBudget.tsirelson_boundary_dim_ge_eight_of_unbiased
+#print axioms CorrelationBudget.strict_tsirelson_gap_of_le_six
+#print axioms CorrelationBudget.strict_tsirelson_gap_unbiased_of_le_seven
