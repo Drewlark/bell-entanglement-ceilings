@@ -109,3 +109,12 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 born_crossing.py --quick
 
+      - name: Chain theorem cross-check (fan identity, stability bound, trained chains)
+        working-directory: verification/spacetime_action
+        run: python3 chain_cosine_check.py
+
+      - name: Searched and trained laws (integer programmes, fitted recurrence, held-out angles, exact certificates)
+        working-directory: verification/spacetime_action
+        run: |
+          python3 wwt_t1_chsh.py --ci
+          python3 wwt_t2_chained.py ci

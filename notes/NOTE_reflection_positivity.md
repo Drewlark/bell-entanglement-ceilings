@@ -41,7 +41,7 @@ for reflection-positive mirror laws. The completely positive class instead has $
 
 ## What the ceiling does and does not fix
 
-- **The cosine at the ceiling (computed).** At $S = 2\sqrt2$ on the four canonical angles, every correlator, including those between a lab's own two settings, is pinned to the cosine to within $5\times10^{-5}$ over all such laws. This is CHSH rigidity, the same rigidity as in quantum self-testing.
+- **The cosine at the ceiling (Lean: `kernel_arc_theorem`, $n = 2$).** At $S = 2\sqrt2$ on the four canonical angles, every correlator, including those between a lab's own two settings, equals the cosine (the SDP gives the same to within $5\times10^{-5}$). This is CHSH rigidity, the same rigidity as in quantum self-testing.
 - **The cosine away from those angles is not fixed (computed).** With eight angles $k\pi/8$ and the canonical CHSH saturated, the correlator at $\pi/8$ can be anything in $[-1, 1]$; quantum mechanics has $\cos(\pi/8) = 0.924$. The ceiling comes from reflection positivity. The cosine as a function of angle does not.
 - **Covariance of the correlators alone is not enough (computed).** Require only that the correlators are unchanged when every angle shifts by $\pi/8$. Then $\cos\Delta$ and $\cos 7\Delta$ both saturate CHSH at multiples of $\pi/4$ but differ at $\pi/8$, and the SDP gives exactly that range: $E(0, \pi/8) \in [-\cos(\pi/8), +\cos(\pi/8)]$. The next section adds the condition that does fix it.
 - **The explicit law is a lookup.** The law that reaches the ceiling stores the table in its crossing kernel. Reflection positivity explains why nothing beyond $2\sqrt2$ is possible; it does not supply the table.
@@ -74,6 +74,28 @@ NPA level 1 here includes $P(a, b \mid x, y) \ge 0$, which its moment matrix doe
 *Proof.* (1) Decompose $U$ into irreducible blocks: rotations by $k\theta$ in two-dimensional blocks, and the trivial action for $k = 0$. Each block contributes $\lvert c_k\rvert^2 \cos k\Delta$, where $c_k$ is the block component of $u_0$. (2) Insert (1) into the CHSH combination. (3) A continuous orthogonal action of the circle on $\mathbb R^2$ is rotation by $k\theta$ for some integer $k \ge 0$, and it is faithful only for $k = 1$; saturation then forces $\lVert u_0\rVert = 1$. $\square$
 
 So the cosine follows from a simplicity condition, not from a tuned function: the boundary carries the smallest faithful representation of rotations. The alternative $\cos 7\Delta$ comes from a representation in which the rotation by $2\pi/7$ acts trivially, so it is not faithful. In quantum mechanics the two-dimensional representation is the qubit's great circle (for photons, polarisation).
+
+## A maximal chain forces the cosine at every pair of its settings
+
+Scope: the reflection-positive class above, on a common set of settings, with flat frequencies on every pair, equal settings included. **Maximality is an assumption in this section.** The class bounds a chain; it does not explain why a law would reach the bound. All statements are in Lean (`lean/BellCeilings/ChainCosine.lean`); `verification/spacetime_action/chain_cosine_check.py` is a numerical cross-check.
+
+Take $2n$ settings $0, \dots, 2n-1$, put $\theta = \pi/2n$, and let $I_n = \sum_{j<2n-1} E(j, j+1) - E(2n-1, 0)$. This is the chained expression of Braunstein and Caves (Ann. Phys. **202**, 22 (1990)), whose quantum maximum $2n\cos\theta$ is due to Wehner (Phys. Rev. A **73**, 022110 (2006)).
+
+**Arc theorem (`arc_theorem`, `kernel_arc_theorem`).** If $n \ge 2$ and $I_n = 2n\cos\theta$, then $E(i, j) = \cos((i-j)\theta)$ for every pair, including pairs the chain does not contain and equal settings.
+
+*Proof idea.* With $S_j = \sin j\theta$, the gap is an explicit sum of squares over the triangles $(0, j, j+1)$ (`fan_identity`, `chain_gap`):
+$$2n\cos\theta - I_n = \cos\theta\sum_{j}\bigl(1 - E(j,j)\bigr) + \sum_{j=1}^{2n-2}\frac{\lVert S_1 u_0 - S_{j+1}u_j + S_j u_{j+1}\rVert^2}{2 S_j S_{j+1}}, \qquad u_j = K^{1/2}G_j .$$
+Every term is non-negative, which proves the bound (`chain_le`). At equality all of them vanish, so each setting is perfectly correlated with itself, and $G_j + G_{j+2} = 2\cos\theta\,G_{j+1}$ up to the null space of $K$ (`recurrence_null`). That recurrence is the cosine. No covariance, rank limit or smoothness is assumed.
+
+**Stability (`arc_stable`).** If $I_n \ge 2n\cos\theta - \varepsilon$, then $\lvert E(i,j) - \cos((i-j)\theta)\rvert \le \sqrt{14\,n\,\varepsilon}$ for every pair. It follows from an arc bound: $m$ links whose ends have correlator $\cos\psi$ add up to at most $m\cos(\psi/m)$ (`arc_le`). The rate $\sqrt{n\varepsilon}$ is right, but the constant is not sharp: unequal arcs reach between $0.7$ and $0.94$ times $\sqrt{2n\varepsilon}$ (computed), against $\sqrt7 \approx 2.65$ in the theorem.
+
+**Every setting (`cosine_of_continuous`).** Suppose one law covers every setting in $[0, \pi)$, its equally spaced chains are maximal for $n = 2^m$ and every $m \ge 1$, and $E$ is continuous in each argument separately. Then $E(x, y) = \cos(x - y)$ everywhere. (By mirror symmetry, continuity in one argument is enough.) At a single finite $n$, if $E$ is Lipschitz with rate $L$ in one argument and the chain is within $\varepsilon$ of maximal (`lipschitz_stable`),
+$$\lvert E(x,y) - \cos(x-y)\rvert \le (2L+1)\frac{\pi}{2n} + \sqrt{14\,n\,\varepsilon} .$$
+Without some such condition, a finite chain says nothing about settings off its grid: $\cos\Delta$ and $\cos(4n-1)\Delta$ agree on the whole grid.
+
+**Infinitely many boundary states are needed (`card_settings_le`, `maximal_chain_le_card`).** A law with $N$ boundary states has a maximal chain only if $2n \le 4^N$. The reason is elementary: two self-correlated settings whose outcome weights have the same supports are perfectly correlated with each other. So no finite boundary satisfies the hypotheses of the continuity theorem, which is stated for arbitrary boundary spaces. The rotor coupling $1 + \cos(s - t)$ read at points of the circle satisfies all of them (`rotorLaw_maximal`). The bound $4^N$ is crude and not claimed to be sharp.
+
+This is the counterpart, for positive superdeterministic laws, of self-testing from chained Bell inequalities (Šupić, Augusiak, Salavrakos and Acín, New J. Phys. **18**, 035013 (2016); arXiv:1511.09220).
 
 ## What would make a law sit at the quantum bound?
 
@@ -162,6 +184,45 @@ We tested whether the Arithmetic Tensor Geometry framework (OpenAI's December 20
 1. **Single-cut two-error rank stability (ATG Theorem 2.1; 1-page elementary proof, not peer-reviewed):** $W_{\text{Tsir}}$ ($Z = 1$) has singular values $(2, 1, 1, 0, 0, 0, 0, 0)$ ($\lVert W_{\text{Tsir}}\rVert_F = \sqrt6$, $s_3 = 1$). Under pure counting-table approximation ($G = 0$, no $2^q\mathbb Z$ modular perturbation), Eckart–Young already stabilizes $\operatorname{rank}_{\mathbb C}(W) \ge 3$ for $\lVert L\rVert_F < 1$ ($\epsilon < 1/\sqrt6 \approx 0.408$); Theorem 2.1 at $G = 0$ gives the weaker $(1 - \epsilon^2)\cdot 3$. More fundamentally, $\mathbb C$-linear spectral functionals see only $\operatorname{rank}_{\mathbb C}(W_{\text{Tsir}}) = 3$ and are blind to the non-negativity cone separation $\mathrm{CP} \subsetneq \mathrm{DNN}$ that forces $N \ge 5$ (Maxfield–Minc) and $N \ge 7$ (polygon sandwich). Theorem 2.1 only beats Eckart–Young when an additional large $2^q\mathbb Z$ modular error $G$ is present (not part of ordinary counting-measure Bell tables).
 2. **Simultaneous Adelic Comparison (*conditional* — not peer-reviewed, not formalised):** Computing exact Smith Normal Forms of the Pell–Pythagorean kernels $K_c$ via determinantal divisors gives $\mathrm{SNF}(K_c) = [1, 1, 4c]$ for every unbiased $c \in \{5, 29, 169, 985, 5741\}$ (and $[1, 1, d_3]$ with $d_3 \le 3364$ for the biased kernels). Because $K_c$ keeps rank $\ge 2$ modulo every prime $p$, the $p$-adic spectral deficit at scale $\lambda = 1$ stays tiny ($\sum_p(H(K_c) - P_1(K_c)) \le 1.00 \ll \ln\lVert K_c\rVert_F \sim \ln c$, ratio $0.15 \to 0.06$), providing no constraint on $N$ or $\log Z$ beyond elementary Pell irrationality.
 3. **Where ATG *does* go beyond bipartite cut ranks — 3-party GHZ/Mermin tensor powers (*conditional* on unformalised ATG Theorems 1.1 and 8.1):** On $n$ independent copies of a 3-party GHZ shared-bit tensor $D_{\{a,b,c\}}(2^n)$ placed on a unit equilateral triangle, the planar geometric price is $w = \frac{3}{2}n$ bits, whereas the little Coppersmith–Winograd decoy $U_{2^n}$ has identical flattening rank $2^n$ across all three bipartite cuts (invisible to every bipartite cut-rank bound) yet satisfies $\mathcal P(U_{2^n}) \le \log_2(2^n - 1) + \frac{3}{2}\log_2 3 < \frac{3}{2}n$ once $n \ge 5$ ($2^n = 32 \ge 25$: $7.50 > 7.332$ bits, growing linearly at $\frac{1}{2}n$ bits). Thus ATG's genuine niche for Bell/multipartite tables begins at $\ge 3$ parties and $n \ge 5$ tensor copies, not single-copy 2-party CHSH.
+
+## Can search or training find these laws without being told the answer?
+
+Two experiments, with predictions registered before running. No stage was given an angle's target value beyond those named, a Pell triple or the coupling $1 + \cos\Delta$. Scripts: `wwt_t1_chsh.py` and `wwt_t2_chained.py` in `verification/spacetime_action/`. Tables marked exact are integer laws checked by rational $LDL^{\mathsf T}$. Training results are numerical.
+
+**CHSH.** Exact integer laws on four settings; $Z$ is the number of histories per setting pair.
+
+| Method | What it found |
+|---|---|
+| Integer programme with positive-semidefiniteness cuts | All laws, $Z \le 36$: the best value is 2 for $Z \le 7$, $5/2$ at $Z = 8$ and $14/5$ at $Z = 10$, never exceeded up to 36. Equal marginals, even $Z \le 120$: successive records $5/2, 8/3, 14/5, 45/16, 48/17, 82/29$ at $Z = 8, 12, 20, 64, 68, 116$. The Pell laws $14/5$ and $82/29$ appear unaided. |
+| Recurrence fitted to those optima, then extended | $x_{k+1} = 6x_k - x_{k-1}$, giving laws down to $\varepsilon \approx 5\times10^{-13}$ at $Z\sqrt\varepsilon \approx 3.36$ (rank 3); a rank-5 branch stays near $4.76$. |
+| Gradient training, plain | Usually ended with no valid law; no valid one exceeded 2. |
+| Gradient training with the flatness condition built in and the setting supports pushed apart early on | Equal marginals: $S = 2.827$ with 8 boundary states and between $2.49$ and $2.60$ with 7, depending on the software environment; $2\sqrt2$ is excluded there (Lean). All laws: $2.80$ with 8 states. |
+
+- **Optimal only as far as the search went.** The laws are optimal for $Z \le 36$ (all laws) and even $Z \le 120$ (equal marginals), and that rests on the solver's floating-point branch and bound running to completion. Beyond those limits the family is verified valid (non-negative, flat, positive semidefinite, exactly), not optimal.
+- **The recurrence was not found blind.** Its terms ($Z = 20$ and $116$, plus the trivial $Z = 4$ law) were selected as the rank-3 optima that fit the template read off $Z = 20$. The rank-3 records at $Z = 8$ and $64$ do not fit that template and were left out. Two equations fix the two coefficients; the independent checks are the alternating difference $a - b = \pm1$ and the rank-5 branch, which obeys the same recurrence.
+
+**Chains and held-out angles.** The chain with $n$ settings per lab was given, for $n = 2, \dots, 6$, and everything else was held out. There was no smoothness term, and every start was random.
+
+| Method | Assumes | What it found |
+|---|---|---|
+| Training on the chain value alone | only the proven conditions | 80 of 80 runs reach the maximum, and the untrained **pairs** follow the cosine to $6\times10^{-5}$. This is the arc theorem, found by training. |
+| Training at the chain's angles | rotation covariance | **New settings** do not follow the cosine: 1 run in 48 for $n = 2$ and 1 in 48 for $n = 4$. The others land on aliases $\cos k\Delta$, with median worst error $1.98$ and $1.93$. |
+| Exhaustive list of harmonics, 240-step circle | rotation covariance | Exactly 30, 20, 15, 12, 10 pure harmonics fit the chains $n = 2, \dots, 6$. One extra angle at a step coprime to 240 leaves only $\cos\Delta$ among pure harmonics, but generally not among mixtures. |
+| Integer programme, $n = 3$ | equal marginals | $I_3 = 5, 36/7, 57/11$ at $Z = 24, 56, 88$, the family of $2 + \sqrt3$. |
+| Exhaustive integer tables, $n \le 7$ | rotation covariance | Histories grow as $Z \sim \varepsilon^{-1/a}$ with fitted $a = 1.99, 2.01, 1.31, 1.33, 1.31, 1.23$ for $n = 2, \dots, 7$. Two-term recurrences appear only for $n = 2, 3$. |
+
+An exact pair of laws shows the ambiguity. One integer coupling with two readings gives the same table on all four CHSH settings ($S = 2.828425$ at $Z = 230\,896$), and $E(\pi/8) = +0.923879$ against $-0.923879$.
+
+So the cosine comes free at the pairs of a saturated chain. At new settings it needs an extra assumption or extra data: continuity with maximal chains at every scale (previous sections), a further trained angle, or a preference for the lowest harmonic.
+
+**Failed predictions.**
+- Every CHSH record was expected to have rank 3. The records at $Z = 12$ and $68$ have rank 5.
+- Training was expected to reach the ceiling's neighbourhood with 7 boundary states when marginals are free, where $2\sqrt2$ is attained. The scripted run finds only $2.00$; one other set of seeds reached $2.798$.
+- Rounding a trained table was expected to give integer laws with $Z\sqrt\varepsilon \le 4$ at $\varepsilon \le 10^{-3}$. It gave about $31$, $54$ and $92$ at $Z = 116, 400, 1000$.
+- Smoothness was expected to pass at new settings in at least 90% of random starts. At the registered weight it passed in 17% ($n = 2$) and 33% ($n = 4$) of valid runs. Larger weights, added afterwards, passed in 39% ($n = 2$) and 52% ($n = 4$) at ten times that weight, and in 47% and 100% at a hundred times, where about a third of the runs were not valid laws. The lowest-loss run was the cosine each time.
+- Low rank plus one generic angle was expected to succeed in under half of the runs. It did for $n = 2$ (31%), not for $n = 4$ (56%).
+- One generic angle without low rank was expected to leave mixtures free except at the smallest step. For $n = 2$ step 119, its mirror image, also fixes them; for $n = 4, 5$ step 7 does, and for $n = 6$ steps 7 and 11.
+- The $n = 3$ optima were expected to be rotation covariant. Several are not, for example $51/10$ at $Z = 40$, so the exponents above are for covariant tables only.
 
 ## Three parties: pairwise vs. genuine three-way couplings for GHZ
 
@@ -428,7 +489,7 @@ A reflection-positive mirror law with flat setting frequencies shows no setting 
 ## What this says about the quantum pattern
 
 - **The ceiling** at $2\sqrt2$ comes from structure: reflection positivity across the source plus flat setting frequencies (Lean). The same holds for every correlation inequality, with exactly the quantum value; with marginals or more outcomes the class exceeds quantum mechanics.
-- **The cosine** comes from one more structural condition: the boundary carries the smallest faithful representation of rotations (on paper).
+- **The cosine** comes from one more condition: the boundary carries the smallest faithful representation of rotations (on paper), or the chains are maximal at every scale and the correlator is continuous (Lean). Neither condition is explained by the class.
 - **A rotor start with that shape** is $1 + V\cos\Delta$: completely positive exactly for $V \le \tfrac12$ (on $N$ angles, $V \le 1/(2\cos^2(\pi/N))$, Lean for one direction), above 2 exactly for $V > 1/\sqrt2$ over every readout, at $2\sqrt2$ for $V = 1$. Couplings that factor through a midpoint, the ferromagnetic XY coupling $e^{J\cos\Delta}$ among them, stay at 2. Classical wave intensities recorded separately have $V \le \tfrac12$, so they are completely positive; one field through both analysers gives $V = 1$, but then the second record reads what the first prepared. The two thresholds are the 50% and 70.7% visibility thresholds of two-photon interference.
 - **Simple exact laws do not produce the shape on their own** (computed, exact certificates): in 90 000 random nearest-neighbour chain laws ($q \le 8$ states, $k \le 8$ sites) every positive semidefinite coupling is completely positive. The quantum shape is non-generic; the start or the law has to be chosen to get it. Nor do windowed crossings, many-to-one readings, sparse rules, or growing the interior: coarse-graining dilutes the crossing's negative part by mixing but keeps its sign, and freezes into either non-PSD or CP couplings with $S \to 2$.
 - **The quantum set needs a Born-rule crossing**, the squared overlap of local amplitudes: with it, positive readouts give exactly the quantum set, and without it reflection positivity overshoots beyond correlators. Imitating $n$ maximally entangled qubit pairs in full needs a crossing of rank at least $4^n$.
