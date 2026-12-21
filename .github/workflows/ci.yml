@@ -58,6 +58,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 exact_law_cost.py
 
+      - name: Run 3-party pairwise GHZ coupling verification
+        working-directory: verification/spacetime_action
+        run: python3 pairwise_ghz_couplings.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

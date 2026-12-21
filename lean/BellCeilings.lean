@@ -19,3 +19,4 @@ import BellCeilings.SameCutPrice
 import BellCeilings.ReflectionPositivity
 import BellCeilings.RotorThreshold
 import BellCeilings.ExactLawCost
+import BellCeilings.PairwiseTriangleNoGo

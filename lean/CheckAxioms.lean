@@ -212,3 +212,18 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.exact_mirror_law_history_cost_ge
 #print axioms CorrelationBudget.pell_pythagorean_gap_eq
 #print axioms CorrelationBudget.pell_pythagorean_gap_le
+
+-- Pairwise reflection-positive triangle no-go & 3-way CP ceilings for Mermin M3 and Svetlichny S3
+#print axioms CorrelationBudget.trace_posSemidef_mul_sq_nonneg
+#print axioms CorrelationBudget.posSemidef_mul_eq_zero_of_trace_mul_sq_eq_zero
+#print axioms CorrelationBudget.posSemidef_eq_of_flat_cubic_trace
+#print axioms CorrelationBudget.mermin_trace_sos_identity
+#print axioms CorrelationBudget.psd_triangle_mermin_le_two
+#print axioms CorrelationBudget.psd_triangle_svetlichny_le_four
+#print axioms CorrelationBudget.psd_flat_triangle_mermin_le_two
+#print axioms CorrelationBudget.psd_flat_triangle_svetlichny_le_four
+#print axioms CorrelationBudget.pairwise_rp_triangle_mermin_le_two
+#print axioms CorrelationBudget.pairwise_rp_triangle_svetlichny_le_four
+#print axioms CorrelationBudget.three_way_cp_cubic_identity
+#print axioms CorrelationBudget.three_way_cp_mermin_le_two
+#print axioms CorrelationBudget.three_way_cp_svetlichny_le_four

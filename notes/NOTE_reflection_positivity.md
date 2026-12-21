@@ -148,6 +148,60 @@ We tested whether the Arithmetic Tensor Geometry framework (OpenAI's December 20
 2. **Simultaneous Adelic Comparison (*conditional* — not peer-reviewed, not formalised):** Computing exact Smith Normal Forms of the Pell–Pythagorean kernels $K_c$ via determinantal divisors gives $\mathrm{SNF}(K_c) = [1, 1, 4c]$ for every unbiased $c \in \{5, 29, 169, 985, 5741\}$ (and $[1, 1, d_3]$ with $d_3 \le 3364$ for the biased kernels). Because $K_c$ keeps rank $\ge 2$ modulo every prime $p$, the $p$-adic spectral deficit at scale $\lambda = 1$ stays tiny ($\sum_p(H(K_c) - P_1(K_c)) \le 1.00 \ll \ln\lVert K_c\rVert_F \sim \ln c$, ratio $0.15 \to 0.06$), providing no constraint on $N$ or $\log Z$ beyond elementary Pell irrationality.
 3. **Where ATG *does* go beyond bipartite cut ranks — 3-party GHZ/Mermin tensor powers (*conditional* on unformalised ATG Theorems 1.1 and 8.1):** On $n$ independent copies of a 3-party GHZ shared-bit tensor $D_{\{a,b,c\}}(2^n)$ placed on a unit equilateral triangle, the planar geometric price is $w = \frac{3}{2}n$ bits, whereas the little Coppersmith–Winograd decoy $U_{2^n}$ has identical flattening rank $2^n$ across all three bipartite cuts (invisible to every bipartite cut-rank bound) yet satisfies $\mathcal P(U_{2^n}) \le \log_2(2^n - 1) + \frac{3}{2}\log_2 3 < \frac{3}{2}n$ once $n \ge 5$ ($2^n = 32 \ge 25$: $7.50 > 7.332$ bits, growing linearly at $\frac{1}{2}n$ bits). Thus ATG's genuine niche for Bell/multipartite tables begins at $\ge 3$ parties and $n \ge 5$ tensor copies, not single-copy 2-party CHSH.
 
+## Three parties: pairwise vs. genuine three-way couplings for GHZ
+
+For two parties, replacing a completely positive crossing kernel $K$ by a reflection-positive (PSD, not CP) kernel — such as the rank-3 rotor $1 + \cos\Delta$ — raises the flat-frequency CHSH ceiling from Bell's local limit $2$ to Tsirelson's bound $2\sqrt2$. Does coupling three labs **pairwise** around a triangle with the same reflection-positive kernel reproduce 3-party GHZ correlations (Mermin $M_3 = 4$, Svetlichny $S_3 = 4\sqrt2$, flat $Z(x,y,z) \equiv 1$ on $\{0, 1\}^3$), or does a reflection-positive law strictly need a genuine **three-way** shared structure?
+
+**Answer: a lab-symmetric pairwise reflection-positive triangle stays strictly pinned to the classical local limits $\lvert M_3\rvert \le 2$ and $\lvert S_3\rvert \le 4$ (Lean: `PairwiseTriangleNoGo.lean`).** Dropping reflection positivity (allowing indefinite setting sums $F_x \not\succeq 0$) immediately escapes the local bound with tiny exact pairwise matrices, but simultaneously breaks the quantum Svetlichny bound $4\sqrt2$ (reaching $S_3 = 6$ port-symmetrically and $S_3 = 8$ cyclically). Every non-Lean construction and multi-copy check below is verified in exact arithmetic in `verification/spacetime_action/pairwise_ghz_couplings.py`.
+
+| 3-Party Law Class (flat $Z(x,y,z) \equiv 1$ on $\{0,1\}^3$, identical labs unless noted) | Max $\lvert M_3\rvert$ | Max $\lvert S_3\rvert$ | Reproduces $W_{\mathrm{GHZ}}$? | Status |
+|---|---|---|---|---|
+| **Symmetric 3-way CP** ($W = \sum_r (M t_r)^{\otimes 3}$, $M, t_r \ge 0$) | **2** (local) | **4** (local) | No | Lean (`three_way_cp_mermin_le_two`) |
+| **Lab-symmetric pairwise CP + PSD setting sums** ($W = \operatorname{tr}(A_i A_j A_k)$, $F_x \succeq 0$) | **2** (local) | **4** (local) | No | Lean (`psd_flat_triangle_mermin_le_two`) |
+| **Lab-symmetric pairwise reflection-positive** ($W = \sum m_i(u)m_j(v)m_k(w) K_{uv} K_{vw} K_{wu}$, any PSD $K \succeq 0$, even non-CP $1 + \cos\Delta$) | **2** (local) | **4** (local) | **No** | Lean (`pairwise_rp_triangle_mermin_le_two`) |
+| **Lab-symmetric pairwise non-PSD, port-symmetric** ($A_i = A_i^{\mathsf T} \ge 0$, no-signalling) | **4** | $\ge 6 > 4\sqrt2$ | **Yes** ($d = 12$, int) | Exact arithmetic (`pairwise_ghz_couplings.py`) |
+| **Lab-symmetric pairwise non-PSD, cyclic** ($A_i \ge 0$, $0/1$, no-signalling) | **4** | **8** | **Yes** ($d = 8$, $0/1$) | Exact arithmetic (`pairwise_ghz_couplings.py`) |
+| **Asymmetric pairwise non-negative** ($d_{AB} = 1, d_{BC} = 4, d_{CA} = 4$, zero 3-way) | **4** | **8** | **Yes** (prod $= 16$) | Exact arithmetic (`pairwise_ghz_couplings.py`) |
+| **Genuine 3-way quantum / CPSD** ($\lvert\mathrm{GHZ}\rangle$) | **4** | $4\sqrt2$ | **Yes** | Quantum mechanics |
+
+### 1. Pairwise reflection-positive triangle no-go (Lean: `PairwiseTriangleNoGo.lean`)
+
+Let three labs share identical non-negative boundary readings $M_+(x, u), M_-(x, u) \ge 0$ ($x \in \{0,1\}$) coupled pairwise by **any** symmetric positive semidefinite matrix $K \in \mathbb R^{n\times n}$ ($K \succeq 0$; $K$ need not be completely positive and need not even be entrywise non-negative):
+$$\mathrm{triForm}(K; f, g, h) \;=\; \sum_{u,v,w} f(u)\,g(v)\,h(w)\,K(u,v)\,K(v,w)\,K(w,u).$$
+Conjugating by the spectral square root $R = K^{1/2}$ maps each lab reading to a symmetric PSD matrix $X_{x,a} = R\,\operatorname{diag}(M_{x,a})\,R \succeq 0$ with $\mathrm{triForm}(K; f, g, h) = \operatorname{tr}(X_f X_g X_h)$ (`triForm_eq_trace_sqrt`), so $F_x = X_{x,+} + X_{x,-} \succeq 0$ and $-F_x \preceq G_x \preceq F_x$ where $G_x = X_{x,+} - X_{x,-}$.
+
+1. **Flatness rigidity (`posSemidef_eq_of_flat_cubic_trace`):** Flat setting frequencies $\operatorname{tr}(F_x F_y F_z) = Z > 0$ give
+   $$\operatorname{tr}\!\big((F_0 + F_1)(F_0 - F_1)^2\big) \;=\; Z_{000} - Z_{001} - Z_{011} + Z_{111} \;=\; 0.$$
+   Splitting into $\operatorname{tr}(F_0 S^2) + \operatorname{tr}(F_1 S^2) = 0$ ($S = F_0 - F_1$) forces $F_0 S = F_1 S = 0$, hence $S^2 = 0$, hence **$F_0 = F_1 =: F \succeq 0$**. (The same cubic identity for symmetric 3-way CP laws gives $\sum_r (f_0(r) + f_1(r))(f_0(r) - f_1(r))^2 = Z_{000} - Z_{001} - Z_{011} + Z_{111}$, bounding setting drift by $2\Delta Z$ under near-flat $Z \in [1 - \Delta Z, 1]$ and forcing $f_0 = f_1$ when $\Delta Z = 0$; `three_way_cp_cubic_identity`.)
+2. **Exact non-commutative Mermin sum-of-squares identity (`mermin_trace_sos_identity`):** For **any** three matrices $F, G_0, G_1$ (using only cyclicity of the trace, with pure integer coefficients and zero square roots):
+   $$\begin{aligned}
+   8\Big(2\operatorname{tr}(F^3) - \operatorname{tr}(G_0^3) + 3\operatorname{tr}(G_0 G_1^2)\Big)
+   &\;=\; 3\operatorname{tr}\!\big((F + G_1)(F - G_0 - 2G_1)^2\big) \\
+   &\quad+\; 3\operatorname{tr}\!\big((F - G_1)(F - G_0 + 2G_1)^2\big) \\
+   &\quad+\; 2\operatorname{tr}\!\big(F(F + G_0)^2\big) \;+\; 8\operatorname{tr}\!\big((F - G_0)(F + G_0)^2\big).
+   \end{aligned}$$
+   Since $F, F \pm G_0, F \pm G_1 \succeq 0$, every trace on the right-hand side is $\ge 0$ (`trace_posSemidef_mul_sq_nonneg`). Substituting $G_0 \mapsto -G_0$ yields the lower bound, giving **$\lvert M_3\rvert \le 2$** (`pairwise_rp_triangle_mermin_le_two`). Adding the bound for $(G_0, G_1)$ and $(-G_1, G_0)$ immediately gives **$\lvert S_3\rvert \le 4$** (`pairwise_rp_triangle_svetlichny_le_four`).
+
+Thus the exact same rank-3 rotor coupling $K = 1 + \cos\Delta$ that achieves Tsirelson's bound $2\sqrt2$ on a 2-party link cannot exceed the classical local bound $2$ when placed on the three edges of a triangle.
+
+### 2. Escaping the no-go by dropping PSD breaks the quantum Svetlichny ceiling too (exact arithmetic)
+
+If the lab matrices $A_{x,a} \in \mathbb R_{\ge 0}^{d\times d}$ are merely entrywise non-negative (so $F_0 + F_1$ may have negative eigenvalues), then $F_0 \ne F_1$ is compatible with flat $Z$, and tiny pairwise-only models reach $M_3 = 4$ and exact $W_{\mathrm{GHZ}}$ — while overshooting quantum Svetlichny $4\sqrt2 \approx 5.657$:
+- **Cyclic $0/1$ ring (`PW-Sym-Cyclic`):** At $d = 2$ (1 bit per edge), $A_{0,+} = [\begin{smallmatrix}0&0\\0&1\end{smallmatrix}]$, $A_{0,-} = [\begin{smallmatrix}0&1\\0&0\end{smallmatrix}]$, $A_{1,+} = [\begin{smallmatrix}1&0\\1&0\end{smallmatrix}]$, $A_{1,-} = 0$ gives flat $Z = 1$, $M_3 = 4$, $S_3 = 8$ (signals on 1-party marginals). Tensoring with a 1-bit edge spin mask ($S_+ = I_2$, $S_- = \sigma_x$) gives $d = 4$ ($0/1$, flat $Z = 8$, **exact no-signalling**, $M_3 = 4$, **$S_3 = 8$**); taking a block direct sum with its $G_1$-flipped twin gives $d = 8$ ($0/1$, flat $Z = 16$, **exact $W_{\mathrm{GHZ}}$**).
+- **Port-symmetric integer (`PW-Sym-PortSym`, $A_{x,a} = A_{x,a}^{\mathsf T} \ge 0$):** At $d = 3$, $A_{0,+} = [\begin{smallmatrix}1&0&1\\0&0&0\\1&0&0\end{smallmatrix}]$, $A_{0,-} = [\begin{smallmatrix}0&0&0\\0&0&2\\0&2&0\end{smallmatrix}]$, $A_{1,+} = [\begin{smallmatrix}0&0&0\\0&1&1\\0&1&0\end{smallmatrix}]$, $A_{1,-} = 0$ gives flat $Z = 4$, $M_3 = 4$, and symmetric Svetlichny **$S_3 = 6 > 4\sqrt2$**. Applying the same symmetric 1-bit edge mask ($d = 6$, $Z = 32$) enforces **exact no-signalling** while keeping $M_3 = 4$ and $S_3 = 6 > 4\sqrt2$; adding the $G_1$-flipped block ($d = 12$, $Z = 64$) reproduces **exact $W_{\mathrm{GHZ}}$**.
+- **Asymmetric pairwise (`PW-Asym`):** $(d_{AB}, d_{BC}, d_{CA}) = (1, 4, 4)$ reproduces $8 W_{\mathrm{GHZ}}$ in exact integers (product $16$, zero 3-way coupling).
+
+### 3. Multi-copy $W_{\mathrm{GHZ}}^{\otimes n}$ geometry and honest ATG evaluation
+
+The full 3-party GHZ probability tensor $W_{\mathrm{GHZ}}((x,a),(y,b),(z,c)) = \frac{1}{8}(1 + abc\operatorname{Re}(i^{x+y+z}))$ admits an exact local unitary diagonalisation
+$$W_{\mathrm{GHZ}} \;=\; v_0^{\otimes 3} + \tfrac12 v_+^{\otimes 3} + \tfrac12 v_-^{\otimes 3} \;\simeq_{\mathbb C}\; D_{\{A,B,C\}}(3),$$
+with $v_0 = \frac{1}{2}(1,1,1,1)$ and $v_\pm = \frac{1}{2}(1,-1,\pm i,\mp i)$, giving flattening singular values $(1, \frac12, \frac12, 0)$ and $\operatorname{rank}_{\mathbb C} = 3$ across every cut. Its **non-negative flattening rank is $4$** (the four rows form a square inside its dual square in the 3D real span), forcing every non-negative pairwise triangle reproducing $W_{\mathrm{GHZ}}$ to satisfy $d_{AB} d_{BC} d_{CA} \ge 8$ (against $\ge 6$ over $\mathbb C$).
+
+- **Pairwise vs. 3-way wire-bit cost ($n$ copies):** Any pairwise triangle (or sum of $R$ triangles) reproducing $W_{\mathrm{GHZ}}^{\otimes n}$ obeys $\frac{3}{2}\log_2 R + \log_2(d_{AB} d_{BC} d_{CA}) \ge \frac{3}{2} n \log_2 3$ bits ($1.5\times$ the bit count of a single 3-way shared index $D_S(3^n)$). Conversely, Behrend's 3-AP-free $0/1$ combinatorial restriction $\langle m, 2m - 1, 3m - 2\rangle \to m\cdot D_S(\lvert S\rvert)$ (verified in exact integer arithmetic at $m = 4, 10$) asymptotically achieves $\frac{3}{2} n \log_2 3 + o(n)$ bits from positive pairwise wires alone.
+- **Honest ATG verdict for 3-party GHZ:**
+  - *Where ATG re-derives elementary bounds:* For exact (or pure-Frobenius $G = 0$) pairwise-triangle lower bounds on $W_{\mathrm{GHZ}}^{\otimes n}$, multiplying the three elementary bipartite flattening-rank bounds $R d_{AB} d_{CA} \ge 3^n$ (or Eckart–Young at $G = 0$) already gives the exact same $\frac{3}{2}\log_2 R + \log_2(d_{AB} d_{BC} d_{CA}) \ge \frac{3}{2} n \log_2 3$ floor as ATG's triangle half-perimeter law.
+  - *Where ATG genuinely beats all bipartite cut ranks (**conditional** on unformalised, un-peer-reviewed ATG Theorems 1.1 and 8.1):* Separating $W_{\mathrm{GHZ}}^{\otimes n} \simeq_{\mathbb C} D_{\{A,B,C\}}(3^n)$ from 3-party decoys such as the little Coppersmith–Winograd tensor $U_{3^n}$, which has flattening rank $3^n$ across all three bipartite cuts (invisible to every bipartite cut bound), yet satisfies $\mathcal P(U_{3^n}) \le \log_2(3^n - 1) + \frac{3}{2}\log_2 3 < \frac{3}{2} n \log_2 3$ starting already at **$n = 3$ copies** ($d = 27 \ge 25$: $7.132 > 7.078$ bits, growing at $\frac{1}{2}\log_2 3 \approx 0.792$ bits/copy), as well as certifying stability under simultaneous Frobenius + $2^q\mathbb Z$ modular errors.
+
 ## Rotor starts: which rotation-invariant couplings have the shape
 
 Route 1 puts the shape in the initial measure. Take that measure to couple the two boundary rotor angles through a rotation-invariant density $k(\theta_A - \theta_B)$, with the labs reading setting and outcome off the angle. Scope: mirror-symmetric laws as above, the same lab weights on both sides, flat setting frequencies. Checks: `verification/spacetime_action/rotor_kernels.py`.
