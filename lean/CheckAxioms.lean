@@ -235,3 +235,13 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.tsirelson_boundary_dim_ge_eight_of_unbiased
 #print axioms CorrelationBudget.strict_tsirelson_gap_of_le_six
 #print axioms CorrelationBudget.strict_tsirelson_gap_unbiased_of_le_seven
+
+-- Three-party positivity cones: SlicePSD local no-go & 1-vs-2 CutDNN quantum ceilings
+#print axioms CorrelationBudget.triApply_mermin_sos_identity
+#print axioms CorrelationBudget.slice_psd_mermin_le_two
+#print axioms CorrelationBudget.slice_psd_svetlichny_le_four
+#print axioms CorrelationBudget.cut_rp_mermin_le_four
+#print axioms CorrelationBudget.cut_rp_svetlichny_le_four_sqrt2
+#print axioms CorrelationBudget.cut_rp_commuting_svetlichny_le_four
+#print axioms CorrelationBudget.cut_rp_product_mermin_le_four
+#print axioms CorrelationBudget.cut_rp_product_svetlichny_le_four_sqrt2

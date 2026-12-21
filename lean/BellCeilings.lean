@@ -21,3 +21,4 @@ import BellCeilings.RotorThreshold
 import BellCeilings.ExactLawCost
 import BellCeilings.PairwiseTriangleNoGo
 import BellCeilings.MinBoundaryDim
+import BellCeilings.ThreePartyCutRP

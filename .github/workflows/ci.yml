@@ -66,6 +66,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 nmin7_verify.py
 
+      - name: Run 3-party positivity cone ladder verification
+        working-directory: verification/spacetime_action
+        run: python3 three_party_cones.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
