@@ -245,3 +245,11 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.cut_rp_pair_sym_svetlichny_le_four
 #print axioms CorrelationBudget.cut_rp_product_mermin_le_four
 #print axioms CorrelationBudget.cut_rp_product_svetlichny_le_four_sqrt2
+
+-- Three-party local completeness: 1-vs-2 cut RP, same-lab mirror flatness, and pure kernel-level NS
+#print axioms CorrelationBudget.psd_zero_self_orthog
+#print axioms CorrelationBudget.cut_rp_enforces_kernel_completeness
+#print axioms CorrelationBudget.cut_rp_enforces_observed_ns
+#print axioms CorrelationBudget.born_self_overlap_flat_eq_on_supp_real
+#print axioms CorrelationBudget.born_self_overlap_flat_eq_on_supp_complex
+#print axioms CorrelationBudget.pure_born_kernel_ns_enforces_completeness

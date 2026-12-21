@@ -70,6 +70,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 three_party_cones.py
 
+      - name: Run 3-party local completeness verification
+        working-directory: verification/spacetime_action
+        run: python3 three_party_completeness.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

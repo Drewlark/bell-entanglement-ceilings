@@ -22,3 +22,4 @@ import BellCeilings.ExactLawCost
 import BellCeilings.PairwiseTriangleNoGo
 import BellCeilings.MinBoundaryDim
 import BellCeilings.ThreePartyCutRP
+import BellCeilings.ThreePartyCompleteness
