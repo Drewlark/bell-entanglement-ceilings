@@ -78,6 +78,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 maximality_and_cosine.py
 
+      - name: Run hard-exclusion taboo source verification
+        working-directory: verification/spacetime_action
+        run: python3 taboo_source.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

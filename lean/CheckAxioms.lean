@@ -278,3 +278,15 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms BellCeilings.ChainCosine.kernel_arc_theorem
 #print axioms BellCeilings.ChainCosine.card_settings_le
 #print axioms BellCeilings.ChainCosine.maximal_chain_le_card
+
+-- Hard-exclusion taboo source for 1 + cos Δ
+#print axioms CorrelationBudget.pathTransfer_mulVec_pathMode
+#print axioms CorrelationBudget.pathMode_orthonormal
+#print axioms CorrelationBudget.pathMode_sum_even_eq_zero
+#print axioms CorrelationBudget.top_mode_sq_eq_one_add_cos
+#print axioms CorrelationBudget.pathEigval_strict_gap_three
+#print axioms CorrelationBudget.pathTransfer_pow_mulVec_eq
+#print axioms CorrelationBudget.taboo_normalized_coupling_rate
+#print axioms CorrelationBudget.taboo_normalized_coupling_tendsto
+#print axioms CorrelationBudget.one_sided_taboo_chsh_eq
+#print axioms CorrelationBudget.one_sided_taboo_chsh_lt_two
