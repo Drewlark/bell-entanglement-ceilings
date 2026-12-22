@@ -102,6 +102,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 dyson_weyl_matrix_source.py
 
+      - name: Run locally-mediated device-particle-source chain verification
+        working-directory: verification/spacetime_action
+        run: python3 local_chain_model.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

@@ -343,3 +343,19 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms DysonWeylSource.sphere_singlet_flat_Z_and_correlator
 #print axioms DysonWeylSource.u3_global_pi_shift
 #print axioms DysonWeylSource.u3_correlator_zero_and_normalizer
+-- LocalChainModel
+#print axioms LocalChainModel.avgAbsCos_zero
+#print axioms LocalChainModel.avgAbsCos_succ
+#print axioms LocalChainModel.avgAbsCos_one
+#print axioms LocalChainModel.chainWeight_nonneg
+#print axioms LocalChainModel.chain_flat_Z
+#print axioms LocalChainModel.chain_no_signalling_A
+#print axioms LocalChainModel.chain_no_signalling_B
+#print axioms LocalChainModel.chain_correlator_eq
+#print axioms LocalChainModel.chain_chsh_eq
+#print axioms LocalChainModel.chain_chsh_zero_lt_two
+#print axioms LocalChainModel.chain_chsh_one_gt_two
+#print axioms LocalChainModel.sin_pow_shift_equiv
+#print axioms LocalChainModel.undoubled_chain_nonflat_Z
+#print axioms LocalChainModel.sphere_chain_vis
+#print axioms LocalChainModel.sphere_chsh_thresholds
