@@ -306,3 +306,16 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.so3_twist_average_two_point
 #print axioms CorrelationBudget.so3_twist_average_integral
 #print axioms CorrelationBudget.circle_sharp_readout_rigidity
+-- SharedMapSimplex
+#print axioms SharedMapSimplex.sharedMap_inner_eq
+#print axioms SharedMapSimplex.sharedMap_sum_sq_eq
+#print axioms SharedMapSimplex.sharedMap_slater_det_eq
+#print axioms SharedMapSimplex.orthonormalSimplex_det_sq
+#print axioms SharedMapSimplex.sharedMap_slater_det_eq_zero_iff
+#print axioms SharedMapSimplex.simplex2_isOrthonormalSimplex
+#print axioms SharedMapSimplex.simplex3_isOrthonormalSimplex
+#print axioms SharedMapSimplex.det_second_partial_eq_zero
+#print axioms SharedMapSimplex.det_euler_homog
+#print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue
+#print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue_2d
+#print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue_3d

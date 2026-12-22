@@ -94,6 +94,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 compact_walls_and_local_nogo.py
 
+      - name: Run shared affine-map, local elastic lattice field, and breaking-cases verification
+        working-directory: verification/spacetime_action
+        run: python3 shared_map_and_elastic_field.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
