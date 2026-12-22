@@ -114,6 +114,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 exact_3d_qrf_and_correlated_contacts.py
 
+      - name: Run GHZ local splits, 3D 1->2 isometries, and two-qubit gate obstruction verification
+        working-directory: verification/spacetime_action
+        run: python3 ghz_local_splits_and_limits.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
