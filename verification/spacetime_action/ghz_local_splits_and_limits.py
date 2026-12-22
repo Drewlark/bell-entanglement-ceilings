@@ -405,7 +405,62 @@ def check_gs3_two_qubit_gates():
     V_cnot_0 = np.column_stack([CNOT @ np.kron(np.array([1, 0]), zero), CNOT @ np.kron(np.array([0, 1]), zero)])
     V_ghz = np.array([[1, 0], [0, 0], [0, 0], [0, 1]], dtype=complex)
     assert np.max(np.abs(V_cnot_0 - V_ghz)) < 1e-15
-    print("  CNOT restricted to fresh |0> target == V_GHZ (1->2 isometry, explaining 2401.09398) (PASS)\n")
+    print("  CNOT restricted to fresh |0> target == V_GHZ (1->2 isometry, explaining 2401.09398) (PASS)")
+
+    # 4. Part 3(c) Case 4b: Exhaustive check of m=2 parallel GHZ games (3 labs vs 6 separate sites)
+    # Single GHZ game: inputs x, y in {0,1}, z = x^y; win iff a^b^c = (x | y).
+    # For m=2 parallel games on the SAME 3 labs, each lab maps {0,1}^2 -> {0,1}^2 (256 strategies each).
+    # Vectorized exhaustive search over all 256^3 = 16,777,216 3-lab deterministic strategies:
+    strats = np.array(
+        [[(s >> (2 * inp)) & 3 for inp in range(4)] for s in range(256)], dtype=np.uint8
+    )  # shape (256, 4)
+    # Target bits t(x, y) in {0,1,2,3} for all 16 pairs (x, y) in {0..3} x {0..3}, grouped by z = x ^ y
+    # Bit 0 = game 1, bit 1 = game 2; target bit k is 1 iff (x_k | y_k) == 1.
+    x_by_z = np.array([[x for x in range(4)] for z in range(4)], dtype=np.uint8)
+    y_by_z = x_by_z ^ np.arange(4, dtype=np.uint8)[:, None]  # shape (4, 4): (z, x) -> y = x ^ z
+    t_by_z = (x_by_z | y_by_z)  # bit k is (x_k | y_k), exact GHZ target for both games!
+
+    # For every pair (fA, fB) in 256 x 256, compute required Charlie output r = fA(x) ^ fB(y) ^ t(x,y)
+    # Shape: (256, 256, 4_z, 4_x)
+    # Do in chunks over fA to stay tiny in memory and fast (~0.03s).
+    best_3lab = 0
+    best_witness = None
+    for a_idx in range(256):
+        a_out = strats[a_idx][x_by_z]  # (4_z, 4_x)
+        b_out = strats[:, y_by_z]      # (256_B, 4_z, 4_x)
+        req = a_out[None, :, :] ^ b_out ^ t_by_z[None, :, :]  # (256_B, 4_z, 4_x) in {0..3}
+        # For each (b_idx, z), Charlie picks the mode among the 4 values in req[b_idx, z, :]
+        counts = np.stack([(req == c).sum(axis=2) for c in range(4)], axis=2)  # (256_B, 4_z, 4_c)
+        wins_b = counts.max(axis=2).sum(axis=1)  # (256_B,)
+        b_max = int(np.argmax(wins_b))
+        w_val = int(wins_b[b_max])
+        if w_val > best_3lab:
+            best_3lab = w_val
+            c_best = counts[b_max].argmax(axis=1).tolist()
+            best_witness = (strats[a_idx].tolist(), strats[b_max].tolist(), c_best)
+    assert best_3lab == 10, f"Expected exhaustive 3-lab m=2 GHZ max 10/16, got {best_3lab}/16"
+    # Verify witness explicitly on all 16 valid triples (x, y, z=x^y):
+    fA_w, fB_w, fC_w = best_witness
+    w_check = sum(
+        1 for x in range(4) for y in range(4)
+        if (fA_w[x] ^ fB_w[y] ^ fC_w[x ^ y]) == (x | y)
+    )
+    assert w_check == 10
+    # Contrast with 6 separate sites (product strategies fA(x1,x2) = (fA1(x1), fA2(x2))):
+    prod_mask = np.array([
+        all(((s >> (2 * x)) & 1) == ((s >> (2 * (x & 1))) & 1) and
+            ((s >> (2 * x + 1)) & 1) == ((s >> (2 * (x & 2) + 1)) & 1)
+            for x in range(4))
+        for s in range(256)
+    ])
+    prod_strats = strats[prod_mask]  # 16 product strategies per lab
+    assert len(prod_strats) == 16
+    best_6site = max(
+        sum(1 for x in range(4) for y in range(4) if (int(fa[x]) ^ int(fb[y]) ^ int(fc[x ^ y])) == (x | y))
+        for fa in prod_strats for fb in prod_strats for fc in prod_strats
+    )
+    assert best_6site == 9, f"Expected 6-site m=2 GHZ max 9/16, got {best_6site}/16"
+    print(f"  Parallel m=2 GHZ exhaustive: 6 separate sites max = {best_6site}/16 (9/16 = (3/4)^2), same 3 labs max = {best_3lab}/16 (10/16 > 9/16) (PASS)\n")
 
 
 def check_gs4_origin_of_split():
