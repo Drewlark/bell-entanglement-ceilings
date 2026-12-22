@@ -86,6 +86,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 taboo_born_spinor.py
 
+      - name: Run fixed-node fermion nodal wall (1D vs 2D/3D) and higher-spin tiling verification
+        working-directory: verification/spacetime_action
+        run: python3 fixed_node_fermions.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
