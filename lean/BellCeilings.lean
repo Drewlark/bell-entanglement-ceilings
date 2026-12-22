@@ -31,3 +31,4 @@ import BellCeilings.TabooBornSpinor
 import BellCeilings.SharedMapSimplex
 import BellCeilings.DysonWeylSource
 import BellCeilings.LocalChainModel
+import BellCeilings.LocalChainSaturation

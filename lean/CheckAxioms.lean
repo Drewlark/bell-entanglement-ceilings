@@ -359,3 +359,25 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms LocalChainModel.undoubled_chain_nonflat_Z
 #print axioms LocalChainModel.sphere_chain_vis
 #print axioms LocalChainModel.sphere_chsh_thresholds
+-- LocalChainSaturation
+#print axioms LocalChainSaturation.avgAbsCos_ge_ratio
+#print axioms LocalChainSaturation.avgAbsCos_le_one
+#print axioms LocalChainSaturation.avgAbsCos_tendsto_one
+#print axioms LocalChainSaturation.avgAbsCos_sq_lower
+#print axioms LocalChainSaturation.avgAbsCos_sq_upper
+#print axioms LocalChainSaturation.chain_chsh_sandwich
+#print axioms LocalChainSaturation.chain_chsh_shortfall_tendsto
+#print axioms LocalChainSaturation.chain_chsh_tendsto_tsirelson
+#print axioms LocalChainSaturation.qrf_u1_opt_shortfall_tendsto
+#print axioms LocalChainSaturation.qrf_small_m_separation
+#print axioms LocalChainSaturation.qrf_3d_vs_sphere_chain_shortfall
+#print axioms LocalChainSaturation.ghzChainWeight_nonneg
+#print axioms LocalChainSaturation.ghzChain_flat_Z
+#print axioms LocalChainSaturation.ghzChain_no_signalling_1
+#print axioms LocalChainSaturation.ghzChain_no_signalling_2
+#print axioms LocalChainSaturation.ghzChain_correlator_eq
+#print axioms LocalChainSaturation.ghzChain_mermin_eq
+#print axioms LocalChainSaturation.ghzChain_svetlichny_eq
+#print axioms LocalChainSaturation.ghzChain_mermin_one_gt_two
+#print axioms LocalChainSaturation.ghzChain_svetlichny_two_gt_four
+#print axioms LocalChainSaturation.ghzChain_saturation_and_shortfall

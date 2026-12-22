@@ -365,11 +365,11 @@ theorem chainWeight_nonneg (m : ℕ) (x y α β : ℝ) :
   have h3 : 0 ≤ (Real.cos (β - y)) ^ (2 * m) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) m
   positivity
 
-private lemma cos_pow_two_mul_periodic (m : ℕ) :
+lemma cos_pow_two_mul_periodic (m : ℕ) :
     Function.Periodic (fun θ => (Real.cos θ) ^ (2 * m)) (2 * Real.pi) := fun θ => by
   simp [Real.cos_add_two_pi]
 
-private lemma integral_cos_pow_mul_cos_eq_zero (m : ℕ) (c : ℝ) :
+lemma integral_cos_pow_mul_cos_eq_zero (m : ℕ) (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), (Real.cos (θ - c)) ^ (2 * m) * Real.cos θ = 0 := by
   refine integral_antiperiodic_pi_eq_zero ?_ ?_ ?_
   · intro θ
@@ -381,7 +381,7 @@ private lemma integral_cos_pow_mul_cos_eq_zero (m : ℕ) (c : ℝ) :
   · exact (((Real.continuous_cos.comp (continuous_id.sub continuous_const)).pow _).mul
       Real.continuous_cos).intervalIntegrable _ _
 
-private lemma integral_cos_pow_mul_sin_eq_zero (m : ℕ) (c : ℝ) :
+lemma integral_cos_pow_mul_sin_eq_zero (m : ℕ) (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), (Real.cos (θ - c)) ^ (2 * m) * Real.sin θ = 0 := by
   refine integral_antiperiodic_pi_eq_zero ?_ ?_ ?_
   · intro θ
@@ -393,7 +393,7 @@ private lemma integral_cos_pow_mul_sin_eq_zero (m : ℕ) (c : ℝ) :
   · exact (((Real.continuous_cos.comp (continuous_id.sub continuous_const)).pow _).mul
       Real.continuous_sin).intervalIntegrable _ _
 
-private lemma integral_sgnCos_mul_cos_pow_eq_zero (m : ℕ) (c : ℝ) :
+lemma integral_sgnCos_mul_cos_pow_eq_zero (m : ℕ) (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), sgnCos (θ - c) * (Real.cos (θ - c)) ^ (2 * m) = 0 := by
   have hper : Function.Periodic (fun θ => sgnCos θ * (Real.cos θ) ^ (2 * m)) (2 * Real.pi) :=
     fun θ => by simp [sgnCos_add_two_pi, Real.cos_add_two_pi]
@@ -405,7 +405,7 @@ private lemma integral_sgnCos_mul_cos_pow_eq_zero (m : ℕ) (c : ℝ) :
   · exact intervalIntegrable_sgnCos_mul_continuous (Real.continuous_cos.pow _) _ _
   · exact intervalIntegrable_sgnCos_mul_continuous (Real.continuous_cos.pow _) _ _
 
-private lemma integral_sgnCos_mul_cos_pow_mul_cos (m : ℕ) (c : ℝ) :
+lemma integral_sgnCos_mul_cos_pow_mul_cos (m : ℕ) (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), sgnCos (θ - c) * (Real.cos (θ - c)) ^ (2 * m) * Real.cos θ
       = absCosPowInt m * Real.cos c := by
   have hper : Function.Periodic
@@ -448,7 +448,7 @@ private lemma integral_sgnCos_mul_cos_pow_mul_cos (m : ℕ) (c : ℝ) :
   unfold absCosPowInt
   ring
 
-private lemma integral_sgnCos_mul_cos_pow_mul_sin (m : ℕ) (c : ℝ) :
+lemma integral_sgnCos_mul_cos_pow_mul_sin (m : ℕ) (c : ℝ) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), sgnCos (θ - c) * (Real.cos (θ - c)) ^ (2 * m) * Real.sin θ
       = absCosPowInt m * Real.sin c := by
   have hper : Function.Periodic
