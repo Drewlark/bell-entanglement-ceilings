@@ -82,6 +82,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 taboo_source.py
 
+      - name: Run taboo Born-crossing, 3D twist-average, spinor-sign and conditioning-price verification
+        working-directory: verification/spacetime_action
+        run: python3 taboo_born_spinor.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

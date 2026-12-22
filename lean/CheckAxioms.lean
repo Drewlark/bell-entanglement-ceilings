@@ -290,3 +290,19 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms CorrelationBudget.taboo_normalized_coupling_tendsto
 #print axioms CorrelationBudget.one_sided_taboo_chsh_eq
 #print axioms CorrelationBudget.one_sided_taboo_chsh_lt_two
+
+-- Born-crossing theorem, circle/SO(3)/partly-entangled applications, wide-zone failure, 3D twist average
+#print axioms CorrelationBudget.born_crossing_of_signed_gram
+#print axioms CorrelationBudget.born_crossing_of_signed_posSemidef
+#print axioms CorrelationBudget.born_crossing_quadForm_nonneg
+#print axioms CorrelationBudget.not_signed_psd_of_neg_quadForm
+#print axioms CorrelationBudget.flat_born_sum_eq
+#print axioms CorrelationBudget.flat_born_readout_is_quantum
+#print axioms CorrelationBudget.circle_taboo_born_crossing
+#print axioms CorrelationBudget.so3_taboo_born_crossing
+#print axioms CorrelationBudget.partly_entangled_born_crossing
+#print axioms CorrelationBudget.partly_entangled_flat_Z
+#print axioms CorrelationBudget.wide_zone_n8_w1_not_signed_psd
+#print axioms CorrelationBudget.so3_twist_average_two_point
+#print axioms CorrelationBudget.so3_twist_average_integral
+#print axioms CorrelationBudget.circle_sharp_readout_rigidity

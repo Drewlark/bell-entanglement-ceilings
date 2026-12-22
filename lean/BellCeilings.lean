@@ -27,3 +27,4 @@ import BellCeilings.MaximalityAndCosine
 import BellCeilings.ChainTrig
 import BellCeilings.ChainCosine
 import BellCeilings.TabooSource
+import BellCeilings.TabooBornSpinor
