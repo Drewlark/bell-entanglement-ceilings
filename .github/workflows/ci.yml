@@ -90,6 +90,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 fixed_node_fermions.py
 
+      - name: Run compact nodal-wall (backflow/neural) and N=3 local hidden-variable no-go verification
+        working-directory: verification/spacetime_action
+        run: python3 compact_walls_and_local_nogo.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 
