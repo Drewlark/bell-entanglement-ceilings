@@ -98,6 +98,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 shared_map_and_elastic_field.py
 
+      - name: Run forward-only random matrix source (Weyl/Dyson/Krishnapur) verification
+        working-directory: verification/spacetime_action
+        run: python3 dyson_weyl_matrix_source.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

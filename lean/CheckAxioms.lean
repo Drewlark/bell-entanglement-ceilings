@@ -319,3 +319,27 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue
 #print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue_2d
 #print axioms SharedMapSimplex.sharedMap_groundState_eigenvalue_3d
+-- DysonWeylSource
+#print axioms DysonWeylSource.weyl_vandermonde_sq
+#print axioms DysonWeylSource.sin_sq_half_eq
+#print axioms DysonWeylSource.s3Chart_norm_sq
+#print axioms DysonWeylSource.s3Chart_hasDerivAt_psi
+#print axioms DysonWeylSource.s3Chart_hasDerivAt_theta
+#print axioms DysonWeylSource.s3Chart_hasDerivAt_phi
+#print axioms DysonWeylSource.s3_metric_gram_eq_diag
+#print axioms DysonWeylSource.s3_metric_gram_det
+#print axioms DysonWeylSource.relabeled_unitary_coupling
+#print axioms DysonWeylSource.unitary_coupling_flat_Z
+#print axioms DysonWeylSource.unitary_coupling_relabeled_correlator
+#print axioms DysonWeylSource.unitary_coupling_chsh_tsirelson
+#print axioms DysonWeylSource.doob_dyson_intertwining
+#print axioms DysonWeylSource.su2_character_eigenvalue
+#print axioms DysonWeylSource.setting_independent_of_distant_angle
+#print axioms DysonWeylSource.mobiusBloch_unit
+#print axioms DysonWeylSource.partly_entangled_from_haar_u2
+#print axioms DysonWeylSource.partly_entangled_mobius_flat_Z
+#print axioms DysonWeylSource.stereoInv_unit
+#print axioms DysonWeylSource.stereoInv_chordal_identity
+#print axioms DysonWeylSource.sphere_singlet_flat_Z_and_correlator
+#print axioms DysonWeylSource.u3_global_pi_shift
+#print axioms DysonWeylSource.u3_correlator_zero_and_normalizer

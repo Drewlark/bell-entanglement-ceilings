@@ -29,3 +29,4 @@ import BellCeilings.ChainCosine
 import BellCeilings.TabooSource
 import BellCeilings.TabooBornSpinor
 import BellCeilings.SharedMapSimplex
+import BellCeilings.DysonWeylSource
