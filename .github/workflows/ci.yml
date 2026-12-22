@@ -110,6 +110,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 local_chain_saturation.py
 
+      - name: Run exact 3D spin-N QRF match, bias diamond, and correlated Heisenberg contact verification
+        working-directory: verification/spacetime_action
+        run: python3 exact_3d_qrf_and_correlated_contacts.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

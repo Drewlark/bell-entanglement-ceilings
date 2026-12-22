@@ -32,3 +32,4 @@ import BellCeilings.SharedMapSimplex
 import BellCeilings.DysonWeylSource
 import BellCeilings.LocalChainModel
 import BellCeilings.LocalChainSaturation
+import BellCeilings.ExactQrfAndCorrelatedContacts
