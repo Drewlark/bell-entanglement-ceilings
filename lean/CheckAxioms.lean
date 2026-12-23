@@ -440,3 +440,14 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms GhzLocalSplits.cnot_no_positive_local_rule
 #print axioms GhzLocalSplits.entangling_gate_no_equatorial_positive_rule
 #print axioms GhzLocalSplits.local_and_swap_preserve_products
+-- DysonClasses
+#print axioms DysonClasses.even_of_contDiffAt_abs_rpow
+#print axioms DysonClasses.classKernel_injective
+#print axioms DysonClasses.chsh_le_two_of_common_weight
+#print axioms DysonClasses.Table.flat
+#print axioms DysonClasses.Table.no_signalling
+#print axioms DysonClasses.Table.chsh_le_two
+#print axioms DysonClasses.Table.chsh_lt_tsirelson
+#print axioms DysonClasses.sharpTable_chsh
+#print axioms DysonClasses.tsirelson_iff_complex
+#print axioms DysonClasses.sharp_flat_iff_complex

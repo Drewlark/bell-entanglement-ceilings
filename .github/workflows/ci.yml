@@ -118,6 +118,10 @@ jobs:
         working-directory: verification/spacetime_action
         run: python3 ghz_local_splits_and_limits.py
 
+      - name: Run random-matrix symmetry class verification (real, complex, quaternion)
+        working-directory: verification/spacetime_action
+        run: python3 dyson_classes.py
+
       - name: Install SDP dependencies
         run: pip install cvxpy clarabel
 

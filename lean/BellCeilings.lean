@@ -34,3 +34,4 @@ import BellCeilings.LocalChainModel
 import BellCeilings.LocalChainSaturation
 import BellCeilings.ExactQrfAndCorrelatedContacts
 import BellCeilings.GhzLocalSplits
+import BellCeilings.DysonClasses
