@@ -451,3 +451,9 @@ Every main theorem below must depend only on Lean/Mathlib's standard axioms
 #print axioms DysonClasses.sharpTable_chsh
 #print axioms DysonClasses.tsirelson_iff_complex
 #print axioms DysonClasses.sharp_flat_iff_complex
+-- ProvedGaps
+#print axioms ProvedGaps.Blocks.half_weight
+#print axioms ProvedGaps.Blocks.second_level
+#print axioms ProvedGaps.temple
+#print axioms ProvedGaps.Blocks.energy_floor
+#print axioms ProvedGaps.weight_below_half_fails
